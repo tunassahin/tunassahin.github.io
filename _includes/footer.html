@@ -1,0 +1,10 @@
+<footer class="wrap">© {{ site.time | date: "%Y" }} Tuna Şahin · Turin, Italy · <a href="/feed.xml">RSS</a></footer>
+<script>
+  // address is assembled in the browser so simple scrapers never see it in the HTML
+  document.querySelectorAll("[data-mail]").forEach(function (a) {
+    var addr = ["contact", "tunasahin.com"].join("@");
+    a.href = "mailto:" + addr;
+    var s = a.querySelector("span");
+    if (s) s.textContent = addr;
+  });
+</script>
