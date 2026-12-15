@@ -124,7 +124,7 @@ footer { padding: 40px 0 60px; font-family: var(--mono); font-size: 12px; color:
 
 /* ---------- about ---------- */
 .about { display: grid; grid-template-columns: 340px 1fr; gap: 40px; align-items: start; }
-.about img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.about img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
 .about p { color: var(--muted); margin: 0 0 16px; }
 .about p strong { color: var(--ink); font-weight: 600; }
 
