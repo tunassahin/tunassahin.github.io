@@ -3,6 +3,8 @@ description: Mechanical engineering, simulation and AI evaluation.
 url: https://tunasahin.com
 author: Tuna Şahin
 markdown: kramdown
+timezone: Europe/Rome
+future: true
 permalink: /blog/:year/:month/:title/
 plugins:
   - jekyll-feed
