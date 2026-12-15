@@ -1,0 +1,35 @@
+---
+title: Blog
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>Blog — Tuna Şahin</title>
+<meta name="description" content="Notes on mechanical engineering, simulation, manufacturing and evaluating AI models.">
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <header class="wrap" style="padding-top:72px;padding-bottom:24px">
+    <div class="byline">
+      <img src="/images/avatar.png" alt="Tuna Şahin" width="52" height="52">
+      <div><b>Tuna Şahin</b><span>Notes from the workshop and the terminal</span></div>
+    </div>
+    <h1 style="max-width:none">Blog</h1>
+    <p class="lede">Short write-ups on mechanical engineering, simulation, manufacturing and what I learn evaluating AI models.</p>
+  </header>
+  <section class="wrap" style="border-top:1px solid var(--line);padding-top:24px">
+    <ul class="posts">
+      {% for post in site.posts %}
+      <li><a href="{{ post.url }}">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        <div><h3>{{ post.title }}</h3><p>{{ post.description | default: post.excerpt | strip_html | truncate: 180 }}</p></div>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+{% include footer.html %}
+</body>
+</html>
