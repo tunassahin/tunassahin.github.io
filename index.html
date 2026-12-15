@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation</title>
+<meta name="description" content="Tuna Şahin — mechanical engineering student at Politecnico di Torino. CFD and FEM from first principles, CAD to CNC and 3D printing, and expert evaluation tasks for AI training.">
+<meta property="og:title" content="Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation">
+<meta property="og:description" content="CFD and FEM from first principles, CAD to manufacturing, and engineering evaluation tasks for frontier AI models.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --paper: #fbfaf7;
+    --ink: #16181d;
+    --muted: #5d636e;
+    --line: #d9d5cc;
+    --accent: #c2410c;
+    --accent-soft: #fbe9df;
+    --grid: rgba(22, 24, 29, 0.045);
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --sans: "Inter Tight", system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317; --paper: #171a1f; --ink: #eceae4; --muted: #9aa0ab;
+      --line: #2a2e36; --accent: #fb923c; --accent-soft: #2b1d14;
+      --grid: rgba(236, 234, 228, 0.04);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .mark { font-family: var(--mono); font-weight: 500; font-size: 14px; text-decoration: none; letter-spacing: .02em; }
+  .mark span { color: var(--accent); }
+  nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  nav ul a { text-decoration: none; color: var(--muted); }
+  nav ul a:hover { color: var(--ink); }
+
+  header.wrap { padding-top: 96px; padding-bottom: 72px; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 22px; }
+  h1 { font-size: clamp(40px, 6.4vw, 74px); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 26px; font-weight: 700; max-width: 14ch; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 20px; color: var(--muted); max-width: 60ch; margin: 0 0 34px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--ink);
+  }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn:hover { transform: translateY(-1px); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); background: var(--paper); border-radius: 8px; margin-top: 64px; }
+  .stat { padding: 20px 22px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-size: 28px; letter-spacing: -.02em; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .sec-head { display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+  .sec-label { font-family: var(--mono); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding-top: 6px; }
+  .sec-label b { color: var(--accent); font-weight: 500; margin-right: 8px; }
+  h2 { font-size: 32px; letter-spacing: -.025em; margin: 0 0 12px; line-height: 1.15; }
+  .sec-intro { color: var(--muted); margin: 0 0 36px; max-width: 62ch; }
+
+  .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 24px;
+    text-decoration: none; display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .card.wide { grid-column: span 2; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .card h3 { margin: 0; font-size: 20px; letter-spacing: -.015em; }
+  .card .tag { font-family: var(--mono); font-size: 12px; color: var(--accent); white-space: nowrap; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .metric { font-family: var(--mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 6px 10px; border-radius: 4px; align-self: flex-start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chips span { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; color: var(--muted); }
+
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px dashed var(--line); }
+  .timeline li:last-child { border-bottom: 0; }
+  .when { font-family: var(--mono); font-size: 13px; color: var(--muted); padding-top: 3px; }
+  .timeline .role { font-weight: 600; font-size: 18px; margin: 0; color: var(--ink); }
+  .org { color: var(--accent); font-weight: 500; }
+  .timeline p { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; }
+
+  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .skill { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+  .skill h4 { margin: 0 0 10px; font-size: 15px; font-family: var(--mono); font-weight: 500; color: var(--accent); }
+  .skill ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+
+  .certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cert { border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; }
+  .cert b { display: block; margin-bottom: 4px; }
+  .cert span { color: var(--muted); font-size: 15px; }
+
+  .contact { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 48px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .contact h2 { margin: 0 0 6px; }
+  .contact p { margin: 0; opacity: .7; }
+  .contact .btn { border-color: var(--bg); color: var(--bg); }
+  .contact .btn.primary { background: var(--bg); color: var(--ink); }
+
+  footer { padding: 40px 0 60px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    nav ul { display: none; }
+    .sec-head, .timeline li { grid-template-columns: 1fr; gap: 8px; }
+    .projects, .skills, .certs { grid-template-columns: 1fr; }
+    .card.wide { grid-column: auto; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    header.wrap { padding-top: 56px; padding-bottom: 48px; }
+    .contact { padding: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="mark" href="#top">tuna<span>.</span>şahin</a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="wrap">
+    <p class="eyebrow">Mechanical engineering · Turin, Italy</p>
+    <h1>I turn engineering problems into <em>things that work.</em></h1>
+    <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
+    <div class="cta">
+      <a class="btn primary" href="#work">See projects →</a>
+      <a class="btn" href="https://github.com/tunassahin">GitHub</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>3</b><span>AI-training platforms</span></div>
+      <div class="stat"><b>5</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
+      <div class="stat"><b>4</b><span>robotics competition programs</span></div>
+    </div>
+  </header>
+
+  <section id="work">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>01</b>Selected work</div>
+      <div>
+        <h2>Verified, not just written.</h2>
+        <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
+        <div class="projects">
+          <a class="card wide" href="https://github.com/tunassahin/engineering-ai-evals">
+            <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
+            <p>A verifiable mechanical engineering benchmark for AI models: rubric-graded text tasks plus beam diagrams with controlled image perturbations. If a model scores well on originals but fails the perturbed twins, it isn't really reading the figure.</p>
+            <span class="metric">perturbation gap → detects image-ignoring models</span>
+            <div class="chips"><span>multimodal</span><span>ground truth in code</span><span>grader</span><span>methodology</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd">
+            <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
+            <p>2D incompressible Navier–Stokes solver using the Chorin projection method, written from scratch and validated against Ghia et al. (1982).</p>
+            <span class="metric">max error 0.017 U @ 65×65</span>
+            <div class="chips"><span>NumPy</span><span>finite difference</span><span>CI figures</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/beam-fem">
+            <div class="top"><h3>beam-fem</h3><span class="tag">FEM</span></div>
+            <p>1D finite element solver with Hermite beam elements: supports, springs, UDLs, reactions and moment diagrams.</p>
+            <span class="metric">7 closed-form cases verified</span>
+            <div class="chips"><span>stiffness assembly</span><span>shape functions</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/machine-design-calcs">
+            <div class="top"><h3>machine-design-calcs</h3><span class="tag">Machine design</span></div>
+            <p>Tested Python library for shafts (von Mises), bolted joints (ISO 898-1), spur gears (Lewis) and beam deflection.</p>
+            <span class="metric">12 reference-value tests</span>
+            <div class="chips"><span>Shigley</span><span>pip-installable</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/stl-print-cost">
+            <div class="top"><h3>stl-print-cost</h3><span class="tag">Manufacturing</span></div>
+            <p>CLI that quotes an FDM print straight from an STL: mesh volume, filament mass, print time and price. Built for my 3D printing business.</p>
+            <span class="metric">ASCII + binary STL</span>
+            <div class="chips"><span>mesh geometry</span><span>CLI</span></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>02</b>Experience</div>
+      <div>
+        <h2>Engineering judgement for AI, and parts for real customers.</h2>
+        <p class="sec-intro">Most of my recent work sits where mechanical engineering meets AI training: designing problems that frontier models get wrong for real reasons, and checking that the grading is fair.</p>
+        <ul class="timeline">
+          <li>
+            <div class="when">2026 — present</div>
+            <div>
+              <p class="role">AI Training — Reviewer · <span class="org">Mercor</span></p>
+              <p>Started as a writer of expert-level engineering tasks and rubrics; promoted to reviewer with trusted status. I audit other experts' tasks for correctness, ambiguity, difficulty and grading robustness.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">2026 — present</div>
+            <div>
+              <p class="role">Mechanical Engineering Expert · <span class="org">AfterQuery</span></p>
+              <p>Multimodal evaluation of AI agents: deliberately corrupting engineering reference images, then assessing whether the agent can diagnose and repair them and solve the question from the visual reference instead of memorised patterns.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Jul — Aug 2026</div>
+            <div>
+              <p class="role">RL Benchmark Task Author · <span class="org">Labelbox / Alignerr</span></p>
+              <p>Built CFD-based reinforcement-learning benchmark environments with automated reference-data graders and CI validation gates.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Since Feb 2026</div>
+            <div>
+              <p class="role">Founder · <span class="org">3D-printed parts &amp; STL shop</span></p>
+              <p>Designing, printing and selling my own parts and STL models — quoting, production and customer orders end to end.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Ongoing</div>
+            <div>
+              <p class="role">Design &amp; Manufacturing · <span class="org">Family workshop</span></p>
+              <p>Design-to-part jobs with my father: SolidWorks modelling, CNC machining and 3D printing for real clients.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">High school</div>
+            <div>
+              <p class="role">Robotics competitor · <span class="org">FRC · VEX · FLL · Robotex</span></p>
+              <p>Four competition programs — building, wiring and iterating on robots under deadline.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>03</b>Toolbox</div>
+      <div>
+        <h2>From equations to the shop floor.</h2>
+        <p class="sec-intro">The tools I use most, grouped by where they sit in the design process.</p>
+        <div class="skills">
+          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, projection methods)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; vibrations</li></ul></div>
+          <div class="skill"><h4>// design &amp; make</h4><ul><li>SolidWorks</li><li>CNC machining</li><li>FDM 3D printing</li><li>Design for manufacturing</li></ul></div>
+          <div class="skill"><h4>// code &amp; AI</h4><ul><li>Python · NumPy · Matplotlib</li><li>MATLAB</li><li>pytest · Git · GitHub Actions</li><li>Eval design, rubrics &amp; grading</li></ul></div>
+        </div>
+
+        <h2 style="margin-top:56px">Certifications</h2>
+        <div class="certs" style="margin-top:20px">
+          <div class="cert"><b>Mercor</b><span>Introduction to Agents · Mastering Model Mechanics · Building Better AI with Human Expertise · Shaping Safe and Aligned AI</span></div>
+          <div class="cert"><b>Anthropic Academy</b><span>Claude 101 · Claude Code 101 · AI Fluency: Framework &amp; Foundations</span></div>
+          <div class="cert"><b>Hugging Face</b><span>AI Agents Course (Unit 1) · LLM Course (Ch. 1 &amp; 3)</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <h2>Let's build something.</h2>
+          <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles.</p>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/tunassahin">GitHub →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">© 2026 Tuna Şahin · Turin, Italy · Hosted on GitHub Pages</footer>
+</body>
+</html>
