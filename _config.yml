@@ -1,0 +1,11 @@
+title: Tuna Şahin
+description: Mechanical engineering, simulation and AI evaluation.
+url: https://tunasahin.com
+author: Tuna Şahin
+markdown: kramdown
+permalink: /blog/:year/:month/:title/
+plugins:
+  - jekyll-feed
+exclude:
+  - README.md
+  - LICENSE
