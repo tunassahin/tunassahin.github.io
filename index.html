@@ -57,6 +57,7 @@
   nav ul a:hover { color: var(--ink); }
 
   header.wrap { padding-top: 96px; padding-bottom: 72px; }
+  .avatar { width: 104px; height: 104px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); object-fit: cover; display: block; margin: 0 0 28px; }
   .eyebrow { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 22px; }
   h1 { font-size: clamp(40px, 6.4vw, 74px); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 26px; font-weight: 700; max-width: 14ch; }
   h1 em { font-style: normal; color: var(--accent); }
@@ -152,11 +153,13 @@
 
 <main id="top">
   <header class="wrap">
+    <img class="avatar" src="https://github.com/tunassahin.png?size=256" alt="Tuna Şahin" width="104" height="104">
     <p class="eyebrow">Mechanical engineering · Turin, Italy</p>
     <h1>I turn engineering problems into <em>things that work.</em></h1>
     <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
     <div class="cta">
       <a class="btn primary" href="#work">See projects →</a>
+      <a class="btn" href="https://www.linkedin.com/in/tuna-sahin-aa32a9188/">LinkedIn</a>
       <a class="btn" href="https://github.com/tunassahin">GitHub</a>
     </div>
 
@@ -294,7 +297,9 @@
           <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles.</p>
         </div>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/tunassahin">GitHub →</a>
+          <a class="btn primary" href="#contact" data-mail><span>Email me</span> →</a>
+          <a class="btn" href="https://www.linkedin.com/in/tuna-sahin-aa32a9188/">LinkedIn</a>
+          <a class="btn" href="https://github.com/tunassahin">GitHub</a>
         </div>
       </div>
     </div>
@@ -302,5 +307,13 @@
 </main>
 
 <footer class="wrap">© 2026 Tuna Şahin · Turin, Italy</footer>
+<script>
+  // address is assembled in the browser so simple scrapers never see it in the HTML
+  document.querySelectorAll("[data-mail]").forEach(function (a) {
+    var addr = ["contact", "tunasahin.com"].join("@");
+    a.href = "mailto:" + addr;
+    a.querySelector("span").textContent = addr;
+  });
+</script>
 </body>
 </html>
