@@ -29,7 +29,7 @@ layout: null
       </div>
     </div>
     <figure class="reel">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding simulation, heat-sink design, cavity flow, AI evaluation and the MechCalc iPhone app">
+      <video autoplay muted loop playsinline preload="metadata" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation and the MechCalc iPhone app">
         <source src="/assets/reel.mp4" type="video/mp4">
       </video>
     </figure>
@@ -38,7 +38,7 @@ layout: null
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>8</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>9</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -48,6 +48,15 @@ layout: null
     <div class="wrap">
       <div class="carousel" aria-roledescription="carousel" aria-label="Featured projects">
         <div class="track" tabindex="0">
+          <a class="slide" href="https://github.com/tunassahin/natural-convection-cavity" aria-roledescription="slide">
+            <img src="/assets/covers/natural-convection-cavity.jpg" alt="Temperature fields and streamlines in a heated cavity at four Rayleigh numbers" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">CFD · heat transfer</span>
+              <h3>natural-convection-cavity</h3>
+              <p>Buoyancy-driven air flow between a hot and a cold wall — the model behind passive electronics cooling. Navier–Stokes and energy equations solved from scratch, validated against de Vahl Davis (1983) and Le Quéré (1991) up to Ra = 10⁷.</p>
+              <span class="metric">Nu = 8.827 vs 8.825 (Le Quéré) · second-order convergence</span>
+            </div>
+          </a>
           <a class="slide" href="https://github.com/tunassahin/engineering-ai-evals" aria-roledescription="slide">
             <img src="/assets/covers/engineering-ai-evals.jpg" alt="A beam diagram and its perturbed twin with different loads" width="1280" height="720">
             <div class="txt">
@@ -112,6 +121,12 @@ layout: null
         <h2>Verified, not just written.</h2>
         <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
         <div class="projects">
+          <a class="card" href="https://github.com/tunassahin/natural-convection-cavity">
+            <div class="thumb"><img src="/assets/covers/natural-convection-cavity.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>natural-convection-cavity</h3><span class="tag">CFD · heat transfer</span></div>
+            <p>Boussinesq solver on a staggered grid with an exact DCT pressure solve; grid study from 32² to 256² with Richardson extrapolation.</p>
+            <div class="chips"><span>MAC grid</span><span>Chorin projection</span><span>Ra up to 10⁷</span></div>
+          </a>
           <a class="card" href="https://github.com/tunassahin/engineering-ai-evals">
             <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
