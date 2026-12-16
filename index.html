@@ -38,7 +38,7 @@ layout: null
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>9</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>10</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -55,6 +55,15 @@ layout: null
               <h3>natural-convection-cavity</h3>
               <p>Buoyancy-driven air flow between a hot and a cold wall — the model behind passive electronics cooling. Navier–Stokes and energy equations solved from scratch, validated against de Vahl Davis (1983) and Le Quéré (1991) up to Ra = 10⁷.</p>
               <span class="metric">Nu = 8.827 vs 8.825 (Le Quéré) · second-order convergence</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/printed-beam-topology" aria-roledescription="slide">
+            <img src="/assets/covers/printed-beam-topology.jpg" alt="Four beam layouts of equal mass with their stress fields: solid, Vierendeel, Warren truss and topology-optimised" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">FEM · topology optimisation · 3D printing</span>
+              <h3>printed-beam-topology</h3>
+              <p>Same 9.5 g of PLA, four beam layouts. A Q4 finite element code and a SIMP topology optimiser predict which is stiffest; the parts are 3D printed and tested in three-point bending to check the prediction.</p>
+              <span class="metric">optimised layout: 5.8× the stiffness of a solid bar (predicted) · test in progress</span>
             </div>
           </a>
           <a class="slide" href="https://github.com/tunassahin/engineering-ai-evals" aria-roledescription="slide">
@@ -126,6 +135,12 @@ layout: null
             <div class="top"><h3>natural-convection-cavity</h3><span class="tag">CFD · heat transfer</span></div>
             <p>Boussinesq solver on a staggered grid with an exact DCT pressure solve; grid study from 32² to 256² with Richardson extrapolation.</p>
             <div class="chips"><span>MAC grid</span><span>Chorin projection</span><span>Ra up to 10⁷</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/printed-beam-topology">
+            <div class="thumb"><img src="/assets/covers/printed-beam-topology.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>printed-beam-topology</h3><span class="tag">FEM · 3D printing</span></div>
+            <p>Predict, print, test: solid, Vierendeel, truss and topology-optimised beams of equal mass, with a household three-point bending rig.</p>
+            <div class="chips"><span>SIMP</span><span>Q4 elements</span><span>experiment</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/engineering-ai-evals">
             <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
