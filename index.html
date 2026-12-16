@@ -28,7 +28,7 @@ layout: null
 
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>6</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>7</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>4</b><span>robotics competition programs</span></div>
     </div>
@@ -52,6 +52,12 @@ layout: null
             <p>Lattice Boltzmann solver for unsteady flow past a cylinder at Re = 100, benchmarked against Schäfer &amp; Turek (1996). Curved-wall interpolated bounce-back, momentum-exchange forces, numba-compiled hot loop.</p>
             <span class="metric">St = 0.303 · inside the 0.295–0.305 benchmark range</span>
             <div class="chips"><span>D2Q9</span><span>von Kármán street</span><span>drag &amp; lift</span><span>numba</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/heat-sink-cfd">
+            <div class="top"><h3>heat-sink-cfd</h3><span class="tag">CFD · thermal</span></div>
+            <p>How far apart should heat-sink fins be? Developing-flow CFD finds the gap that removes the most heat for a given fan pressure — about 12 % wider than the classic scaling estimate.</p>
+            <span class="metric">f·Re = 95.99 · Nu = 7.540 vs. exact 96 · 7.541</span>
+            <div class="chips"><span>heat transfer</span><span>electronics cooling</span><span>design study</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd">
             <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
@@ -173,7 +179,7 @@ layout: null
         <h2>From equations to the shop floor.</h2>
         <p class="sec-intro">The tools I use most, grouped by where they sit in the design process.</p>
         <div class="skills">
-          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, lattice Boltzmann)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; vibrations</li></ul></div>
+          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, lattice Boltzmann)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; thermal design</li><li>Vibrations</li></ul></div>
           <div class="skill"><h4>// design &amp; make</h4><ul><li>SolidWorks</li><li>CNC machining</li><li>FDM 3D printing</li><li>Design for manufacturing</li></ul></div>
           <div class="skill"><h4>// code &amp; AI</h4><ul><li>Python · NumPy · Matplotlib</li><li>MATLAB</li><li>pytest · Git · GitHub Actions</li><li>Eval design, rubrics &amp; grading</li></ul></div>
         </div>
