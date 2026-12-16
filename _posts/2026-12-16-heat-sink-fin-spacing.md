@@ -44,4 +44,4 @@ That is exactly the kind of result I find useful in practice: the quick formula 
 
 ## What this model leaves out
 
-The fins here conduct perfectly (efficiency 1) and have zero thickness, and the fan delivers a fixed pressure instead of following a fan curve. Those are the next three things to add, and each will shift the optimum towards wider gaps. The code, tests and figure are all on [GitHub](https://github.com/tunassahin/heat-sink-cfd).
+The fins here conduct perfectly (efficiency 1) and have zero thickness, and the fan delivers a fixed pressure instead of following a fan curve. Those are the next three things to add, and each one will move the optimum — which is exactly why it is worth computing rather than guessing. The code, tests and figure are all on [GitHub](https://github.com/tunassahin/heat-sink-cfd).
