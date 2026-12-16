@@ -10,83 +10,154 @@ layout: null
 <meta property="og:title" content="Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation">
 <meta property="og:description" content="CFD and FEM from first principles, CAD to manufacturing, and engineering evaluation tasks for frontier AI models.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://tunasahin.com/assets/reel-poster.jpg">
 </head>
 <body>
 
 {% include nav.html %}
 
 <main id="top">
-  <header class="wrap">
-    <p class="eyebrow">Mechanical engineering · Turin ⇄ Antalya</p>
-    <h1>I turn engineering problems into <em>things that work.</em></h1>
-    <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
-    <div class="cta">
-      <a class="btn primary" href="#work">See projects →</a>
-      <a class="btn" href="https://www.linkedin.com/in/tuna-sahin-aa32a9188/">LinkedIn</a>
-      <a class="btn" href="https://github.com/tunassahin">GitHub</a>
+  <header class="wrap hero">
+    <div>
+      <p class="eyebrow">Mechanical engineering · Turin ⇄ Antalya</p>
+      <h1>I turn engineering problems into <em>things that work.</em></h1>
+      <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See projects →</a>
+        <a class="btn" href="/about/">About me</a>
+        <a class="btn" href="https://github.com/tunassahin">GitHub</a>
+      </div>
     </div>
+    <figure class="reel">
+      <video autoplay muted loop playsinline preload="metadata" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding simulation, heat-sink design, cavity flow, AI evaluation and the MechCalc iPhone app">
+        <source src="/assets/reel.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </header>
 
+  <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
       <div class="stat"><b>8</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
-      <div class="stat"><b>4</b><span>robotics competition programs</span></div>
+      <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
-  </header>
+  </div>
+
+  <section id="featured">
+    <div class="wrap">
+      <div class="carousel" aria-roledescription="carousel" aria-label="Featured projects">
+        <div class="track" tabindex="0">
+          <a class="slide" href="https://github.com/tunassahin/engineering-ai-evals" aria-roledescription="slide">
+            <img src="/assets/covers/engineering-ai-evals.jpg" alt="A beam diagram and its perturbed twin with different loads" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">AI evaluation</span>
+              <h3>engineering-ai-evals</h3>
+              <p>A verifiable mechanical engineering benchmark for AI models. Every beam diagram has a perturbed twin: a model that scores well on originals but fails the twins isn't really reading the figure.</p>
+              <span class="metric">perturbation gap → detects image-ignoring models</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/cylinder-vortex-shedding" aria-roledescription="slide">
+            <img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="Vorticity field of a von Kármán vortex street behind a cylinder" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">CFD · lattice Boltzmann</span>
+              <h3>cylinder-vortex-shedding</h3>
+              <p>Unsteady flow past a cylinder at Re = 100, benchmarked against Schäfer &amp; Turek (1996). Curved-wall bounce-back, momentum-exchange forces and a numba-compiled hot loop.</p>
+              <span class="metric">St = 0.303 · benchmark 0.295–0.305</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/heat-sink-cfd" aria-roledescription="slide">
+            <img src="/assets/covers/heat-sink-cfd.jpg" alt="Heat removed versus fin gap for three fan pressures" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">CFD · thermal design</span>
+              <h3>heat-sink-cfd</h3>
+              <p>How far apart should heat-sink fins be? Developing-flow CFD finds the gap that removes the most heat for a given fan pressure — about 12 % wider than the classic scaling estimate.</p>
+              <span class="metric">f·Re = 95.99 · Nu = 7.540 vs. exact 96 · 7.541</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/lid-driven-cavity-cfd" aria-roledescription="slide">
+            <img src="/assets/covers/lid-driven-cavity-cfd.jpg" alt="Streamlines in a lid-driven cavity and centerline velocity compared with Ghia" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">CFD</span>
+              <h3>lid-driven-cavity-cfd</h3>
+              <p>2D incompressible Navier–Stokes solver using the Chorin projection method, written from scratch and validated against Ghia et al. (1982).</p>
+              <span class="metric">max error 0.017 U @ 65×65</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/mechcalc" aria-roledescription="slide">
+            <img src="/assets/covers/mechcalc.jpg" alt="Three MechCalc iPhone screens: bolt preload, shaft size and fin spacing" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">iPhone app · SwiftUI</span>
+              <h3>MechCalc 📱</h3>
+              <p>A native iPhone app for everyday machine-design checks: bolt torque, shaft diameter, beam deflection and heat-sink fin spacing. Offline, no data collected. Submitted to the App Store.</p>
+              <span class="metric">same tested formulas as the Python libraries</span>
+            </div>
+          </a>
+        </div>
+        <div class="car-nav">
+          <div class="dots" role="tablist" aria-label="Choose a slide"></div>
+          <div class="arrows">
+            <button type="button" class="prev" aria-label="Previous project">←</button>
+            <button type="button" class="next" aria-label="Next project">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="work">
     <div class="wrap sec-head">
-      <div class="sec-label"><b>01</b>Selected work</div>
+      <div class="sec-label"><b>01</b>All projects</div>
       <div>
         <h2>Verified, not just written.</h2>
         <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
         <div class="projects">
-          <a class="card wide" href="https://github.com/tunassahin/engineering-ai-evals">
+          <a class="card" href="https://github.com/tunassahin/engineering-ai-evals">
+            <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
-            <p>A verifiable mechanical engineering benchmark for AI models: rubric-graded text tasks plus beam diagrams with controlled image perturbations. If a model scores well on originals but fails the perturbed twins, it isn't really reading the figure.</p>
-            <span class="metric">perturbation gap → detects image-ignoring models</span>
-            <div class="chips"><span>multimodal</span><span>ground truth in code</span><span>grader</span><span>methodology</span></div>
+            <p>Rubric-graded text tasks plus beam diagrams with controlled image perturbations, ground truth computed in code.</p>
+            <div class="chips"><span>multimodal</span><span>grader</span><span>methodology</span></div>
           </a>
-          <a class="card wide" href="https://github.com/tunassahin/cylinder-vortex-shedding">
+          <a class="card" href="https://github.com/tunassahin/cylinder-vortex-shedding">
+            <div class="thumb"><img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>cylinder-vortex-shedding</h3><span class="tag">CFD · LBM</span></div>
-            <p>Lattice Boltzmann solver for unsteady flow past a cylinder at Re = 100, benchmarked against Schäfer &amp; Turek (1996). Curved-wall interpolated bounce-back, momentum-exchange forces, numba-compiled hot loop.</p>
-            <span class="metric">St = 0.303 · inside the 0.295–0.305 benchmark range</span>
-            <div class="chips"><span>D2Q9</span><span>von Kármán street</span><span>drag &amp; lift</span><span>numba</span></div>
+            <p>Lattice Boltzmann solver for the Schäfer &amp; Turek cylinder benchmark: Strouhal number, drag and lift.</p>
+            <div class="chips"><span>D2Q9</span><span>von Kármán street</span><span>numba</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/heat-sink-cfd">
+            <div class="thumb"><img src="/assets/covers/heat-sink-cfd.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>heat-sink-cfd</h3><span class="tag">CFD · thermal</span></div>
-            <p>How far apart should heat-sink fins be? Developing-flow CFD finds the gap that removes the most heat for a given fan pressure — about 12 % wider than the classic scaling estimate.</p>
-            <span class="metric">f·Re = 95.99 · Nu = 7.540 vs. exact 96 · 7.541</span>
-            <div class="chips"><span>heat transfer</span><span>electronics cooling</span><span>design study</span></div>
+            <p>Optimum plate-fin spacing for a given fan pressure, compared with the Bejan &amp; Sciubba scaling law.</p>
+            <div class="chips"><span>heat transfer</span><span>electronics cooling</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd">
+            <div class="thumb"><img src="/assets/covers/lid-driven-cavity-cfd.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
-            <p>2D incompressible Navier–Stokes solver using the Chorin projection method, written from scratch and validated against Ghia et al. (1982).</p>
-            <span class="metric">max error 0.017 U @ 65×65</span>
-            <div class="chips"><span>NumPy</span><span>finite difference</span><span>CI figures</span></div>
+            <p>Navier–Stokes from scratch with the Chorin projection method, validated against Ghia et al. (1982).</p>
+            <div class="chips"><span>NumPy</span><span>finite difference</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/beam-fem">
+            <div class="thumb"><img src="/assets/covers/beam-fem.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>beam-fem</h3><span class="tag">FEM</span></div>
             <p>1D finite element solver with Hermite beam elements: supports, springs, UDLs, reactions and moment diagrams.</p>
-            <span class="metric">7 closed-form cases verified</span>
-            <div class="chips"><span>stiffness assembly</span><span>shape functions</span></div>
+            <div class="chips"><span>stiffness assembly</span><span>7 closed-form checks</span></div>
           </a>
-          <a class="card" href="https://tunasahin.com/mechcalc/">
+          <a class="card" href="https://github.com/tunassahin/mechcalc">
+            <div class="thumb"><img src="/assets/covers/mechcalc.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>MechCalc 📱</h3><span class="tag">iPhone app</span></div>
-            <p>Pocket machine-design calculator you can install on your phone: bolt torque, shaft diameter, beam deflection and heat-sink fin spacing. Works offline — open it, then Share → Add to Home Screen.</p>
-            <span class="metric">same tested formulas as the Python libraries</span>
-            <div class="chips"><span>PWA</span><span>offline</span><span>dark mode</span></div>
+            <p>Native SwiftUI app with four machine-design calculators, plus a web version at tunasahin.com/mechcalc.</p>
+            <div class="chips"><span>SwiftUI</span><span>offline</span><span>PWA</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/machine-design-calcs">
+            <div class="thumb"><img src="/assets/covers/machine-design-calcs.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>machine-design-calcs</h3><span class="tag">Machine design</span></div>
-            <p>Tested Python library for shafts (von Mises), bolted joints (ISO 898-1), spur gears (Lewis) and beam deflection.</p>
-            <span class="metric">12 reference-value tests</span>
-            <div class="chips"><span>Shigley</span><span>pip-installable</span></div>
+            <p>Tested Python library for shafts (von Mises), bolted joints (ISO 898-1), spur gears (Lewis) and beams.</p>
+            <div class="chips"><span>Shigley</span><span>12 tests</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/stl-print-cost">
+            <div class="thumb"><img src="/assets/covers/stl-print-cost.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>stl-print-cost</h3><span class="tag">Manufacturing</span></div>
-            <p>CLI that quotes an FDM print straight from an STL: mesh volume, filament mass, print time and price. Built for my 3D printing business.</p>
-            <span class="metric">ASCII + binary STL</span>
+            <p>Quotes an FDM print straight from an STL: mesh volume, filament mass, print time and price.</p>
             <div class="chips"><span>mesh geometry</span><span>CLI</span></div>
           </a>
         </div>
@@ -97,104 +168,12 @@ layout: null
   <section id="about">
     <div class="wrap sec-head">
       <div class="sec-label"><b>02</b>About</div>
-      <div class="about">
-        <img src="/images/tuna.jpg" alt="Tuna Şahin" width="960" height="1001" loading="lazy">
+      <div class="teaser">
+        <img src="/images/tuna.jpg" alt="Tuna Şahin" width="120" height="120" loading="lazy">
         <div>
           <h2>Hands-on first.</h2>
-          <p>I grew up in Antalya, between robotics competitions and our family workshop, where my father and I take parts from a sketch to <strong>CAD, CNC and 3D print</strong> for real clients. That's still how I like to learn: build it, measure it, fix it.</p>
-          <p>Today I'm in Turin studying <strong>mechanical engineering at Politecnico di Torino</strong> and <strong>business management at Università di Torino</strong>. Alongside my studies I work as an engineering expert for AI training — writing and reviewing the problems used to evaluate frontier models, and checking whether they really understand a drawing or just pattern-match.</p>
-          <p>I live with one foot in each city. Turin is where I study and build the business side of things; Antalya is home — the workshop, my family, sport, and free days spent exploring the ancient sites and coastline around it.</p>
-          <p>I also run a small 3D printing business, selling my own parts and STL models. Everything here is open: if I claim a number, the code that produces it is one click away.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="experience">
-    <div class="wrap sec-head">
-      <div class="sec-label"><b>03</b>Experience</div>
-      <div>
-        <h2>Engineering judgement for AI, and parts for real customers.</h2>
-        <p class="sec-intro">Most of my recent work sits where mechanical engineering meets AI training: designing problems that frontier models get wrong for real reasons, and checking that the grading is fair.</p>
-        <ul class="timeline">
-          <li>
-            <div class="when">2026 — present</div>
-            <div>
-              <p class="role">AI Training — Reviewer · <span class="org">Mercor</span></p>
-              <p>Started as a writer of expert-level engineering tasks and rubrics; promoted to reviewer with trusted status. I audit other experts' tasks for correctness, ambiguity, difficulty and grading robustness.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">2026 — present</div>
-            <div>
-              <p class="role">Mechanical Engineering Expert · <span class="org">AfterQuery</span></p>
-              <p>Multimodal evaluation of AI agents: deliberately corrupting engineering reference images, then assessing whether the agent can diagnose and repair them and solve the question from the visual reference instead of memorised patterns.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">Jul — Aug 2026</div>
-            <div>
-              <p class="role">RL Benchmark Task Author · <span class="org">Labelbox / Alignerr</span></p>
-              <p>Built CFD-based reinforcement-learning benchmark environments with automated reference-data graders and CI validation gates.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">Since Feb 2026</div>
-            <div>
-              <p class="role">Founder · <span class="org">3D-printed parts &amp; STL shop</span></p>
-              <p>Designing, printing and selling my own parts and STL models — quoting, production and customer orders end to end.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">Ongoing</div>
-            <div>
-              <p class="role">Design &amp; Manufacturing · <span class="org">Family workshop</span></p>
-              <p>Design-to-part jobs with my father: SolidWorks modelling, CNC machining and 3D printing for real clients.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">Education</div>
-            <div>
-              <p class="role">B.Sc. Mechanical Engineering · <span class="org">Politecnico di Torino</span></p>
-              <p>Core mechanical engineering: mechanics, materials, thermodynamics, fluid dynamics and machine design.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">Education</div>
-            <div>
-              <p class="role">Business Management · <span class="org">Università di Torino</span></p>
-              <p>Studied in parallel with engineering: management, economics and accounting — the business side of building products.</p>
-            </div>
-          </li>
-          <li>
-            <div class="when">High school</div>
-            <div>
-              <p class="role">Robotics competitor · <span class="org">FRC · VEX · FLL · Robotex</span></p>
-              <p>Four competition programs — building, wiring and iterating on robots under deadline.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="wrap sec-head">
-      <div class="sec-label"><b>04</b>Toolbox</div>
-      <div>
-        <h2>From equations to the shop floor.</h2>
-        <p class="sec-intro">The tools I use most, grouped by where they sit in the design process.</p>
-        <div class="skills">
-          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, lattice Boltzmann)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; thermal design</li><li>Vibrations</li></ul></div>
-          <div class="skill"><h4>// design &amp; make</h4><ul><li>SolidWorks</li><li>CNC machining</li><li>FDM 3D printing</li><li>Design for manufacturing</li></ul></div>
-          <div class="skill"><h4>// code &amp; AI</h4><ul><li>Python · NumPy · Matplotlib</li><li>MATLAB</li><li>pytest · Git · GitHub Actions</li><li>JavaScript · mobile web apps (PWA)</li><li>Eval design, rubrics &amp; grading</li></ul></div>
-        </div>
-
-        <h2 style="margin-top:56px">Certifications</h2>
-        <div class="certs" style="margin-top:20px">
-          <div class="cert"><b>Mercor</b><span>Introduction to Agents · Mastering Model Mechanics · Building Better AI with Human Expertise · Shaping Safe and Aligned AI</span></div>
-          <div class="cert"><b>Anthropic Academy</b><span>Claude 101 · Claude Code 101 · AI Fluency: Framework &amp; Foundations</span></div>
-          <div class="cert"><b>Hugging Face</b><span>AI Agents Course (Unit 1) · LLM Course (Ch. 1 &amp; 3)</span></div>
+          <p class="sec-intro" style="margin-bottom:14px">Antalya-raised, Turin-based. I learned engineering in robotics competitions and our family workshop, and now combine Politecnico studies with expert work for AI training.</p>
+          <a class="more" href="/about/">Experience, education and toolbox →</a>
         </div>
       </div>
     </div>
@@ -202,7 +181,7 @@ layout: null
 
   <section id="blog">
     <div class="wrap sec-head">
-      <div class="sec-label"><b>05</b>Writing</div>
+      <div class="sec-label"><b>03</b>Writing</div>
       <div>
         <h2>Latest from the blog.</h2>
         <p class="sec-intro">Short notes on engineering, simulation, manufacturing and AI evaluation.</p>
@@ -237,5 +216,51 @@ layout: null
 </main>
 
 {% include footer.html %}
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var vid = document.querySelector(".reel video");
+  if (vid && reduce) { vid.removeAttribute("autoplay"); vid.pause(); vid.controls = true; }
+
+  var c = document.querySelector(".carousel");
+  if (!c) return;
+  var track = c.querySelector(".track");
+  var slides = Array.prototype.slice.call(track.children);
+  var dots = c.querySelector(".dots");
+  var i = 0, timer = null, paused = false;
+
+  slides.forEach(function (s, k) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Show project " + (k + 1) + " of " + slides.length);
+    b.addEventListener("click", function () { go(k); });
+    dots.appendChild(b);
+  });
+  function mark() {
+    Array.prototype.forEach.call(dots.children, function (b, k) {
+      b.setAttribute("aria-current", k === i ? "true" : "false");
+    });
+  }
+  function go(k) {
+    i = (k + slides.length) % slides.length;
+    track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    mark();
+  }
+  c.querySelector(".prev").addEventListener("click", function () { go(i - 1); });
+  c.querySelector(".next").addEventListener("click", function () { go(i + 1); });
+
+  var t;
+  track.addEventListener("scroll", function () {
+    clearTimeout(t);
+    t = setTimeout(function () { i = Math.round(track.scrollLeft / track.clientWidth); mark(); }, 80);
+  });
+  function tick() { if (!paused && !document.hidden) go(i + 1); }
+  if (!reduce) timer = setInterval(tick, 5500);
+  ["mouseenter", "focusin", "touchstart"].forEach(function (e) { c.addEventListener(e, function () { paused = true; }, { passive: true }); });
+  ["mouseleave", "focusout"].forEach(function (e) { c.addEventListener(e, function () { paused = false; }); });
+  window.addEventListener("resize", function () { track.scrollTo({ left: i * track.clientWidth }); });
+  mark();
+})();
+</script>
 </body>
 </html>
