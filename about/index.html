@@ -1,0 +1,160 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>About — Tuna Şahin</title>
+<meta name="description" content="About Tuna Şahin: mechanical engineering at Politecnico di Torino, business at Università di Torino, AI-training work, the family workshop in Antalya, toolbox and certifications.">
+</head>
+<body>
+
+{% include nav.html %}
+
+<main>
+  <header class="wrap page-head">
+    <p class="eyebrow">About</p>
+    <h1>Hands-on first.</h1>
+  </header>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="about">
+        <img src="/images/tuna.jpg" alt="Tuna Şahin" width="960" height="1001">
+        <div>
+          <p>I grew up in Antalya, between robotics competitions and our family workshop, where my father and I take parts from a sketch to <strong>CAD, CNC and 3D print</strong> for real clients. That's still how I like to learn: build it, measure it, fix it.</p>
+          <p>Today I'm in Turin studying <strong>mechanical engineering at Politecnico di Torino</strong> and <strong>business management at Università di Torino</strong>. Alongside my studies I work as an engineering expert for AI training — writing and reviewing the problems used to evaluate frontier models, and checking whether they really understand a drawing or just pattern-match.</p>
+          <p>I live with one foot in each city. Turin is where I study and build the business side of things; Antalya is home — the workshop, my family, sport, and free days spent exploring the ancient sites and coastline around it.</p>
+          <p>I also run a small 3D printing business, selling my own parts and STL models. Everything on this site is open: if I claim a number, the code that produces it is one click away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>01</b>Experience</div>
+      <div>
+        <h2>Engineering judgement for AI, and parts for real customers.</h2>
+        <p class="sec-intro">Most of my recent work sits where mechanical engineering meets AI training: designing problems that frontier models get wrong for real reasons, and checking that the grading is fair.</p>
+        <ul class="timeline">
+          <li>
+            <div class="when">2026 — present</div>
+            <div>
+              <p class="role">AI Training — Reviewer · <span class="org">Mercor</span></p>
+              <p>Started as a writer of expert-level engineering tasks and rubrics; promoted to reviewer with trusted status. I audit other experts' tasks for correctness, ambiguity, difficulty and grading robustness.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">2026 — present</div>
+            <div>
+              <p class="role">Mechanical Engineering Expert · <span class="org">AfterQuery</span></p>
+              <p>Multimodal evaluation of AI agents: deliberately corrupting engineering reference images, then assessing whether the agent can diagnose and repair them and solve the question from the visual reference instead of memorised patterns.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Jul — Aug 2026</div>
+            <div>
+              <p class="role">RL Benchmark Task Author · <span class="org">Labelbox / Alignerr</span></p>
+              <p>Built CFD-based reinforcement-learning benchmark environments with automated reference-data graders and CI validation gates.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Since Feb 2026</div>
+            <div>
+              <p class="role">Founder · <span class="org">3D-printed parts &amp; STL shop</span></p>
+              <p>Designing, printing and selling my own parts and STL models — quoting, production and customer orders end to end.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Ongoing</div>
+            <div>
+              <p class="role">Design &amp; Manufacturing · <span class="org">Family workshop</span></p>
+              <p>Design-to-part jobs with my father: SolidWorks modelling, CNC machining and 3D printing for real clients.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>02</b>Education</div>
+      <div>
+        <ul class="timeline">
+          <li>
+            <div class="when">Turin</div>
+            <div>
+              <p class="role">B.Sc. Mechanical Engineering · <span class="org">Politecnico di Torino</span></p>
+              <p>Core mechanical engineering: mechanics, materials, thermodynamics, fluid dynamics and machine design.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">Turin</div>
+            <div>
+              <p class="role">Business Management · <span class="org">Università di Torino</span></p>
+              <p>Studied in parallel with engineering: management, economics and accounting — the business side of building products.</p>
+            </div>
+          </li>
+          <li>
+            <div class="when">High school</div>
+            <div>
+              <p class="role">Robotics competitor · <span class="org">FRC · VEX · FLL · Robotex</span></p>
+              <p>Four competition programs — building, wiring and iterating on robots under deadline.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>03</b>Toolbox</div>
+      <div>
+        <h2>From equations to the shop floor.</h2>
+        <p class="sec-intro">The tools I use most, grouped by where they sit in the design process.</p>
+        <div class="skills">
+          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, lattice Boltzmann)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; thermal design</li><li>Vibrations</li></ul></div>
+          <div class="skill"><h4>// design &amp; make</h4><ul><li>SolidWorks</li><li>CNC machining</li><li>FDM 3D printing</li><li>Design for manufacturing</li></ul></div>
+          <div class="skill"><h4>// code &amp; AI</h4><ul><li>Python · NumPy · Matplotlib</li><li>MATLAB</li><li>Swift · SwiftUI (iOS)</li><li>pytest · Git · GitHub Actions</li><li>Eval design, rubrics &amp; grading</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certifications">
+    <div class="wrap sec-head">
+      <div class="sec-label"><b>04</b>Certifications</div>
+      <div>
+        <div class="certs">
+          <div class="cert"><b>Mercor</b><span>Introduction to Agents · Mastering Model Mechanics · Building Better AI with Human Expertise · Shaping Safe and Aligned AI</span></div>
+          <div class="cert"><b>Anthropic Academy</b><span>Claude 101 · Claude Code 101 · AI Fluency: Framework &amp; Foundations</span></div>
+          <div class="cert"><b>Hugging Face</b><span>AI Agents Course (Unit 1) · LLM Course (Ch. 1 &amp; 3)</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <h2>Let's build something.</h2>
+          <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles.</p>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="/#contact" data-mail><span>Email me</span> →</a>
+          <a class="btn" href="https://www.linkedin.com/in/tuna-sahin-aa32a9188/">LinkedIn</a>
+          <a class="btn" href="/#work">See projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+{% include footer.html %}
+</body>
+</html>
