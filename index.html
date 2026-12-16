@@ -28,7 +28,7 @@ layout: null
 
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>5</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>6</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>4</b><span>robotics competition programs</span></div>
     </div>
@@ -46,6 +46,12 @@ layout: null
             <p>A verifiable mechanical engineering benchmark for AI models: rubric-graded text tasks plus beam diagrams with controlled image perturbations. If a model scores well on originals but fails the perturbed twins, it isn't really reading the figure.</p>
             <span class="metric">perturbation gap → detects image-ignoring models</span>
             <div class="chips"><span>multimodal</span><span>ground truth in code</span><span>grader</span><span>methodology</span></div>
+          </a>
+          <a class="card wide" href="https://github.com/tunassahin/cylinder-vortex-shedding">
+            <div class="top"><h3>cylinder-vortex-shedding</h3><span class="tag">CFD · LBM</span></div>
+            <p>Lattice Boltzmann solver for unsteady flow past a cylinder at Re = 100, benchmarked against Schäfer &amp; Turek (1996). Curved-wall interpolated bounce-back, momentum-exchange forces, numba-compiled hot loop.</p>
+            <span class="metric">St = 0.303 · inside the 0.295–0.305 benchmark range</span>
+            <div class="chips"><span>D2Q9</span><span>von Kármán street</span><span>drag &amp; lift</span><span>numba</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd">
             <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
@@ -167,7 +173,7 @@ layout: null
         <h2>From equations to the shop floor.</h2>
         <p class="sec-intro">The tools I use most, grouped by where they sit in the design process.</p>
         <div class="skills">
-          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, projection methods)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; vibrations</li></ul></div>
+          <div class="skill"><h4>// analysis</h4><ul><li>CFD (finite difference, lattice Boltzmann)</li><li>FEM (beam elements, assembly)</li><li>Machine design: shafts, bolts, gears</li><li>Heat transfer &amp; vibrations</li></ul></div>
           <div class="skill"><h4>// design &amp; make</h4><ul><li>SolidWorks</li><li>CNC machining</li><li>FDM 3D printing</li><li>Design for manufacturing</li></ul></div>
           <div class="skill"><h4>// code &amp; AI</h4><ul><li>Python · NumPy · Matplotlib</li><li>MATLAB</li><li>pytest · Git · GitHub Actions</li><li>Eval design, rubrics &amp; grading</li></ul></div>
         </div>
