@@ -38,7 +38,7 @@ layout: null
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>10</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>11</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -48,6 +48,15 @@ layout: null
     <div class="wrap">
       <div class="carousel" aria-roledescription="carousel" aria-label="Featured projects">
         <div class="track" tabindex="0">
+          <a class="slide" href="https://github.com/tunassahin/airfoil-panel-method" aria-roledescription="slide">
+            <img src="/assets/covers/airfoil-panel-method.jpg" alt="Streamlines around a NACA 2412 airfoil and its pressure distribution" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Aerodynamics · boundary layers</span>
+              <h3>airfoil-panel-method</h3>
+              <p>Lift, drag and transition for an airfoil, built from scratch: a vortex panel method for the pressure field and an integral boundary-layer model for skin-friction drag. Checked against an exact conformal-map solution and wind-tunnel data.</p>
+              <span class="metric">Cl error 0.02 % vs exact · NACA 0012 drag within 7 % of experiment</span>
+            </div>
+          </a>
           <a class="slide" href="https://github.com/tunassahin/natural-convection-cavity" aria-roledescription="slide">
             <img src="/assets/covers/natural-convection-cavity.jpg" alt="Temperature fields and streamlines in a heated cavity at four Rayleigh numbers" width="1280" height="720">
             <div class="txt">
@@ -130,6 +139,12 @@ layout: null
         <h2>Verified, not just written.</h2>
         <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
         <div class="projects">
+          <a class="card" href="https://github.com/tunassahin/airfoil-panel-method">
+            <div class="thumb"><img src="/assets/covers/airfoil-panel-method.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>airfoil-panel-method</h3><span class="tag">Aerodynamics</span></div>
+            <p>Linear vortex panels plus Thwaites, Michel and Head boundary-layer methods: Cp, lift, drag polars and transition for NACA sections.</p>
+            <div class="chips"><span>Kutta condition</span><span>Squire–Young drag</span><span>17 tests</span></div>
+          </a>
           <a class="card" href="https://github.com/tunassahin/natural-convection-cavity">
             <div class="thumb"><img src="/assets/covers/natural-convection-cavity.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>natural-convection-cavity</h3><span class="tag">CFD · heat transfer</span></div>
