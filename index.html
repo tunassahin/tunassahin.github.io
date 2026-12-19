@@ -32,6 +32,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
       <video muted loop playsinline preload="none" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation, the MechCalc iPhone app and airfoil aerodynamics">
         <source data-src="/assets/reel.mp4" type="video/mp4">
       </video>
+      <button type="button" class="reel-toggle" aria-label="Pause video" hidden><span aria-hidden="true">❚❚</span></button>
     </figure>
   </header>
 
@@ -276,16 +277,26 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   // Reel: the poster shows at once; the 1.8 MB video loads only after the page itself has finished.
   var vid = document.querySelector(".reel video");
   var saveData = navigator.connection && navigator.connection.saveData;
+  var toggle = document.querySelector(".reel-toggle");
   function startReel() {
     if (!vid) return;
     var src = vid.querySelector("source[data-src]");
     if (src) { src.src = src.getAttribute("data-src"); src.removeAttribute("data-src"); vid.load(); }
-    if (reduce || saveData) { vid.controls = true; return; }
-    var p = vid.play(); if (p && p.catch) p.catch(function () { vid.controls = true; });
+    if (reduce || saveData) return; // preload="none": nothing downloads until Play is pressed
+    var p = vid.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function syncToggle() {
+    var playing = !vid.paused;
+    toggle.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+    toggle.firstElementChild.textContent = playing ? "❚❚" : "\u25B6\uFE0E";
   }
   if (vid) {
-    if (reduce || saveData) startReel(); // preload="none": nothing downloads until play is pressed
-    else if (document.readyState === "complete") startReel();
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () { if (vid.paused) vid.play(); else vid.pause(); });
+    vid.addEventListener("play", syncToggle);
+    vid.addEventListener("pause", syncToggle);
+    syncToggle();
+    if (reduce || saveData || document.readyState === "complete") startReel();
     else window.addEventListener("load", startReel, { once: true });
   }
 
