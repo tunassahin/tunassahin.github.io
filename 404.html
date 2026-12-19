@@ -1,0 +1,37 @@
+---
+layout: null
+permalink: /404.html
+sitemap: false
+title: Page not found
+description: "This page doesn't exist. Head back to Tuna Şahin's projects, blog or about page."
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>Page not found — Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <header class="wrap page-head notfound">
+    <p class="eyebrow">Error 404 · no solution found</p>
+    <h1>This page didn't <em>converge.</em></h1>
+    <p class="lede">The link may be old, or the page was moved. The residual is still large, so let's restart from a known good state.</p>
+    <div class="cta">
+      <a class="btn primary" href="/">Home →</a>
+      <a class="btn" href="/#work">Projects</a>
+      <a class="btn" href="/blog/">Blog</a>
+      <a class="btn" href="/about/">About</a>
+    </div>
+    <pre class="residual" aria-hidden="true">iter   residual
+   1   1.00e+00
+  10   3.41e-01
+ 100   2.97e-01
+1000   2.96e-01   ← stalled: page not found</pre>
+  </header>
+</main>
+{% include footer.html %}
+</body>
+</html>
