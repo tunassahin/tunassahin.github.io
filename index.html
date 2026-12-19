@@ -1,16 +1,13 @@
 ---
 layout: null
+seo_title: "Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation"
+description: "Mechanical engineering student at Politecnico di Torino. CFD and FEM from first principles, CAD to CNC and 3D printing, and engineering evaluation tasks for frontier AI models."
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
 {% include head.html %}
 <title>Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation</title>
-<meta name="description" content="Tuna Şahin — mechanical engineering student at Politecnico di Torino. CFD and FEM from first principles, CAD to CNC and 3D printing, and expert evaluation tasks for AI training.">
-<meta property="og:title" content="Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation">
-<meta property="og:description" content="CFD and FEM from first principles, CAD to manufacturing, and engineering evaluation tasks for frontier AI models.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://tunasahin.com/assets/reel-poster.jpg">
 </head>
 <body>
 
@@ -26,11 +23,14 @@ layout: null
         <a class="btn primary" href="#work">See projects →</a>
         <a class="btn" href="/about/">About me</a>
         <a class="btn" href="https://github.com/tunassahin">GitHub</a>
+        {%- if site.appstore_url != "" %}
+        <a class="btn appstore" href="{{ site.appstore_url }}">MechCalc on the App Store ↗</a>
+        {%- endif %}
       </div>
     </div>
     <figure class="reel">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation, the MechCalc iPhone app and airfoil aerodynamics">
-        <source src="/assets/reel.mp4" type="video/mp4">
+      <video muted loop playsinline preload="none" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation, the MechCalc iPhone app and airfoil aerodynamics">
+        <source data-src="/assets/reel.mp4" type="video/mp4">
       </video>
     </figure>
   </header>
@@ -116,7 +116,7 @@ layout: null
             <div class="txt">
               <span class="tag">iPhone app · SwiftUI</span>
               <h3>MechCalc 📱</h3>
-              <p>A native iPhone app for everyday machine-design checks: bolt torque, shaft diameter, beam deflection and heat-sink fin spacing. Offline, no data collected. Submitted to the App Store.</p>
+              <p>A native iPhone app for everyday machine-design checks: bolt torque, shaft diameter, beam deflection and heat-sink fin spacing. Offline, no data collected. {% if site.appstore_url != "" %}Available on the App Store.{% else %}Submitted to the App Store.{% endif %}</p>
               <span class="metric">same tested formulas as the Python libraries</span>
             </div>
           </a>
@@ -138,68 +138,77 @@ layout: null
       <div>
         <h2>Verified, not just written.</h2>
         <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
+        <div class="filters" role="group" aria-label="Filter projects by field" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="fluids" aria-pressed="false">Fluids &amp; heat</button>
+          <button type="button" data-filter="structures" aria-pressed="false">Structures &amp; FEM</button>
+          <button type="button" data-filter="design" aria-pressed="false">Machine design &amp; making</button>
+          <button type="button" data-filter="software" aria-pressed="false">Apps &amp; tools</button>
+          <button type="button" data-filter="ai" aria-pressed="false">AI evaluation</button>
+        </div>
+        <p class="filter-status" aria-live="polite"></p>
         <div class="projects">
-          <a class="card" href="https://github.com/tunassahin/airfoil-panel-method">
+          <a class="card" href="https://github.com/tunassahin/airfoil-panel-method" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/airfoil-panel-method.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>airfoil-panel-method</h3><span class="tag">Aerodynamics</span></div>
             <p>Linear vortex panels plus Thwaites, Michel and Head boundary-layer methods: Cp, lift, drag polars and transition for NACA sections.</p>
             <div class="chips"><span>Kutta condition</span><span>Squire–Young drag</span><span>17 tests</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/natural-convection-cavity">
+          <a class="card" href="https://github.com/tunassahin/natural-convection-cavity" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/natural-convection-cavity.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>natural-convection-cavity</h3><span class="tag">CFD · heat transfer</span></div>
             <p>Boussinesq solver on a staggered grid with an exact DCT pressure solve; grid study from 32² to 256² with Richardson extrapolation.</p>
             <div class="chips"><span>MAC grid</span><span>Chorin projection</span><span>Ra up to 10⁷</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/printed-beam-topology">
+          <a class="card" href="https://github.com/tunassahin/printed-beam-topology" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/printed-beam-topology.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>printed-beam-topology</h3><span class="tag">FEM · 3D printing</span></div>
             <p>Predict, print, test: solid, Vierendeel, truss and topology-optimised beams of equal mass, with a household three-point bending rig.</p>
             <div class="chips"><span>SIMP</span><span>Q4 elements</span><span>experiment</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/engineering-ai-evals">
+          <a class="card" href="https://github.com/tunassahin/engineering-ai-evals" data-cats="ai software">
             <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
             <p>Rubric-graded text tasks plus beam diagrams with controlled image perturbations, ground truth computed in code.</p>
             <div class="chips"><span>multimodal</span><span>grader</span><span>methodology</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/cylinder-vortex-shedding">
+          <a class="card" href="https://github.com/tunassahin/cylinder-vortex-shedding" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>cylinder-vortex-shedding</h3><span class="tag">CFD · LBM</span></div>
             <p>Lattice Boltzmann solver for the Schäfer &amp; Turek cylinder benchmark: Strouhal number, drag and lift.</p>
             <div class="chips"><span>D2Q9</span><span>von Kármán street</span><span>numba</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/heat-sink-cfd">
+          <a class="card" href="https://github.com/tunassahin/heat-sink-cfd" data-cats="fluids design">
             <div class="thumb"><img src="/assets/covers/heat-sink-cfd.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>heat-sink-cfd</h3><span class="tag">CFD · thermal</span></div>
             <p>Optimum plate-fin spacing for a given fan pressure, compared with the Bejan &amp; Sciubba scaling law.</p>
             <div class="chips"><span>heat transfer</span><span>electronics cooling</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd">
+          <a class="card" href="https://github.com/tunassahin/lid-driven-cavity-cfd" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/lid-driven-cavity-cfd.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
             <p>Navier–Stokes from scratch with the Chorin projection method, validated against Ghia et al. (1982).</p>
             <div class="chips"><span>NumPy</span><span>finite difference</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/beam-fem">
+          <a class="card" href="https://github.com/tunassahin/beam-fem" data-cats="structures software">
             <div class="thumb"><img src="/assets/covers/beam-fem.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>beam-fem</h3><span class="tag">FEM</span></div>
             <p>1D finite element solver with Hermite beam elements: supports, springs, UDLs, reactions and moment diagrams.</p>
             <div class="chips"><span>stiffness assembly</span><span>7 closed-form checks</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/mechcalc">
+          <a class="card" href="https://github.com/tunassahin/mechcalc" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/mechcalc.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>MechCalc 📱</h3><span class="tag">iPhone app</span></div>
             <p>Native SwiftUI app with four machine-design calculators, plus a web version at tunasahin.com/mechcalc.</p>
-            <div class="chips"><span>SwiftUI</span><span>offline</span><span>PWA</span></div>
+            <div class="chips"><span>SwiftUI</span><span>offline</span><span>PWA</span>{% if site.appstore_url != "" %}<span class="live">on the App Store</span>{% endif %}</div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/machine-design-calcs">
+          <a class="card" href="https://github.com/tunassahin/machine-design-calcs" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/machine-design-calcs.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>machine-design-calcs</h3><span class="tag">Machine design</span></div>
             <p>Tested Python library for shafts (von Mises), bolted joints (ISO 898-1), spur gears (Lewis) and beams.</p>
             <div class="chips"><span>Shigley</span><span>12 tests</span></div>
           </a>
-          <a class="card" href="https://github.com/tunassahin/stl-print-cost">
+          <a class="card" href="https://github.com/tunassahin/stl-print-cost" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/stl-print-cost.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>stl-print-cost</h3><span class="tag">Manufacturing</span></div>
             <p>Quotes an FDM print straight from an STL: mesh volume, filament mass, print time and price.</p>
@@ -248,7 +257,7 @@ layout: null
       <div class="contact">
         <div>
           <h2>Let's build something.</h2>
-          <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles.</p>
+          <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles. <a class="inline" href="/work-with-me/">What I can help with →</a></p>
         </div>
         <div class="cta">
           <a class="btn primary" href="#contact" data-mail><span>Email me</span> →</a>
@@ -264,8 +273,40 @@ layout: null
 <script>
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Reel: the poster shows at once; the 1.8 MB video loads only after the page itself has finished.
   var vid = document.querySelector(".reel video");
-  if (vid && reduce) { vid.removeAttribute("autoplay"); vid.pause(); vid.controls = true; }
+  var saveData = navigator.connection && navigator.connection.saveData;
+  function startReel() {
+    if (!vid) return;
+    var src = vid.querySelector("source[data-src]");
+    if (src) { src.src = src.getAttribute("data-src"); src.removeAttribute("data-src"); vid.load(); }
+    if (reduce || saveData) { vid.controls = true; return; }
+    var p = vid.play(); if (p && p.catch) p.catch(function () { vid.controls = true; });
+  }
+  if (vid) {
+    if (reduce || saveData) startReel(); // preload="none": nothing downloads until play is pressed
+    else if (document.readyState === "complete") startReel();
+    else window.addEventListener("load", startReel, { once: true });
+  }
+
+  // Project filters (hidden without JavaScript, so every card stays visible)
+  var bar = document.querySelector(".filters");
+  if (bar) {
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".projects .card"));
+    var status = document.querySelector(".filter-status");
+    bar.hidden = false;
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-filter]");
+      if (!b) return;
+      var f = b.getAttribute("data-filter"), n = 0;
+      Array.prototype.forEach.call(bar.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      cards.forEach(function (c) {
+        var show = f === "all" || (" " + c.getAttribute("data-cats") + " ").indexOf(" " + f + " ") > -1;
+        c.hidden = !show; if (show) n++;
+      });
+      status.textContent = f === "all" ? "" : n + (n === 1 ? " project" : " projects");
+    });
+  }
 
   var c = document.querySelector(".carousel");
   if (!c) return;
