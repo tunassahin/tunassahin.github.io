@@ -1,4 +1,5 @@
 ---
+image: /assets/covers/airfoil-panel-method.jpg
 title: "Lift is easy, drag is hard: an airfoil code from scratch"
 description: "A vortex panel method gets lift within 0.02 % of an exact solution with 200 panels. Drag only appears once you add a boundary layer, and that is also where the interesting physics is."
 tags: [aerodynamics, CFD, boundary layers]

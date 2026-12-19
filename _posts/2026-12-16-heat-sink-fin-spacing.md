@@ -1,4 +1,5 @@
 ---
+image: /assets/covers/heat-sink-cfd.jpg
 title: "How far apart should heat-sink fins be?"
 description: "A practical CFD design question with a clean answer: for a given fan pressure there is an optimum fin gap — and the textbook estimate gets you within 3 % of it."
 tags: [CFD, heat transfer, design]

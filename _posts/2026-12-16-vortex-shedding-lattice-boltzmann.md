@@ -1,4 +1,5 @@
 ---
+image: /assets/covers/cylinder-vortex-shedding.jpg
 title: "Getting the vortex street right: a Lattice Boltzmann solver vs. a 30-year-old benchmark"
 description: "Flow past a cylinder at Re = 100 is the standard test for unsteady CFD. The shedding frequency came out right on day one; drag and lift took two fixes."
 tags: [CFD, lattice Boltzmann]

@@ -1,4 +1,5 @@
 ---
+image: /assets/covers/engineering-ai-evals.jpg
 title: "Does the model actually read the drawing?"
 description: "A small experiment in testing AI on engineering figures: same prompt, same layout, one load moved — and a single number that shows whether the model is looking at the image."
 tags: [AI evaluation, statics]

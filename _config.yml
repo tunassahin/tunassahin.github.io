@@ -8,6 +8,16 @@ future: true
 permalink: /blog/:year/:month/:title/
 plugins:
   - jekyll-feed
+  - jekyll-sitemap
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+# Paste the App Store link here once MechCalc is approved; the badge and
+# "available on the App Store" wording then appear across the site.
+appstore_url: ""
 exclude:
   - README.md
   - LICENSE
