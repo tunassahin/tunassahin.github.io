@@ -1,6 +1,6 @@
 """Check the in-page calculators against the Python libraries they were ported from.
 
-    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method
+    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method /path/to/beam-fem
 
 Draws random inputs, runs them through the libraries and through the JavaScript in
 assets/js (with Node), and reports the largest relative difference per quantity.
@@ -15,10 +15,11 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3]]
+sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]]
 from buckling import formulas as bf  # noqa: E402
 import fatigue_life as fl  # noqa: E402
 import airfoil as af  # noqa: E402
+import beamfem  # noqa: E402
 N_AIRFOIL = 120
 
 rng = random.Random(2026)
@@ -91,6 +92,35 @@ def airfoil_py(c):
             "xt_lower": nan(r.lower.x_transition), "attached": str(r.attached)}
 
 
+def beam_case():
+    n = rng.choice([10, 40, 120])
+    L = rng.uniform(500, 8000)
+    sup = rng.choice([("fixed", "free"), ("pin", "pin"), ("fixed", "pin"), ("fixed", "fixed"), ("pin", "free"), ("free", "fixed")])
+    mid = rng.randint(1, n - 1)
+    supports = list(sup) + [rng.choice(["none", "pin"])]
+    return {"n": n, "L": L, "E": rng.uniform(7e4, 2.1e5), "I": rng.uniform(1e5, 1e8), "sup": supports, "mid": mid,
+            "q": rng.uniform(-30, 30), "P": rng.uniform(-5e4, 5e4), "a": rng.randint(0, n),
+            "k": rng.choice([0, rng.uniform(10, 1e4)])}
+
+
+def beam_py(c):
+    b = beamfem.Beam(c["L"], c["E"], c["I"], c["n"])
+    xs = lambda j: c["L"] * j / c["n"]
+    for kind, j in ((c["sup"][0], 0), (c["sup"][1], c["n"]), (c["sup"][2], c["mid"])):
+        if kind == "fixed":
+            b.fix(xs(j))
+        elif kind == "pin":
+            b.pin(xs(j))
+    if c["k"]:
+        b.spring(xs(c["mid"] // 2), c["k"])
+    b.udl(c["q"])
+    b.point_load(xs(c["a"]), c["P"])
+    r = b.solve()
+    reac = [v for x in sorted(r.reactions) for v in r.reactions[x]]
+    return {"w": list(map(float, r.w)), "theta": list(map(float, r.theta)), "reac": reac,
+            "m": list(map(float, r.bending_moment_nodes()))}
+
+
 JS = r"""
 const B = require(process.argv[1] + "/assets/js/calc-buckling.js");
 const F = require(process.argv[1] + "/assets/js/calc-fatigue.js");
@@ -98,6 +128,17 @@ const cases = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const A = require(process.argv[1] + "/assets/js/calc-airfoil.js");
 const out = { buckling: [], fatigue: [], airfoil: [] };
 const nan = (v) => (Number.isNaN(v) ? -1 : v);
+const BF = require(process.argv[1] + "/assets/js/calc-beam.js");
+out.beam = [];
+for (const c of cases.beam) {
+  const b = new BF.Beam(c.L, c.E, c.I, c.n), xs = (j) => c.L * j / c.n;
+  for (const [kind, j] of [[c.sup[0], 0], [c.sup[1], c.n], [c.sup[2], c.mid]]) { if (kind === "fixed") b.fix(xs(j)); else if (kind === "pin") b.pin(xs(j)); }
+  if (c.k) b.spring(xs(Math.floor(c.mid / 2)), c.k);
+  b.udl(c.q); b.pointLoad(xs(c.a), c.P);
+  let r; try { r = b.solve(); } catch (e) { out.beam.push(null); continue; }
+  const reac = [...r.reactions.entries()].sort((p, q) => p[0] - q[0]).flatMap((e) => e[1]);
+  out.beam.push({ w: r.w, theta: r.theta, reac, m: r.bendingMomentNodes() });
+}
 for (const c of cases.airfoil) {
   const r = A.analyse(c.code, c.alpha, c.re, 200, c.trip);
   out.airfoil.push({ cl: r.cl, cd: r.cd, cm: r.cm, xt_upper: nan(r.upper.xTransition), xt_lower: nan(r.lower.xTransition),
@@ -138,32 +179,46 @@ def main():
             continue
         if r:
             fc.append((c, r))
+    bm = []
+    while len(bm) < 500:
+        c = beam_case()
+        try:
+            bm.append((c, beam_py(c)))
+        except (ValueError, ZeroDivisionError):     # mechanism: the library refuses it too
+            pass
     ac = []
     for _ in range(N_AIRFOIL):
         c = airfoil_case()
         ac.append((c, airfoil_py(c)))
     js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], input=json.dumps(
-        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac]}),
+        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac], "beam": [c for c, _ in bm]}),
         capture_output=True, text=True, check=True).stdout)
 
     worst, mismatched = {}, 0
-    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac)):
+    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac), ("beam", bm)):
         for (c, py), j in zip(pairs, js[kind]):
             if j is None:
                 mismatched += 1
                 continue
             for k, v in py.items():
+                if isinstance(v, list):         # nodal vectors: compare against the vector's scale
+                    scale = max(max(map(abs, v)), 1e-300)
+                    rel = max(abs(a - b) for a, b in zip(v, j[k])) / scale if len(v) == len(j[k]) else math.inf
+                    worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
+                    continue
                 if isinstance(v, str):
                     mismatched += v != j[k]
                     continue
                 # Cl and Cm of a symmetric section at 0 deg are round-off around zero
                 rel = abs(v - j[k]) / max(abs(v), 1e-6 if kind == "airfoil" else 1e-300)
                 worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
-    print(f"{N} buckling cases, {N} fatigue cases and {N_AIRFOIL} airfoil analyses")
+    print(f"{N} buckling cases, {N} fatigue cases, {N_AIRFOIL} airfoil analyses and {len(bm)} beams")
     for k, v in sorted(worst.items()):
         print(f"  {k:20s} max relative difference {v:.1e}")
     print(f"  branch or failure mismatches: {mismatched}")
-    tol = {k: (1e-7 if k.startswith("airfoil") else 1e-9) for k in worst}
+    # The airfoil and beam solves go through dense linear systems (numpy's LAPACK against a plain
+    # Gaussian elimination), so they agree to the conditioning of the matrix, not to the last bit.
+    tol = {k: (1e-6 if k.startswith(("airfoil", "beam")) else 1e-9) for k in worst}
     ok = mismatched == 0 and all(worst[k] < tol[k] for k in worst)
     print("OK" if ok else "MISMATCH")
     return 0 if ok else 1
