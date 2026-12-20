@@ -1,6 +1,6 @@
 """Check the in-page calculators against the Python libraries they were ported from.
 
-    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life
+    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method
 
 Draws random inputs, runs them through the libraries and through the JavaScript in
 assets/js (with Node), and reports the largest relative difference per quantity.
@@ -15,9 +15,11 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [sys.argv[1], sys.argv[2]]
+sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3]]
 from buckling import formulas as bf  # noqa: E402
 import fatigue_life as fl  # noqa: E402
+import airfoil as af  # noqa: E402
+N_AIRFOIL = 120
 
 rng = random.Random(2026)
 N = 2000
@@ -75,11 +77,32 @@ def fatigue_py(c):
     return None
 
 
+def airfoil_case():
+    m = rng.choice([0, rng.randint(1, 6)])
+    code = f"{m}{rng.randint(2, 6) if m else 0}{rng.randint(6, 21):02d}"
+    return {"code": code, "alpha": round(rng.uniform(-4, 10) * 2) / 2, "re": rng.choice([1e6, 3e6, 6e6, 9e6]),
+            "trip": rng.choice([None, None, 0.05])}
+
+
+def airfoil_py(c):
+    r = af.analyse(c["code"], c["alpha"], c["re"], 200, c["trip"])
+    nan = lambda v: -1.0 if math.isnan(v) else v
+    return {"cl": r.cl, "cd": r.cd, "cm": r.cm, "xt_upper": nan(r.upper.x_transition),
+            "xt_lower": nan(r.lower.x_transition), "attached": str(r.attached)}
+
+
 JS = r"""
 const B = require(process.argv[1] + "/assets/js/calc-buckling.js");
 const F = require(process.argv[1] + "/assets/js/calc-fatigue.js");
 const cases = JSON.parse(require("fs").readFileSync(0, "utf8"));
-const out = { buckling: [], fatigue: [] };
+const A = require(process.argv[1] + "/assets/js/calc-airfoil.js");
+const out = { buckling: [], fatigue: [], airfoil: [] };
+const nan = (v) => (Number.isNaN(v) ? -1 : v);
+for (const c of cases.airfoil) {
+  const r = A.analyse(c.code, c.alpha, c.re, 200, c.trip);
+  out.airfoil.push({ cl: r.cl, cd: r.cd, cm: r.cm, xt_upper: nan(r.upper.xTransition), xt_lower: nan(r.lower.xTransition),
+                     attached: r.attached ? "True" : "False" });
+}
 for (const c of cases.buckling) {
   const sec = B.section(c.kind, c.a, c.b), K = B.K_THEORY[c.end];
   const [Pcr, branch] = B.criticalLoad(sec, c.E, c.Sy, c.L, K);
@@ -115,12 +138,16 @@ def main():
             continue
         if r:
             fc.append((c, r))
+    ac = []
+    for _ in range(N_AIRFOIL):
+        c = airfoil_case()
+        ac.append((c, airfoil_py(c)))
     js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], input=json.dumps(
-        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc]}), capture_output=True, text=True,
-        check=True).stdout)
+        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac]}),
+        capture_output=True, text=True, check=True).stdout)
 
     worst, mismatched = {}, 0
-    for kind, pairs in (("buckling", bc), ("fatigue", fc)):
+    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac)):
         for (c, py), j in zip(pairs, js[kind]):
             if j is None:
                 mismatched += 1
@@ -129,13 +156,15 @@ def main():
                 if isinstance(v, str):
                     mismatched += v != j[k]
                     continue
-                rel = abs(v - j[k]) / max(abs(v), 1e-300)
+                # Cl and Cm of a symmetric section at 0 deg are round-off around zero
+                rel = abs(v - j[k]) / max(abs(v), 1e-6 if kind == "airfoil" else 1e-300)
                 worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
-    print(f"{N} buckling cases and {N} fatigue cases")
+    print(f"{N} buckling cases, {N} fatigue cases and {N_AIRFOIL} airfoil analyses")
     for k, v in sorted(worst.items()):
         print(f"  {k:20s} max relative difference {v:.1e}")
     print(f"  branch or failure mismatches: {mismatched}")
-    ok = mismatched == 0 and max(worst.values()) < 1e-9
+    tol = {k: (1e-7 if k.startswith("airfoil") else 1e-9) for k in worst}
+    ok = mismatched == 0 and all(worst[k] < tol[k] for k in worst)
     print("OK" if ok else "MISMATCH")
     return 0 if ok else 1
 

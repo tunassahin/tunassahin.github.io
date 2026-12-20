@@ -6,6 +6,7 @@ tag: Aerodynamics · Python
 description: "A small, readable cousin of XFOIL, written from scratch: a vortex panel method for lift and an integral boundary layer for drag, each checked against an exact or experimental reference."
 image: /assets/covers/airfoil-panel-method.jpg
 repo: airfoil-panel-method
+calc: airfoil
 post: /blog/2026/12/airfoil-panel-method/
 facts:
   - label: Lift vs exact
@@ -64,6 +65,12 @@ The inviscid part is validated against the **exact conformal-map solution of a K
   <img src="/assets/projects/airfoil-validation.png" alt="Validation plots: panel method against the exact Kármán–Trefftz solution, lift error against panel count, and flat-plate drag against Blasius and Prandtl" width="1950" height="572" loading="lazy">
   <figcaption>Left: the panel method against the exact Kármán–Trefftz pressure distribution. Middle: the lift error falls with panel count at an observed order of about 1.9. Right: flat-plate skin-friction drag against Blasius (laminar) and Prandtl (turbulent).</figcaption>
 </figure>
+
+## Try it
+
+The whole solver, panels and boundary layer, runs in your browser. Pick a NACA section and an angle; the pressure distribution, the transition points and the drag update as you type. The JavaScript is a port of the Python, and a script in this site's repository checks the two against each other on 120 random cases (sections, angles, Reynolds numbers and trips).
+
+<div class="calc" data-calc="airfoil"><p>The calculator needs JavaScript. The same numbers come out of <code>python airfoil.py</code> in the repository.</p></div>
 
 ## Limits, stated up front
 

@@ -376,3 +376,10 @@ h1, h2, h3 { text-wrap: balance; }
 .eqs math { font-size: 1.12em; color: var(--ink); }
 .eqs math[display="block"] { display: block math; text-align: left; margin: 0; }
 @media (max-width: 640px) { .eqs math { font-size: 1em; } .eqs .eq { padding: 14px 12px 4px; } .eqs .eq-note { padding: 0 12px 12px; } }
+.calc-btn { font: inherit; font-size: 15px; font-weight: 600; color: var(--bg); background: var(--ink); border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; justify-self: start; }
+.calc-btn:hover { background: var(--accent); }
+.calc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.calc fieldset .calc-note { margin: 0; }
+.calc-shape { margin-top: 10px; }
+.calc-shape .section { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
+.calc-shape .turb { stroke-width: 4; stroke-linecap: round; opacity: .85; }
