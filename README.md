@@ -4,15 +4,15 @@ Source of [tunasahin.com](https://tunasahin.com): Jekyll on GitHub Pages.
 
 ## Calculators
 
-Four project pages run the project's own code in the browser: `column-buckling`, `fatigue-life`,
-`airfoil-panel-method` and `beam-fem`. The JavaScript in `assets/js/calc-*.js` is a port of each Python
+Five project pages run the project's own code in the browser: `column-buckling`, `fatigue-life`,
+`airfoil-panel-method`, `beam-fem` and `stl-print-cost`. The JavaScript in `assets/js/calc-*.js` is a port of each Python
 library; a page opts in with `calc: <name>` in its front matter and a `<div class="calc" data-calc="<name>">`.
 
 `tools/check_calculators.py` runs random cases through both versions and compares them
-(2,000 columns, 2,000 shafts, 120 airfoils, 500 beams):
+(2,000 columns, 2,000 shafts, 120 airfoils, 500 beams, 300 STL files):
 
 ```bash
-python tools/check_calculators.py ../column-buckling ../fatigue-life ../airfoil-panel-method ../beam-fem
+python tools/check_calculators.py ../column-buckling ../fatigue-life ../airfoil-panel-method ../beam-fem ../stl-print-cost
 ```
 
 ## Equations

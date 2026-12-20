@@ -1,6 +1,6 @@
 """Check the in-page calculators against the Python libraries they were ported from.
 
-    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method /path/to/beam-fem
+    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method /path/to/beam-fem /path/to/stl-print-cost
 
 Draws random inputs, runs them through the libraries and through the JavaScript in
 assets/js (with Node), and reports the largest relative difference per quantity.
@@ -15,11 +15,15 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]]
+sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]]
 from buckling import formulas as bf  # noqa: E402
 import fatigue_life as fl  # noqa: E402
 import airfoil as af  # noqa: E402
 import beamfem  # noqa: E402
+import stlcost  # noqa: E402
+import base64  # noqa: E402
+import tempfile  # noqa: E402
+import numpy as np  # noqa: E402
 N_AIRFOIL = 120
 
 rng = random.Random(2026)
@@ -121,6 +125,39 @@ def beam_py(c):
             "m": list(map(float, r.bending_moment_nodes()))}
 
 
+def stl_mesh():
+    """A random closed mesh: a box, or a UV sphere with random radius and resolution, moved and scaled."""
+    if rng.random() < 0.4:
+        t = stlcost.box_mesh(rng.uniform(1, 80), rng.uniform(1, 80), rng.uniform(1, 80))
+    else:
+        r, nu, nv = rng.uniform(2, 40), rng.randint(6, 40), rng.randint(4, 30)
+        pts = lambda i, j: (r * math.sin(math.pi * j / nv) * math.cos(2 * math.pi * i / nu),
+                            r * math.sin(math.pi * j / nv) * math.sin(2 * math.pi * i / nu), r * math.cos(math.pi * j / nv))
+        tris = []
+        for i in range(nu):
+            for j in range(nv):
+                a, b, c, d = pts(i, j), pts(i + 1, j), pts(i + 1, j + 1), pts(i, j + 1)
+                if j > 0:
+                    tris.append((a, b, c))
+                if j < nv - 1:
+                    tris.append((a, c, d))
+        t = np.array(tris, float)
+    return t + np.array([rng.uniform(-50, 50) for _ in range(3)])
+
+
+def stl_case():
+    with tempfile.NamedTemporaryFile(suffix=".stl") as f:
+        mesh = stl_mesh()
+        (stlcost.write_binary_stl if rng.random() < 0.5 else stlcost.write_ascii_stl)(f.name, mesh)
+        data = open(f.name, "rb").read()
+        tris = stlcost.read_stl(f.name)
+    opts = {"material": rng.choice(list(stlcost.MATERIALS)), "infill": rng.uniform(0, 1), "wall": rng.uniform(0.4, 3),
+            "copies": rng.randint(1, 10)}
+    q = stlcost.quote(tris, opts["material"], opts["infill"], opts["wall"], copies=opts["copies"])
+    return ({"b64": base64.b64encode(data).decode(), **opts},
+            {"volume": q.volume_mm3, "area": q.area_mm2, "mass": q.mass_g, "hours": q.hours, "price": q.price})
+
+
 JS = r"""
 const B = require(process.argv[1] + "/assets/js/calc-buckling.js");
 const F = require(process.argv[1] + "/assets/js/calc-fatigue.js");
@@ -128,6 +165,12 @@ const cases = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const A = require(process.argv[1] + "/assets/js/calc-airfoil.js");
 const out = { buckling: [], fatigue: [], airfoil: [] };
 const nan = (v) => (Number.isNaN(v) ? -1 : v);
+const SC = require(process.argv[1] + "/assets/js/calc-stl.js");
+out.stl = cases.stl.map((c) => {
+  const b = Buffer.from(c.b64, "base64"), T = SC.readStl(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  const q = SC.estimate(T, { material: c.material, infill: c.infill, wall: c.wall, copies: c.copies });
+  return { volume: q.volume, area: q.area, mass: q.mass, hours: q.hours, price: q.price };
+});
 const BF = require(process.argv[1] + "/assets/js/calc-beam.js");
 out.beam = [];
 for (const c of cases.beam) {
@@ -186,16 +229,17 @@ def main():
             bm.append((c, beam_py(c)))
         except (ValueError, ZeroDivisionError):     # mechanism: the library refuses it too
             pass
+    sc = [stl_case() for _ in range(300)]
     ac = []
     for _ in range(N_AIRFOIL):
         c = airfoil_case()
         ac.append((c, airfoil_py(c)))
     js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], input=json.dumps(
-        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac], "beam": [c for c, _ in bm]}),
+        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac], "beam": [c for c, _ in bm], "stl": [c for c, _ in sc]}),
         capture_output=True, text=True, check=True).stdout)
 
     worst, mismatched = {}, 0
-    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac), ("beam", bm)):
+    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac), ("beam", bm), ("stl", sc)):
         for (c, py), j in zip(pairs, js[kind]):
             if j is None:
                 mismatched += 1
@@ -212,7 +256,7 @@ def main():
                 # Cl and Cm of a symmetric section at 0 deg are round-off around zero
                 rel = abs(v - j[k]) / max(abs(v), 1e-6 if kind == "airfoil" else 1e-300)
                 worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
-    print(f"{N} buckling cases, {N} fatigue cases, {N_AIRFOIL} airfoil analyses and {len(bm)} beams")
+    print(f"{N} buckling cases, {N} fatigue cases, {N_AIRFOIL} airfoil analyses, {len(bm)} beams and {len(sc)} STL files")
     for k, v in sorted(worst.items()):
         print(f"  {k:20s} max relative difference {v:.1e}")
     print(f"  branch or failure mismatches: {mismatched}")

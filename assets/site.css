@@ -383,3 +383,13 @@ h1, h2, h3 { text-wrap: balance; }
 .calc-shape { margin-top: 10px; }
 .calc-shape .section { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
 .calc-shape .turb { stroke-width: 4; stroke-linecap: round; opacity: .85; }
+.calc-drop { display: grid; gap: 4px; padding: 16px; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; text-align: center; font-size: 15px; }
+.calc-drop:hover, .calc-drop.over, .calc-drop:focus-within { border-color: var(--accent); }
+.calc-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.calc-drop .calc-note { margin: 2px 0 0; font-size: 13.5px; }
+.calc-btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.calc-btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+.calc-view { display: block; width: 100%; height: auto; margin: 18px 0 10px; border: 1px solid var(--line); border-radius: 6px; }
+.calc-view[hidden] { display: none; }
+.phone { width: 340px; max-width: 100%; height: 680px; margin: 8px auto 28px; border: 10px solid var(--ink); border-radius: 36px; overflow: hidden; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.phone iframe { display: block; width: 100%; height: 100%; border: 0; }
