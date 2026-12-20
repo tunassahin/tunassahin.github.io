@@ -310,3 +310,7 @@ h1, h2, h3 { text-wrap: balance; }
   .facts div:last-child { border-bottom: 0; }
   .prose .pair { grid-template-columns: 1fr; }
 }
+/* wide tables scroll sideways on small screens instead of widening the page */
+@media (max-width: 640px) {
+  .prose table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

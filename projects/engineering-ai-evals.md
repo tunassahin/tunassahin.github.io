@@ -10,7 +10,7 @@ post: /blog/2026/12/does-the-model-read-the-drawing/
 live: https://eval-board.onrender.com
 facts:
   - label: Tasks
-    value: "5 text + 12 images"
+    value: "17 fixed + SketchBench"
   - label: Ground truth
     value: "computed in code"
   - label: Key metric
@@ -54,12 +54,29 @@ The tests also enforce the writing rules, not just the code:
 - Every beam satisfies equilibrium.
 - Generation is deterministic, and every twin really changes the answer.
 
+## SketchBench: the same idea at scale
+
+Twelve sketches show the idea, but a benchmark needs hundreds of tasks. **SketchBench** generates the beam tasks at any size from a seed, and gives every task **three variants** with the same text prompt:
+
+- **Original**, as generated.
+- **Perturbed**, with one load moved and re-valued so that both answers shift by more than 10 %.
+- **Distractor**, the original plus a note with the section, the material and Young's modulus. The beam is statically determinate, so none of these can change its reactions or bending moments. A model that uses them anyway is being pulled off course by irrelevant data.
+
+<figure>
+  <img src="/assets/projects/sketchbench-variants.png" alt="The same beam task in three variants: original, perturbed with one load changed, and with a distractor note listing section, material and modulus" width="704" height="1236" loading="lazy" style="max-width:520px">
+  <figcaption>One SketchBench task in its three variants. The distractor has the same answers as the original.</figcaption>
+</figure>
+
+That gives a second number next to the perturbation gap: the **distractor drop**, the accuracy on originals minus the accuracy on distractors. A set is fully determined by its size and seed, so the public dev set can be regenerated bit for bit. A held-out set uses a seed that is never published, which makes fresh, uncontaminated test sets possible on demand.
+
+A small runner sends the tasks to Anthropic or OpenAI-compatible vision models with the user's own API key, saves after every task and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. No model results are published yet: only real runs will be.
+
 ## From a folder to a service
 
-[**eval-board**](https://github.com/tunassahin/eval-board) turns this benchmark into a small multi-user web service. You sign up, create an API key and submit a model's answers, and you get a graded report and a leaderboard place in seconds. Reports say pass or fail only, so the answer key never leaks. It's built with FastAPI, PostgreSQL and Docker, and its 27 tests run in CI on two databases. The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
+[**eval-board**](https://github.com/tunassahin/eval-board) turns this benchmark into a small multi-user web service. You sign up, create an API key and submit a model's answers, and you get a graded report and a leaderboard place in seconds. Reports say pass or fail only, so the answer key never leaks. Teams can upload their own benchmarks, which stay visible to their members only. It's built with FastAPI, PostgreSQL and Docker, and its 41 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
 ## What's next
 
-- More figure types: free-body diagrams, gear trains, piping sketches
-- *Distractor* perturbations: changing a label that should **not** affect the answer
-- A held-out set of new sketches that never goes to GitHub
+- Real model results on the SketchBench dev set
+- More figure types: shafts, bolted joints, free-body diagrams, gear trains
+- Held-out SketchBench sets served through eval-board team benchmarks

@@ -13,7 +13,7 @@
     {% if page.description %}<p class="dek">{{ page.description }}</p>{% endif %}
     <div class="byline">
       <img src="/images/avatar.png" alt="Tuna Şahin" width="52" height="52">
-      <div><b>Tuna Şahin</b><span>{{ page.date | date: "%B %-d, %Y" }}{% if page.tags %} · {{ page.tags | join: " · " }}{% endif %}</span></div>
+      <div><b>Tuna Şahin</b><span>{{ page.date | date: "%B %-d, %Y" }} · {% assign words = content | strip_html | number_of_words %}{{ words | plus: 199 | divided_by: 200 }} min read{% if page.tags %} · {{ page.tags | join: " · " }}{% endif %}</span></div>
     </div>
     <div class="prose">
 {{ content }}
