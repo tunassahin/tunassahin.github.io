@@ -39,7 +39,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>12</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>13</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -92,6 +92,15 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>engineering-ai-evals</h3>
               <p>A verifiable mechanical engineering benchmark for AI models. Every beam diagram has a perturbed twin: a model that scores well on originals but fails the twins isn't really reading the figure.</p>
               <span class="metric">perturbation gap → detects image-ignoring models</span>
+            </div>
+          </a>
+          <a class="slide" href="https://github.com/tunassahin/eval-board" aria-roledescription="slide">
+            <img src="/assets/covers/eval-board.jpg" alt="Eval Board run report with a perturbation gap score, and a leaderboard of two synthetic baselines" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Web service · AI evaluation</span>
+              <h3>eval-board</h3>
+              <p>The benchmark, turned into a small multi-user service: sign up, create an API key, submit a model's answers and get a graded report and a leaderboard place in seconds. Reference answers never leave the server.</p>
+              <span class="metric">27 tests · CI on SQLite and PostgreSQL · Docker</span>
             </div>
           </a>
           <a class="slide" href="https://github.com/tunassahin/cylinder-vortex-shedding" aria-roledescription="slide">
@@ -187,6 +196,12 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
             <p>Rubric-graded text tasks plus beam diagrams with controlled image perturbations, ground truth computed in code.</p>
             <div class="chips"><span>multimodal</span><span>grader</span><span>methodology</span></div>
+          </a>
+          <a class="card" href="https://github.com/tunassahin/eval-board" data-cats="ai software">
+            <div class="thumb"><img src="/assets/covers/eval-board.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>eval-board</h3><span class="tag">Web service</span></div>
+            <p>Accounts, hashed API keys, a JSON API and a leaderboard for grading AI models on verifiable engineering benchmarks.</p>
+            <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>27 tests</span></div>
           </a>
           <a class="card" href="https://github.com/tunassahin/cylinder-vortex-shedding" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="" width="1280" height="720" loading="lazy"></div>
