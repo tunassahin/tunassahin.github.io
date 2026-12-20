@@ -39,7 +39,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>13</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>14</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -65,6 +65,15 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>fatigue-life</h3>
               <p>Why parts break under millions of small loads. Endurance limit, notch sensitivity, four mean-stress criteria, fatigue-based shaft sizing, then rainflow counting and Miner's rule for real, irregular load histories.</p>
               <span class="metric">static check: 16.6 mm shaft · fatigue needs 25.9 mm</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/column-buckling/" aria-roledescription="slide">
+            <img src="/assets/covers/column-buckling.jpg" alt="Column curve with Euler, Johnson and secant lines, FEM buckling modes, and the design factor of a rod versus load eccentricity" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Structures · stability</span>
+              <h3>column-buckling</h3>
+              <p>When does a column stop being a column? Euler for slender columns, Johnson's parabola for short ones, the secant formula for off-centre loads, and a finite-element eigenvalue solver that checks them all.</p>
+              <span class="metric">a 2 mm load offset takes 11 % of a push rod's capacity</span>
             </div>
           </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
@@ -178,6 +187,12 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="top"><h3>fatigue-life</h3><span class="tag">Fatigue</span></div>
             <p>High-cycle fatigue the textbook way: Marin factors, Goodman/Gerber/ASME criteria, shaft sizing, rainflow counting and Miner's rule.</p>
             <div class="chips"><span>Shigley</span><span>ASTM E1049</span><span>30 tests</span></div>
+          </a>
+          <a class="card" href="/projects/column-buckling/" data-cats="structures design">
+            <div class="thumb"><img src="/assets/covers/column-buckling.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>column-buckling</h3><span class="tag">Stability · FEM</span></div>
+            <p>Euler, Johnson and the secant formula for real columns, checked by a finite-element eigenvalue solver with geometric stiffness.</p>
+            <div class="chips"><span>Shigley</span><span>h⁴ convergence</span><span>15 tests</span></div>
           </a>
           <a class="card" href="/projects/natural-convection-cavity/" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/natural-convection-cavity.jpg" alt="" width="1280" height="720" loading="lazy"></div>
