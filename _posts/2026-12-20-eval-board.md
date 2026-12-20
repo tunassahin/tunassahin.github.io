@@ -8,7 +8,7 @@ tags: [AI evaluation, web, testing]
 
 [engineering-ai-evals](https://github.com/tunassahin/engineering-ai-evals) is a folder of tasks and a grading script. That works when I'm the only one running it. As soon as a second person wants to try a model, the questions change: who submitted what, where are the results kept, how do you stop someone from reading the answer key, and how do you compare runs fairly?
 
-[Eval Board](https://github.com/tunassahin/eval-board) is my answer to those questions: the same benchmark, wrapped in a small web service.
+[Eval Board](https://github.com/tunassahin/eval-board) is my answer to those questions: the same benchmark, wrapped in a small web service. You can [try it live](https://eval-board.onrender.com); it runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
 ## What a user does
 
