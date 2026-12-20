@@ -73,7 +73,7 @@ A small runner sends the tasks to Anthropic or OpenAI-compatible vision models w
 
 ## From a folder to a service
 
-[**eval-board**](https://github.com/tunassahin/eval-board) turns this benchmark into a small multi-user web service. You sign up, create an API key and submit a model's answers, and you get a graded report and a leaderboard place in seconds. Reports say pass or fail only, so the answer key never leaks. Teams can upload their own benchmarks, which stay visible to their members only. It's built with FastAPI, PostgreSQL and Docker, and its 41 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
+[**eval-board**](https://github.com/tunassahin/eval-board) turns this benchmark into a small multi-user web service. You sign up, create an API key and submit a model's answers, and you get a graded report and a leaderboard place in seconds. Reports say pass or fail only, so the answer key never leaks. Teams can upload their own benchmarks, which stay visible to their members only, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 73 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
 ## What's next
 

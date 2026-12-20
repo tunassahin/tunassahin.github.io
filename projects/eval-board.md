@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/eval-board/
 title: eval-board
 tag: Web service · FastAPI · PostgreSQL
-description: "A multi-user web service that grades AI models on verifiable engineering benchmarks. Sign up, create an API key, submit a model's answers and get a graded report in seconds. Teams can keep private benchmarks that only their members see."
+description: "A multi-user web service that grades AI models on verifiable engineering benchmarks. Sign up, create an API key, submit a model's answers and get a graded report in seconds. Teams can keep private benchmarks that only their members see, and write and review their own tasks."
 image: /assets/covers/eval-board.jpg
 repo: eval-board
 post: /blog/2026/12/eval-board/
@@ -14,7 +14,7 @@ facts:
   - label: Databases
     value: "SQLite · PostgreSQL 16"
   - label: Tests
-    value: "41, in CI + Docker"
+    value: "73, in CI + Docker"
   - label: Answer leaks
     value: "none: pass/fail only"
 ---
@@ -46,10 +46,25 @@ The access rule is simple: a team's tasks, runs and leaderboard are visible to i
   <figcaption>A team benchmark: visible only to the team, where every run counts on the board.</figcaption>
 </figure>
 
+## Writing and reviewing tasks
+
+A held-out benchmark is only as good as its tasks, and the easiest place for a bad task to hide is its answer. So tasks are written inside the team, and each one has to prove its answer before anyone else sees it.
+
+- **The author writes the calculation.** Next to the prompt and the answer goes the working, as plain lines like `I = pi * d**4 / 64` and `answer = …`. The server runs it and refuses to send the task to review unless it reproduces the typed answer within a quarter of the tolerance. A dropped digit or a unit slip is caught right there.
+- **The calculation can't touch the server.** It is never executed as Python. The text is parsed and walked against a whitelist: numbers, arithmetic, variables and a fixed set of math functions. No imports, no attributes, no loops, and every number is a float, so `10**10**10` overflows instead of hanging.
+- **A second person approves it.** Reviewers approve a task or send it back with a comment, and nobody can review their own. Every decision is kept with the revision it applied to.
+- **Approved tasks become a version.** An owner publishes all approved tasks for a benchmark at once, as v2, v3… Old runs keep the version they were graded on. Editing a published task reopens it, and the benchmark keeps the reviewed version until the new one is approved.
+- **Members see only their own tasks.** Reviewers and owners see all of them, answers included, so the people running models don't see the answer key.
+
+<figure>
+  <img src="/assets/projects/eval-board-review.jpg" alt="A task in review: prompt, answer 52.9 kN, the author's calculation with a green check, a note to the reviewer, and Approve / Request changes buttons" width="1200" height="1160" loading="lazy">
+  <figcaption>A task waiting for review. The calculation reproduces the answer, so the reviewer can focus on the prompt.</figcaption>
+</figure>
+
 ## Engineering notes
 
-- **Two databases, one test suite.** CI runs all 41 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
-- **Upgrading a live database without migrations.** Teams were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
+- **Two databases, one test suite.** CI runs all 73 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
+- **Upgrading a live database without migrations.** Teams and task review were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
 - **Hosting.** Docker on Render's free tier, with an external PostgreSQL on Neon. The free server sleeps after 15 minutes, so the first visit takes about a minute.
 
 <figure>
@@ -59,6 +74,6 @@ The access rule is simple: a team's tasks, runs and leaderboard are visible to i
 
 ## What's next
 
-- A review workflow: authors write tasks, reviewers approve or send them back, approved tasks become a new benchmark version
 - Real model results from the SketchBench runner in [engineering-ai-evals](/projects/engineering-ai-evals/)
+- A JSON API for task authoring, so drafts can be imported from a script
 - Email verification and password reset
