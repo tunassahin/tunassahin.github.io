@@ -21,3 +21,7 @@ appstore_url: ""
 exclude:
   - README.md
   - LICENSE
+  - tools
+  - node_modules
+  - package.json
+  - package-lock.json

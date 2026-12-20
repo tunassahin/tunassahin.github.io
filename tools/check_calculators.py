@@ -1,0 +1,144 @@
+"""Check the in-page calculators against the Python libraries they were ported from.
+
+    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life
+
+Draws random inputs, runs them through the libraries and through the JavaScript in
+assets/js (with Node), and reports the largest relative difference per quantity.
+Needs numpy-free Python 3, scipy (for column-buckling) and node.
+"""
+
+import json
+import math
+import pathlib
+import random
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path[:0] = [sys.argv[1], sys.argv[2]]
+from buckling import formulas as bf  # noqa: E402
+import fatigue_life as fl  # noqa: E402
+
+rng = random.Random(2026)
+N = 2000
+
+
+def buckling_case():
+    kind = rng.choice(["round", "tube", "rectangle"])
+    a = rng.uniform(0.008, 0.08)
+    b = rng.uniform(0.001, a / 2.2) if kind == "tube" else rng.uniform(0.005, 0.08)
+    return {"kind": kind, "a": a, "b": b, "E": rng.uniform(60e9, 215e9), "Sy": rng.uniform(200e6, 900e6),
+            "L": rng.uniform(0.1, 4.0), "end": rng.choice(list(bf.K_THEORY)), "e": rng.choice([0, rng.uniform(1e-4, 0.01)]),
+            "P": rng.uniform(1e3, 2e5), "n": rng.uniform(1.2, 4)}
+
+
+def buckling_py(c):
+    sec = {"round": lambda: bf.Section.round_bar(c["a"]), "tube": lambda: bf.Section.tube(c["a"], c["b"]),
+           "rectangle": lambda: bf.Section.rectangle(c["a"], c["b"])}[c["kind"]]()
+    K = bf.K_THEORY[c["end"]]
+    pcr, branch = bf.critical_load(sec, c["E"], c["Sy"], c["L"], K)
+    d, dbranch = bf.size_round_bar(c["P"], c["n"], c["E"], c["Sy"], c["L"], K)
+    return {"Pcr": pcr, "branch": branch, "Psec": bf.secant_load(sec, c["E"], c["Sy"], c["L"], c["e"], K),
+            "d": d, "dbranch": dbranch}
+
+
+FINISHES = ["ground", "machined", "hot-rolled", "as-forged"]
+
+
+def fatigue_case():
+    return {"Sut": rng.uniform(360, 1650), "n": rng.uniform(1.2, 3), "Ma": rng.uniform(1e4, 2e6),
+            "Tm": rng.uniform(0, 2e6), "Mm": rng.choice([0, rng.uniform(0, 1e6)]), "Ta": rng.choice([0, rng.uniform(0, 5e5)]),
+            "Kt": rng.uniform(1.2, 2.8), "Kts": rng.uniform(1.1, 2.2), "rOverD": rng.uniform(0.02, 0.2),
+            "finish": rng.choice(FINISHES), "reliability": rng.choice(["0.5", "0.9", "0.99", "0.999"])}
+
+
+def fatigue_py(c):
+    d = 30.0
+    for it in range(50):
+        r = c["rOverD"] * d
+        Kf = fl.fatigue_stress_concentration(c["Kt"], fl.notch_sensitivity(c["Sut"], r, "bending"))
+        Kfs = fl.fatigue_stress_concentration(c["Kts"], fl.notch_sensitivity(c["Sut"], r, "torsion"))
+        Se = fl.endurance_limit(c["Sut"], finish=c["finish"], d=d, load="bending",
+                                reliability=float(c["reliability"]))["Se"]
+        d_new = fl.de_goodman_diameter(n=c["n"], Se=Se, Sut=c["Sut"], Ma=c["Ma"], Ta=c["Ta"], Mm=c["Mm"],
+                                       Tm=c["Tm"], Kf=Kf, Kfs=Kfs)
+        if abs(d_new - d) < 1e-6:
+            sa, sm = fl.von_mises_stresses(d=d_new, Ma=c["Ma"], Ta=c["Ta"], Mm=c["Mm"], Tm=c["Tm"], Kf=Kf, Kfs=Kfs)
+            Sy = 0.8 * c["Sut"]
+            return {"d": d_new, "Kf": Kf, "Kfs": Kfs, "Se": Se, "sa": sa, "sm": sm,
+                    "goodman": fl.safety_factor(sa, sm, Se=Se, Sut=c["Sut"], Sy=Sy, criterion="goodman"),
+                    "gerber": fl.safety_factor(sa, sm, Se=Se, Sut=c["Sut"], Sy=Sy, criterion="gerber"),
+                    "asme": fl.safety_factor(sa, sm, Se=Se, Sut=c["Sut"], Sy=Sy, criterion="asme-elliptic"),
+                    "soderberg": fl.safety_factor(sa, sm, Se=Se, Sut=c["Sut"], Sy=Sy, criterion="soderberg"),
+                    "langer": fl.langer_yield(sa, sm, Sy)}
+        d = d_new
+    return None
+
+
+JS = r"""
+const B = require(process.argv[1] + "/assets/js/calc-buckling.js");
+const F = require(process.argv[1] + "/assets/js/calc-fatigue.js");
+const cases = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const out = { buckling: [], fatigue: [] };
+for (const c of cases.buckling) {
+  const sec = B.section(c.kind, c.a, c.b), K = B.K_THEORY[c.end];
+  const [Pcr, branch] = B.criticalLoad(sec, c.E, c.Sy, c.L, K);
+  const [d, dbranch] = B.sizeRoundBar(c.P, c.n, c.E, c.Sy, c.L, K);
+  out.buckling.push({ Pcr, branch, Psec: B.secantLoad(sec, c.E, c.Sy, c.L, c.e, K), d, dbranch });
+}
+for (const c of cases.fatigue) {
+  let r;
+  try { r = F.sizeShoulder(c); } catch (e) { out.fatigue.push(null); continue; }
+  const [sa, sm] = F.vonMises({ d: r.d, Ma: c.Ma, Ta: c.Ta, Mm: c.Mm, Tm: c.Tm, Kf: r.Kf, Kfs: r.Kfs });
+  const Sy = 0.8 * c.Sut;
+  out.fatigue.push({ d: r.d, Kf: r.Kf, Kfs: r.Kfs, Se: r.Se, sa, sm, goodman: F.goodman(sa, sm, r.Se, c.Sut),
+    gerber: F.gerber(sa, sm, r.Se, c.Sut), asme: F.asmeElliptic(sa, sm, r.Se, Sy), soderberg: F.soderberg(sa, sm, r.Se, Sy),
+    langer: F.langer(sa, sm, Sy) });
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def main():
+    bc, fc = [], []
+    while len(bc) < N:
+        c = buckling_case()
+        try:
+            bc.append((c, buckling_py(c)))
+        except ValueError:
+            pass
+    while len(fc) < N:
+        c = fatigue_case()
+        try:
+            r = fatigue_py(c)
+        except ValueError:          # size factor outside 2.79-254 mm etc.
+            continue
+        if r:
+            fc.append((c, r))
+    js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], input=json.dumps(
+        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc]}), capture_output=True, text=True,
+        check=True).stdout)
+
+    worst, mismatched = {}, 0
+    for kind, pairs in (("buckling", bc), ("fatigue", fc)):
+        for (c, py), j in zip(pairs, js[kind]):
+            if j is None:
+                mismatched += 1
+                continue
+            for k, v in py.items():
+                if isinstance(v, str):
+                    mismatched += v != j[k]
+                    continue
+                rel = abs(v - j[k]) / max(abs(v), 1e-300)
+                worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
+    print(f"{N} buckling cases and {N} fatigue cases")
+    for k, v in sorted(worst.items()):
+        print(f"  {k:20s} max relative difference {v:.1e}")
+    print(f"  branch or failure mismatches: {mismatched}")
+    ok = mismatched == 0 and max(worst.values()) < 1e-9
+    print("OK" if ok else "MISMATCH")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -33,6 +33,15 @@ Tools like XFOIL give the lift and drag of a wing section in a second, but it's 
 - **Turbulent part:** Head's entrainment method with the Ludwieg–Tillmann skin-friction law, integrated with RK4.
 - **Drag:** the Squire–Young formula, applied at the trailing edge of each surface.
 
+<div class="eqs">
+<div class="eq" data-tex="\theta^2 U_e^6 = 0.45\,\nu \int_0^s U_e^5 \,\mathrm{d}s"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>θ</mi><mn>2</mn></msup><msubsup><mi>U</mi><mi>e</mi><mn>6</mn></msubsup><mo>=</mo><mn>0.45</mn><mtext> </mtext><mi>ν</mi><msubsup><mo>∫</mo><mn>0</mn><mi>s</mi></msubsup><msubsup><mi>U</mi><mi>e</mi><mn>5</mn></msubsup><mtext> </mtext><mi mathvariant="normal">d</mi><mi>s</mi></mrow></semantics></math></div><!--/eq-->
+<p class="eq-note">Thwaites: the laminar momentum thickness from the edge velocity alone.</p>
+<div class="eq" data-tex="Re_\theta &gt; 1.174\left(1 + \frac{22\,400}{Re_x}\right) Re_x^{0.46}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>θ</mi></msub><mo>&gt;</mo><mn>1.174</mn><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>22</mn><mtext> </mtext><mn>400</mn></mrow><mrow><mi>R</mi><msub><mi>e</mi><mi>x</mi></msub></mrow></mfrac><mo fence="true">)</mo></mrow><mi>R</mi><msubsup><mi>e</mi><mi>x</mi><mn>0.46</mn></msubsup></mrow></semantics></math></div><!--/eq-->
+<p class="eq-note">Michel's transition criterion.</p>
+<div class="eq" data-tex="C_d = 2\,\theta_{TE}\left(\frac{U_{e,TE}}{V_\infty}\right)^{(H_{TE}+5)/2}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mi>d</mi></msub><mo>=</mo><mn>2</mn><mtext> </mtext><msub><mi>θ</mi><mrow><mi>T</mi><mi>E</mi></mrow></msub><msup><mrow><mo fence="true">(</mo><mfrac><msub><mi>U</mi><mrow><mi>e</mi><mo separator="true">,</mo><mi>T</mi><mi>E</mi></mrow></msub><msub><mi>V</mi><mi mathvariant="normal">∞</mi></msub></mfrac><mo fence="true">)</mo></mrow><mrow><mo stretchy="false">(</mo><msub><mi>H</mi><mrow><mi>T</mi><mi>E</mi></mrow></msub><mo>+</mo><mn>5</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow></msup></mrow></semantics></math></div><!--/eq-->
+<p class="eq-note">Squire–Young: profile drag from the trailing-edge values, summed over both surfaces.</p>
+</div>
+
 <figure>
   <img src="/assets/projects/airfoil-naca2412.png" alt="NACA 2412 analysis: pressure coefficient, boundary-layer growth, lift curve and drag polar" width="1430" height="975" loading="lazy">
   <figcaption>NACA 2412, Re = 3 × 10⁶. Top: pressure coefficient at 4° and boundary-layer growth on each surface, with the transition points dotted. Bottom: lift curve against thin-airfoil theory, and the drag polar. Angles of 6° and above are left out because the code predicts turbulent separation there. CI regenerates the figure on every change to the solver.</figcaption>

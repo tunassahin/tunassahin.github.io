@@ -314,3 +314,65 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 640px) {
   .prose table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
+
+/* ---------- in-page calculators (assets/js/calc-*.js) ---------- */
+.calc { margin: 8px 0 36px; padding: 20px 20px 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-size: 16px; line-height: 1.5; }
+.calc noscript, .calc > p { color: var(--muted); }
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); gap: 16px; }
+.calc fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.calc legend { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0; margin-bottom: 6px; }
+.calc-field { display: grid; gap: 3px; }
+.calc-field[hidden] { display: none; }
+.calc-label { font-size: 14px; color: var(--muted); }
+.calc-input { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.calc-input:focus-within, .calc select:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.calc input, .calc select { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 0; padding: 7px 10px; width: 100%; min-width: 0; }
+.calc select { border: 1px solid var(--line); border-radius: 6px; }
+.calc input:focus, .calc select:focus-visible { outline: none; }
+.calc-unit { font-family: var(--mono); font-size: 13px; color: var(--muted); padding: 0 10px; display: flex; align-items: center; border-left: 1px solid var(--line); white-space: nowrap; }
+.calc-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 22px 0 0; border-top: 1px solid var(--line); }
+.calc-results div { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.calc-results dt { font-size: 14px; color: var(--muted); }
+.calc-results dd { margin: 2px 0 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+.calc-results .strong dd { font-weight: 600; font-size: 21px; }
+.calc-results small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.calc-note { font-size: 14.5px; color: var(--muted); margin: 12px 0 0; }
+.calc-error, .calc-warn { margin: 16px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.calc-table { border-collapse: collapse; width: 100%; max-width: 460px; margin: 16px 0 0; font-size: 15px; }
+.calc-table th, .calc-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; font-variant-numeric: tabular-nums; }
+.calc-table th { font-weight: 500; color: var(--muted); }
+.calc-figure { margin: 20px 0 8px; }
+.calc-plot { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.calc-plot .grid { stroke: var(--line); stroke-width: 1; }
+.calc-plot .frame { fill: none; stroke: var(--muted); stroke-width: 1; }
+.calc-plot .tick { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.calc-plot .axis { font-size: 13px; fill: var(--ink); }
+.calc-plot .line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.calc-plot .mark { stroke: var(--paper); stroke-width: 2; }
+.calc-plot .mlabel { font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.calc { --c1: var(--accent); --c2: #8a8f98; --c3: #2f6db5; --c4: #2e8540; --c5: var(--ink); }
+.calc-plot .c1 { stroke: var(--c1); } .calc-plot .mark.c1, .calc-plot .mlabel.c1 { fill: var(--c1); }
+.calc-plot .c2 { stroke: var(--c2); } .calc-plot .mark.c2 { fill: var(--c2); }
+.calc-plot .c3 { stroke: var(--c3); } .calc-plot .mark.c3, .calc-plot .mlabel.c3 { fill: var(--c3); }
+.calc-plot .c4 { stroke: var(--c4); } .calc-plot .mark.c4, .calc-plot .mlabel.c4 { fill: var(--c4); }
+.calc-plot .c5 { stroke: var(--c5); } .calc-plot .mark.c5, .calc-plot .mlabel.c5 { fill: var(--c5); }
+.calc-plot .mlabel { stroke-width: 4px; }
+.calc-plot .mlabel.c1, .calc-plot .mlabel.c3, .calc-plot .mlabel.c4, .calc-plot .mlabel.c5 { stroke: var(--paper); }
+.calc-legend { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); }
+.calc-legend li { display: flex; align-items: center; gap: 7px; }
+.calc-legend .swatch { width: 22px; height: 0; border-top: 2.5px solid; }
+.calc-legend .swatch.dashed { border-top-style: dashed; }
+.calc-legend .c1 { border-color: var(--c1); } .calc-legend .c2 { border-color: var(--c2); } .calc-legend .c3 { border-color: var(--c3); }
+.calc-legend .c4 { border-color: var(--c4); } .calc-legend .c5 { border-color: var(--c5); }
+@media (prefers-color-scheme: dark) { .calc { --c2: #7d828b; --c3: #6aa5e8; --c4: #5cbf72; } }
+@media (max-width: 640px) { .calc { padding: 16px 14px 6px; margin-left: -6px; margin-right: -6px; } }
+@media (max-width: 640px) { .calc-results { grid-template-columns: 1fr 1fr; } .calc-results div:nth-child(odd) { padding-right: 10px; } }
+
+/* ---------- key equations (MathML, built by tools/equations.mjs) ---------- */
+.eqs { margin: 4px 0 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.eqs .eq { padding: 16px 18px 4px; overflow-x: auto; overflow-y: hidden; }
+.eqs .eq-note { margin: 0; padding: 0 18px 14px; font-size: 14.5px; color: var(--muted); line-height: 1.45; border-bottom: 1px solid var(--line); }
+.eqs .eq-note:last-child { border-bottom: 0; }
+.eqs math { font-size: 1.12em; color: var(--ink); }
+.eqs math[display="block"] { display: block math; text-align: left; margin: 0; }
+@media (max-width: 640px) { .eqs math { font-size: 1em; } .eqs .eq { padding: 14px 12px 4px; } .eqs .eq-note { padding: 0 12px 12px; } }
