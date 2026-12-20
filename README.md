@@ -1,2 +1,25 @@
 # tunassahin.github.io
-Personal portfolio site — mechanical engineering, simulation and AI evaluation. Served with GitHub Pages.
+
+Source of [tunasahin.com](https://tunasahin.com): Jekyll on GitHub Pages.
+
+## Calculators
+
+Four project pages run the project's own code in the browser: `column-buckling`, `fatigue-life`,
+`airfoil-panel-method` and `beam-fem`. The JavaScript in `assets/js/calc-*.js` is a port of each Python
+library; a page opts in with `calc: <name>` in its front matter and a `<div class="calc" data-calc="<name>">`.
+
+`tools/check_calculators.py` runs random cases through both versions and compares them
+(2,000 columns, 2,000 shafts, 120 airfoils, 500 beams):
+
+```bash
+python tools/check_calculators.py ../column-buckling ../fatigue-life ../airfoil-panel-method ../beam-fem
+```
+
+## Equations
+
+Display equations are written as `<div class="eq" data-tex="…"></div><!--/eq-->` in the Markdown and
+turned into MathML once, so pages load no maths library:
+
+```bash
+npm i --no-save katex && node tools/equations.mjs
+```
