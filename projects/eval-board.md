@@ -42,7 +42,7 @@ A team is a shared space with owner and member roles. Owners invite people with 
 The access rule is simple: a team's tasks, runs and leaderboard are visible to its members only. Everyone else gets the same 404 as for a benchmark that doesn't exist, so not even the names leak. A team always keeps at least one owner. Uploaded benchmarks go through the same validator as the built-in ones.
 
 <figure>
-  <img src="/assets/projects/eval-board-team.jpg" alt="A team-only benchmark page with a team-only badge, prompt download and an empty leaderboard" width="1200" height="700" loading="lazy">
+  <img src="/assets/projects/eval-board-team.jpg" alt="A team-only benchmark page with a team-only badge, prompt download, an empty leaderboard and its first published task" width="1200" height="700" loading="lazy">
   <figcaption>A team benchmark: visible only to the team, where every run counts on the board.</figcaption>
 </figure>
 
