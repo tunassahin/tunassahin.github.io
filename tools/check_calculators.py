@@ -1,10 +1,10 @@
 """Check the in-page calculators against the Python libraries they were ported from.
 
-    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method /path/to/beam-fem /path/to/stl-print-cost
+    python tools/check_calculators.py /path/to/column-buckling /path/to/fatigue-life /path/to/airfoil-panel-method /path/to/beam-fem /path/to/stl-print-cost /path/to/dxf-check
 
 Draws random inputs, runs them through the libraries and through the JavaScript in
 assets/js (with Node), and reports the largest relative difference per quantity.
-Needs numpy-free Python 3, scipy (for column-buckling) and node.
+Needs numpy-free Python 3, scipy (for column-buckling), ezdxf (to write the random DXF files) and node.
 """
 
 import json
@@ -15,16 +15,20 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]]
+sys.path[:0] = sys.argv[1:7]
 from buckling import formulas as bf  # noqa: E402
 import fatigue_life as fl  # noqa: E402
 import airfoil as af  # noqa: E402
 import beamfem  # noqa: E402
 import stlcost  # noqa: E402
+import dxfcheck  # noqa: E402
+import ezdxf  # noqa: E402
+import io  # noqa: E402
 import base64  # noqa: E402
 import tempfile  # noqa: E402
 import numpy as np  # noqa: E402
 N_AIRFOIL = 120
+N_DXF = 300
 
 rng = random.Random(2026)
 N = 2000
@@ -158,6 +162,68 @@ def stl_case():
             {"volume": q.volume_mm3, "area": q.area_mm2, "mass": q.mass_g, "hours": q.hours, "price": q.price})
 
 
+def dxf_case():
+    """A random plate: rounded or plain outline, round/polygon/bulged holes, sometimes a slot with
+    a gap, a duplicate or overlapping line, a mirrored arc, an island, other units."""
+    doc = ezdxf.new(rng.choice(["R12", "R2000", "R2010"]))
+    units = rng.choice([4, 4, 4, 1, 5, None])
+    if units:
+        doc.header["$INSUNITS"] = units
+    s = {1: 1 / 25.4, 5: 0.1}.get(units, 1.0)
+    m = doc.modelspace()
+    w, h = rng.uniform(60, 300), rng.uniform(40, 200)
+    r = rng.choice([0, rng.uniform(1, min(w, h) / 4)])
+    b = math.tan(math.pi / 8) if r else 0
+    pts = [(r, 0, 0), (w - r, 0, b), (w, r, 0), (w, h - r, b), (w - r, h, 0), (r, h, b), (0, h - r, 0), (0, r, b)] if r \
+        else [(0, 0, 0), (w, 0, 0), (w, h, 0), (0, h, 0)]
+    if doc.dxfversion == "AC1009":
+        pl = m.add_polyline2d([(x * s, y * s) for x, y, _ in pts], close=True)
+        for v, (_, _, bb) in zip(pl.vertices, pts):
+            v.dxf.bulge = bb
+    else:
+        m.add_lwpolyline([(x * s, y * s, bb) for x, y, bb in pts], format="xyb", close=True)
+    for _ in range(rng.randint(0, 25)):
+        cx, cy = rng.uniform(0, w), rng.uniform(0, h)
+        kind = rng.random()
+        rr = rng.uniform(0.3, 12)
+        if kind < 0.5:
+            m.add_circle((cx * s, cy * s), rr * s)
+            if rng.random() < 0.1:                   # exported twice
+                m.add_circle((cx * s, cy * s), rr * s)
+        elif kind < 0.8:
+            n = rng.randint(3, 8)
+            poly = [(cx + rr * math.cos(2 * math.pi * k / n), cy + rr * math.sin(2 * math.pi * k / n), rng.choice([0, rng.uniform(-0.5, 0.5)])) for k in range(n)]
+            if doc.dxfversion == "AC1009":
+                m.add_polyline2d([(x * s, y * s) for x, y, _ in poly], close=True)
+            else:
+                m.add_lwpolyline([(x * s, y * s, bb) for x, y, bb in poly], format="xyb", close=rng.random() < 0.9)
+        else:
+            L, g = rng.uniform(5, 40), rng.choice([0, 0, rng.uniform(0.02, 1)])
+            m.add_line((cx * s, (cy - rr) * s), ((cx + L) * s, (cy - rr) * s))
+            m.add_arc(((cx + L) * s, cy * s), rr * s, -90, 90)
+            m.add_line(((cx + L) * s, (cy + rr) * s), ((cx + g) * s, (cy + rr) * s))
+            m.add_arc((cx * s, cy * s), rr * s, 90, 270, dxfattribs={"extrusion": (0, 0, -1)} if rng.random() < 0.3 else {})
+    if rng.random() < 0.3:
+        m.add_line((0, 0), (w * s * rng.uniform(0.2, 1), 0))
+    if rng.random() < 0.2:
+        m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 3)
+        m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 6)
+    f = io.StringIO()
+    doc.write(f)
+    data = f.getvalue()
+    opts = {"thickness": rng.uniform(0.5, 6), "material": rng.choice(list(dxfcheck.FEEDS)), "pierce": rng.uniform(0, 2),
+            "rapid": rng.uniform(5000, 40000), "hole_factor": rng.uniform(0.5, 2), "web_factor": rng.uniform(0.5, 2)}
+    if opts["thickness"] > 5:
+        opts["thickness"] = 4.9
+    rep = dxfcheck.check(dxfcheck.read_dxf(data), dxfcheck.Settings(**opts))
+    py = {"cut": rep.cut_length, "travel": rep.travel, "total": rep.time["total"], "feed": rep.feed,
+          "areas": [p["area"] for p in rep.parts] or [0.0], "bbox": list(rep.bbox),
+          "kinds": ",".join(i.kind for i in rep.issues), "order": ",".join(map(str, rep.order)),
+          "roles": ",".join(c.role for c in rep.contours),
+          "where": [v for i in rep.issues if i.x == i.x for v in (i.x, i.y)] or [0.0]}
+    return ({"text": data, **opts}, py)
+
+
 JS = r"""
 const B = require(process.argv[1] + "/assets/js/calc-buckling.js");
 const F = require(process.argv[1] + "/assets/js/calc-fatigue.js");
@@ -170,6 +236,15 @@ out.stl = cases.stl.map((c) => {
   const b = Buffer.from(c.b64, "base64"), T = SC.readStl(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   const q = SC.estimate(T, { material: c.material, infill: c.infill, wall: c.wall, copies: c.copies });
   return { volume: q.volume, area: q.area, mass: q.mass, hours: q.hours, price: q.price };
+});
+const DX = require(process.argv[1] + "/assets/js/calc-dxf.js");
+out.dxf = cases.dxf.map((c) => {
+  const r = DX.check(DX.readDxf(c.text), { thickness: c.thickness, material: c.material, pierce: c.pierce, rapid: c.rapid,
+                                         holeFactor: c.hole_factor, webFactor: c.web_factor });
+  const where = r.issues.filter((i) => i.x === i.x).flatMap((i) => [i.x, i.y]);
+  return { cut: r.cutLength, travel: r.travel, total: r.time.total, feed: r.feed, areas: r.parts.length ? r.parts.map((p) => p.area) : [0],
+           bbox: r.bbox, kinds: r.issues.map((i) => i.kind).join(","), order: r.order.join(","),
+           roles: r.contours.map((c) => c.role).join(","), where: where.length ? where : [0] };
 });
 const BF = require(process.argv[1] + "/assets/js/calc-beam.js");
 out.beam = [];
@@ -230,16 +305,17 @@ def main():
         except (ValueError, ZeroDivisionError):     # mechanism: the library refuses it too
             pass
     sc = [stl_case() for _ in range(300)]
+    dc = [dxf_case() for _ in range(N_DXF)]
     ac = []
     for _ in range(N_AIRFOIL):
         c = airfoil_case()
         ac.append((c, airfoil_py(c)))
     js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], input=json.dumps(
-        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac], "beam": [c for c, _ in bm], "stl": [c for c, _ in sc]}),
+        {"buckling": [c for c, _ in bc], "fatigue": [c for c, _ in fc], "airfoil": [c for c, _ in ac], "beam": [c for c, _ in bm], "stl": [c for c, _ in sc], "dxf": [c for c, _ in dc]}),
         capture_output=True, text=True, check=True).stdout)
 
     worst, mismatched = {}, 0
-    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac), ("beam", bm), ("stl", sc)):
+    for kind, pairs in (("buckling", bc), ("fatigue", fc), ("airfoil", ac), ("beam", bm), ("stl", sc), ("dxf", dc)):
         for (c, py), j in zip(pairs, js[kind]):
             if j is None:
                 mismatched += 1
@@ -256,7 +332,7 @@ def main():
                 # Cl and Cm of a symmetric section at 0 deg are round-off around zero
                 rel = abs(v - j[k]) / max(abs(v), 1e-6 if kind == "airfoil" else 1e-300)
                 worst[f"{kind}.{k}"] = max(worst.get(f"{kind}.{k}", 0.0), rel)
-    print(f"{N} buckling cases, {N} fatigue cases, {N_AIRFOIL} airfoil analyses, {len(bm)} beams and {len(sc)} STL files")
+    print(f"{N} buckling cases, {N} fatigue cases, {N_AIRFOIL} airfoil analyses, {len(bm)} beams, {len(sc)} STL files and {len(dc)} DXF drawings")
     for k, v in sorted(worst.items()):
         print(f"  {k:20s} max relative difference {v:.1e}")
     print(f"  branch or failure mismatches: {mismatched}")

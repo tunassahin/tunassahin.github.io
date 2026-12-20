@@ -39,7 +39,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>14</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>15</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -74,6 +74,15 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>column-buckling</h3>
               <p>When does a column stop being a column? Euler for slender columns, Johnson's parabola for short ones, the secant formula for off-centre loads, and a finite-element eigenvalue solver that checks them all.</p>
               <span class="metric">a 2 mm load offset takes 11 % of a push rod's capacity</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/dxf-check/" aria-roledescription="slide">
+            <img src="/assets/covers/dxf-check.jpg" alt="A bracket drawing with four issues circled: an open slot, a line drawn twice, a hole smaller than the sheet and a narrow web" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Laser &amp; CNC · geometry</span>
+              <h3>dxf-check</h3>
+              <p>Will this DXF cut? Finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow before the file reaches the laser, then orders the cuts and estimates the time. Try it with your own file.</p>
+              <span class="metric">a 0.2 mm gap: the slot cuts, but the slug never drops out</span>
             </div>
           </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
@@ -259,6 +268,12 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="top"><h3>stl-print-cost</h3><span class="tag">Manufacturing</span></div>
             <p>Estimates an FDM print straight from an STL: mesh volume, filament mass and print time. Try it with your own file.</p>
             <div class="chips"><span class="live">try it</span><span>mesh geometry</span><span>CLI</span></div>
+          </a>
+          <a class="card" href="/projects/dxf-check/" data-cats="design software">
+            <div class="thumb"><img src="/assets/covers/dxf-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>dxf-check</h3><span class="tag">Manufacturing</span></div>
+            <p>Checks a DXF before laser or CNC cutting: open outlines, duplicates, small holes, narrow webs, cutting order and time. Try it with your own file.</p>
+            <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>25 tests</span></div>
           </a>
         </div>
       </div>
