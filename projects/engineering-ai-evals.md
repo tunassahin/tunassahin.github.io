@@ -67,9 +67,9 @@ Twelve sketches show the idea, but a benchmark needs hundreds of tasks. **Sketch
   <figcaption>One SketchBench task in its three variants. The distractor has the same answers as the original.</figcaption>
 </figure>
 
-That gives a second number next to the perturbation gap: the **distractor drop**, the accuracy on originals minus the accuracy on distractors. A set is fully determined by its size and seed, so the public dev set can be regenerated bit for bit. A held-out set uses a seed that is never published, which makes fresh, uncontaminated test sets possible on demand.
+That gives a second number next to the perturbation gap: the **distractor drop**, the accuracy on originals minus the accuracy on distractors. A set is fully determined by its size and seed, so anyone can regenerate the public dev set with the same beams and answers. A held-out set uses a seed that is never published, which makes fresh, uncontaminated test sets possible on demand.
 
-A small runner sends the tasks to Anthropic or OpenAI-compatible vision models with the user's own API key, saves after every task and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. No model results are published yet: only real runs will be.
+A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again instead of being counted as wrong. The report gives 95 % intervals that respect the design (three variants of a beam are not three independent observations) and sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. No model results are published yet: only real runs will be.
 
 ## From a folder to a service
 
