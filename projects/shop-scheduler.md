@@ -6,6 +6,7 @@ tag: Operations management · scheduling · Python
 description: "Which job should the free machine take next? Classic dispatching rules, a tabu search for the shortest day or the fewest late jobs, and checks against proven optima from an exact solver. Edit the jobs and see the Gantt chart."
 image: /assets/covers/shop-scheduler.jpg
 repo: shop-scheduler
+post: /blog/2026/12/no-best-dispatching-rule/
 calc: schedule
 facts:
   - label: Rules

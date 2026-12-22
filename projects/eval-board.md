@@ -29,6 +29,7 @@ A benchmark that lives in a folder works for one person. As soon as several peop
 - **Submissions** through a JSON API or a file upload, limited to 20 an hour per account. Missing or malformed answers count as wrong, never as errors, so leaving tasks out can never raise a score.
 - **Reports that don't leak.** A report says pass or fail for each task, never the expected value. Otherwise one submission would be enough to copy every answer into the next.
 - **Leaderboards.** The best public run per user and model goes on the board. Private runs are visible only to their owner.
+- **Documentation in the service.** A [How it works](https://eval-board.onrender.com/docs) page explains the grading, the perturbation gap and the `benchmark.json` format, and an [example report](https://eval-board.onrender.com/example) shows a graded run before you sign up.
 
 <figure>
   <img src="/assets/projects/eval-board-report.jpg" alt="Run report with overall score, per-group accuracy and the perturbation gap, followed by pass/fail per task" width="1280" height="660" loading="lazy">
@@ -63,7 +64,7 @@ A held-out benchmark is only as good as its tasks, and the easiest place for a b
 
 ## Engineering notes
 
-- **Two databases, one test suite.** CI runs all 73 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
+- **Two databases, one test suite.** CI runs all 75 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
 - **Upgrading a live database without migrations.** Teams and task review were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
 - **Hosting.** Docker on Render's free tier, with an external PostgreSQL on Neon. The free server sleeps after 15 minutes, so the first visit takes about a minute.
 
