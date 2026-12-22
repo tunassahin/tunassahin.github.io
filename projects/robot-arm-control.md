@@ -6,6 +6,7 @@ tag: Robotics · control · Python
 description: "A two-link robot arm from scratch: kinematics, dynamics and five controllers. Tap a point, watch the arm go there, and see how much a controller gains from knowing the physics, and what it loses when the payload is not what it thinks."
 image: /assets/covers/robot-arm-control.jpg
 repo: robot-arm-control
+post: /blog/2026/12/robot-arm-wrong-payload/
 calc: arm
 facts:
   - label: Model right

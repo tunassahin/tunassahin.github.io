@@ -1,4 +1,4 @@
-/* DXF check: a port of dxfcheck (reader.py + check.py) in github.com/tunassahin/dxf-check.
+/* DXF check: a port of dxfcheck (edges.py, curves.py, reader.py, check.py) in github.com/tunassahin/dxf-check.
    The file is read in the browser and never uploaded. tools/check_calculators.py compares the two. */
 (function (root) {
   "use strict";
@@ -14,10 +14,10 @@
 
   /* ------------------------------------------------------------ reader */
   function edgeLength(e) { return e.kind === "line" ? Math.hypot(e.x1 - e.x0, e.y1 - e.y0) : e.r * Math.abs(e.sweep); }
-  function line(x0, y0, x1, y1, source = "LINE") { return { kind: "line", x0, y0, x1, y1, cx: 0, cy: 0, r: 0, a0: 0, sweep: 0, source }; }
+  function line(x0, y0, x1, y1, source = "LINE") { return { kind: "line", x0, y0, x1, y1, cx: 0, cy: 0, r: 0, a0: 0, sweep: 0, source, curve: 0 }; }
   function arc(cx, cy, r, a0, sweep, source = "ARC") {
     const a1 = a0 + sweep;
-    return { kind: "arc", x0: cx + r * Math.cos(a0), y0: cy + r * Math.sin(a0), x1: cx + r * Math.cos(a1), y1: cy + r * Math.sin(a1), cx, cy, r, a0, sweep, source };
+    return { kind: "arc", x0: cx + r * Math.cos(a0), y0: cy + r * Math.sin(a0), x1: cx + r * Math.cos(a1), y1: cy + r * Math.sin(a1), cx, cy, r, a0, sweep, source, curve: 0 };
   }
   function bulgeEdge(x0, y0, x1, y1, bulge, source) {
     if (bulge === 0) return line(x0, y0, x1, y1, source);
@@ -25,33 +25,278 @@
     if (c === 0) return line(x0, y0, x1, y1, source);
     const h = 0.5 * c / Math.tan(sweep / 2);
     const cx = (x0 + x1) / 2 - dy / c * h, cy = (y0 + y1) / 2 + dx / c * h;
-    return { kind: "arc", x0, y0, x1, y1, cx, cy, r: Math.hypot(x0 - cx, y0 - cy), a0: Math.atan2(y0 - cy, x0 - cx), sweep, source };
+    return { kind: "arc", x0, y0, x1, y1, cx, cy, r: Math.hypot(x0 - cx, y0 - cy), a0: Math.atan2(y0 - cy, x0 - cx), sweep, source, curve: 0 };
   }
 
+  /* ------------------------------------------------------------ ellipses and splines as arcs (curves.py) */
+  const FIT_TOL = 0.001, SHORTEST = 0.011, STRAIGHT = 1e-6;
+  // affine map [a, b, c, d, e, f]: (x, y) -> (a x + c y + e, b x + d y + f)
+  const apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const compose = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  function similarity([a, b, c, d]) {
+    const tol = 1e-9 * (Math.abs(a) + Math.abs(b) + Math.abs(c) + Math.abs(d));
+    if (Math.abs(a - d) <= tol && Math.abs(b + c) <= tol) return 1;
+    if (Math.abs(a + d) <= tol && Math.abs(b - c) <= tol) return -1;
+    return 0;
+  }
+  function conic(m, a0, sweep, source) {
+    const sim = similarity(m);
+    if (sim) {
+      const turn = Math.atan2(m[1], m[0]);
+      return [arc(m[4], m[5], Math.hypot(m[0], m[1]), sim > 0 ? turn + a0 : turn - a0 - sweep, sweep, source)];
+    }
+    const n = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9)), h = sweep / n / 2, w = Math.cos(h), pieces = [];
+    for (let k = 0; k < n; k++) {
+      const t = a0 + (2 * k + 1) * h;
+      pieces.push([[Math.cos(t - h), Math.sin(t - h), 1], [Math.cos(t), Math.sin(t), w], [Math.cos(t + h), Math.sin(t + h), 1]]
+        .map(([x, y, q]) => [m[0] * x + m[2] * y + m[4] * q, m[1] * x + m[3] * y + m[5] * q, q]));
+    }
+    return fit(pieces, source);
+  }
+  function spline(points, p, knots, weights) {
+    const n = points.length;
+    if (!(p >= 1) || n < p + 1 || knots.length !== n + p + 1 || (weights.length && weights.length !== n)) return null;
+    if (knots.some((u, i) => i && u < knots[i - 1]) || !(knots[n] > knots[p]) || weights.some((w) => !(w > 0))) return null;
+    return fit(bezierPieces(points.map(([x, y], i) => { const w = weights.length ? weights[i] : 1; return [x * w, y * w, w]; }), p, knots), "SPLINE");
+  }
+  const bisect = (U, u, right) => { let lo = 0, hi = U.length; while (lo < hi) { const m = (lo + hi) >> 1; if (right ? U[m] <= u : U[m] < u) lo = m + 1; else hi = m; } return lo; };
+  function bezierPieces(ctrl, p, knots) {
+    let P = ctrl.slice();
+    const U = [knots[0]], same = 1e-9 * (knots[knots.length - 1] - knots[0]);
+    for (const u of knots.slice(1)) { const last = U[U.length - 1]; U.push(u - last <= same ? last : u); }
+    const lo = U[p], hi = U[P.length], breaks = U.filter((u, i) => u >= lo && u <= hi && (i === 0 || u !== U[i - 1]));
+    for (const u of breaks) {
+      for (let s = bisect(U, u, true) - bisect(U, u, false); s < p; s++) {
+        const k = bisect(U, u, true) - 1, next = P.slice(0, k - p + 1);
+        for (let i = k - p + 1; i <= k - s; i++) { const a = (u - U[i]) / (U[i + p] - U[i]); next.push(P[i].map((v, c) => a * v + (1 - a) * P[i - 1][c])); }
+        P = next.concat(P.slice(k - s));
+        U.splice(k + 1, 0, u);
+      }
+    }
+    return breaks.slice(0, -1).map((u) => { const k = bisect(U, u, true) - 1; return P.slice(k - p, k + 1); });
+  }
+  function splitPiece(piece, t) {
+    const left = [piece[0]], right = [piece[piece.length - 1]];
+    let row = piece;
+    while (row.length > 1) {
+      const next = [];
+      for (let i = 0; i + 1 < row.length; i++) next.push(row[i].map((v, c) => (1 - t) * v + t * row[i + 1][c]));
+      row = next; left.push(row[0]); right.push(row[row.length - 1]);
+    }
+    return [left, right.reverse()];
+  }
+  function legsOf(piece) {
+    const pts = piece.map(([x, y, w]) => [x / w, y / w]), legs = [];
+    for (let i = 0; i + 1 < pts.length; i++) { const v = [pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]]; if (Math.hypot(...v) > 1e-9) legs.push(v); }
+    return [pts, legs];
+  }
+  const angle = (u, v) => Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
+  function tangentArc(p, q, half, source) {
+    const b = Math.tan(half / 2);
+    return Math.hypot(q[0] - p[0], q[1] - p[1]) * Math.abs(b) / 2 < STRAIGHT ? line(...p, ...q, source) : bulgeEdge(...p, ...q, b, source);
+  }
+  function off(e, x, y) {
+    if (e.kind === "arc") return Math.abs(Math.hypot(x - e.cx, y - e.cy) - e.r);
+    const dx = e.x1 - e.x0, dy = e.y1 - e.y0, c = Math.hypot(dx, dy);
+    return c === 0 ? Math.hypot(x - e.x0, y - e.y0) : Math.abs((x - e.x0) * dy - (y - e.y0) * dx) / c;
+  }
+  function biarc(piece, source) {
+    const [pts, legs] = legsOf(piece), p = pts[0], q = pts[pts.length - 1];
+    let len = 0, turn = 0;
+    legs.forEach((v, i) => { len += Math.hypot(...v); if (i) turn += Math.abs(angle(legs[i - 1], v)); });
+    if (len <= SHORTEST) return [line(...p, ...q, source)];
+    if (turn > 1.6) return null;
+    const vx = q[0] - p[0], vy = q[1] - p[1], vv = vx * vx + vy * vy, chord = Math.sqrt(vv);
+    if (pts.every(([x, y]) => Math.abs((x - p[0]) * vy - (y - p[1]) * vx) <= STRAIGHT * chord)) return [line(...p, ...q, source)];
+    let [ax, ay] = legs[0], [bx, by] = legs[legs.length - 1];
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    ax /= la; ay /= la; bx /= lb; by /= lb;
+    const vt = vx * (ax + bx) + vy * (ay + by), d = vv / (vt + Math.sqrt(vt * vt + 2 * (1 - ax * bx - ay * by) * vv));
+    const j = [(p[0] + q[0] + d * (ax - bx)) / 2, (p[1] + q[1] + d * (ay - by)) / 2], jx = vx - d * (ax + bx), jy = vy - d * (ay + by);
+    const e = tangentArc(p, j, angle([ax, ay], [j[0] - p[0], j[1] - p[1]]), source);
+    const f = tangentArc(j, q, angle([q[0] - j[0], q[1] - j[1]], [bx, by]), source);
+    for (let k = 1; k < 8; k++) {
+      const half = splitPiece(piece, k / 8)[0], [hx, hy, w] = half[half.length - 1], x = hx / w, y = hy / w;
+      if (off((x - j[0]) * jx + (y - j[1]) * jy <= 0 ? e : f, x, y) > FIT_TOL) return null;
+    }
+    return [e, f];
+  }
+  function fit(pieces, source) {
+    const out = [], todo = pieces.map((p) => [p, 0]).reverse();
+    while (todo.length) {
+      const [piece, depth] = todo.pop(), edges = biarc(piece, source);
+      if (edges === null && depth < 30) { const [l, r] = splitPiece(piece, 0.5); todo.push([r, depth + 1], [l, depth + 1]); }
+      else if (edges) out.push(...edges);
+      else { const pts = legsOf(piece)[0]; out.push(line(...pts[0], ...pts[pts.length - 1], source)); }
+    }
+    return tidy(out, source);
+  }
+  const bulgeOf = (e) => (e.kind === "arc" ? Math.tan(e.sweep / 4) : 0);
+  function tidy(edges, source) {
+    const out = [];
+    let start = null;
+    for (let e of edges) {
+      const [x, y] = start || [e.x0, e.y0];
+      if (Math.hypot(e.x1 - x, e.y1 - y) < SHORTEST && edgeLength(e) < 2 * SHORTEST) { start = [x, y]; continue; }
+      if (start) { e = bulgeEdge(x, y, e.x1, e.y1, bulgeOf(e), source); start = null; }
+      const f = out[out.length - 1];
+      if (f && f.kind === "arc" && e.kind === "arc" && f.sweep * e.sweep > 0 && Math.abs(f.sweep + e.sweep) <= TAU + 1e-6
+          && Math.hypot(f.cx - e.cx, f.cy - e.cy) <= 1e-5 && Math.abs(f.r - e.r) <= 1e-5) {
+        let total = f.sweep + e.sweep;
+        if (Math.abs(Math.abs(total) - TAU) <= 1e-6) total = Math.sign(total) * TAU;
+        e = Object.assign({}, f, { x1: e.x1, y1: e.y1, sweep: total });
+        out.pop();
+      }
+      out.push(e);
+    }
+    if (start) {
+      const { x1: x, y1: y } = edges[edges.length - 1];
+      if (out.length) { const f = out.pop(); out.push(Math.abs(f.sweep) < 5 ? bulgeEdge(f.x0, f.y0, x, y, bulgeOf(f), source) : f); }
+      else out.push(line(...start, x, y, source));
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ the file (reader.py) */
+  const MAX_EXPANDED = 300000, MAX_NESTING = 50, FLIP = [-1, 0, 0, 1, 0, 0];
+  const FOLLOWED = new Set(["LINE", "ARC", "CIRCLE", "LWPOLYLINE", "POLYLINE", "ELLIPSE", "SPLINE", "INSERT"]);
+
   function entities(text) {
-    const lines = text.split(/\r\n|\r|\n/);
+    const lines = text.split(/\r\n|\r|\n/), found = { ENTITIES: [], BLOCKS: [] };
     let section = null, wantName = false, v = null, insunits = null, cur = null;
-    const ents = [];
     for (let i = 0; i + 1 < lines.length; i += 2) {
       const cs = lines[i].trim(), val = lines[i + 1].trim();
       if (!/^[+-]?\d+$/.test(cs)) throw new Error(`Not an ASCII DXF file (line ${i + 1}).`);
       const code = parseInt(cs, 10);
       if (wantName) { wantName = false; if (code === 2) { section = val; continue; } }
       if (code === 0) {
-        if (cur) { ents.push(cur); cur = null; }
+        cur = null;
         if (val === "SECTION") wantName = true;
         else if (val === "ENDSEC") section = null;
         else if (val === "EOF") break;
-        else if (section === "ENTITIES") cur = [val, []];
+        else if (section === "ENTITIES" || section === "BLOCKS") { cur = [val, []]; found[section].push(cur); }
         continue;
       }
       if (section === "HEADER") { if (code === 9) v = val; else if (v === "$INSUNITS" && code === 70) insunits = parseInt(val, 10); }
       else if (cur) cur[1].push([code, val]);
     }
-    if (cur) ents.push(cur);
-    return [ents, insunits];
+    const blocks = new Map();
+    let block = null;
+    for (const [kind, tags] of found.BLOCKS) {
+      if (kind === "BLOCK") { block = [tags, []]; blocks.set(textOf(tags, 2).toUpperCase(), block); }
+      else if (kind === "ENDBLK") block = null;
+      else if (block) block[1].push([kind, tags]);
+    }
+    return [found.ENTITIES, blocks, insunits];
   }
   function get(tags, code, def = 0) { for (const [c, v] of tags) if (c === code) return parseFloat(v); return def; }
+  function textOf(tags, code) { for (const [c, v] of tags) if (c === code) return v; return ""; }
+  const int = (tags, code, def = 0) => Math.trunc(get(tags, code, def));
+
+  class Reader {
+    constructor(blocks) { this.blocks = blocks; this.edges = []; this.counts = {}; this.skipped = {}; this.curves = 0; this.expanded = 0; }
+    skip(r) { this.skipped[r] = (this.skipped[r] || 0) + 1; }
+    count(k) { this.counts[k] = (this.counts[k] || 0) + 1; }
+    expand() { if (++this.expanded > MAX_EXPANDED) throw new Error(`The blocks in this file expand to more than ${MAX_EXPANDED} entities.`); }
+    addCurve(edges) {
+      if (edges.length > 1) { this.curves++; for (const e of edges) e.curve = this.curves; }
+      for (const e of edges) this.edges.push(e);
+    }
+    walk(ents, m, stack = []) {
+      let i = 0;
+      while (i < ents.length) {
+        const [kind, tags] = ents[i]; i++;
+        if (stack.length) this.expand();
+        if (kind === "VERTEX" || kind === "SEQEND" || (stack.length && kind === "ATTDEF")) continue;
+        const verts = [];
+        if (kind === "POLYLINE") while (i < ents.length && ents[i][0] === "VERTEX") { const vt = ents[i][1]; verts.push([get(vt, 10), get(vt, 20), get(vt, 42), int(vt, 70)]); i++; }
+        this.entity(kind, tags, verts, m, stack);
+      }
+    }
+    entity(kind, tags, verts, m, stack) {
+      if (kind === "POLYLINE" && int(tags, 70) & (8 | 16 | 64)) return this.skip("3D POLYLINE");
+      if (!FOLLOWED.has(kind)) return this.skip(kind);
+      if (int(tags, 67) === 1) return this.skip("paper space");
+      if (int(tags, 60) === 1) return this.skip("invisible");
+      if (kind !== "LINE" && kind !== "SPLINE" && (Math.abs(get(tags, 210)) > 1e-9 || Math.abs(get(tags, 220)) > 1e-9)) return this.skip("not in the XY plane");
+      const below = get(tags, 230, 1) < 0;
+      if (below && kind !== "LINE" && kind !== "ELLIPSE" && kind !== "SPLINE") m = compose(m, FLIP);
+      if (kind === "INSERT") return this.insert(tags, m, stack);
+      if (kind === "SPLINE") return this.spline(tags, m);
+      if (kind === "ELLIPSE") return this.ellipse(tags, m, below);
+      this.count(kind);
+      if (kind === "LINE") this.edges.push(line(...apply(m, get(tags, 10), get(tags, 20)), ...apply(m, get(tags, 11), get(tags, 21))));
+      else if (kind === "ARC" || kind === "CIRCLE") {
+        let a0 = 0, sw = TAU;
+        if (kind === "ARC") {
+          const d0 = get(tags, 50), d1 = get(tags, 51);
+          let swd = pymod(d1 - d0, 360.0); if (swd === 0) swd = 360.0;
+          a0 = d0 * Math.PI / 180; sw = swd * Math.PI / 180;
+        }
+        const r = get(tags, 40);
+        this.addCurve(conic(compose(m, [r, 0, 0, r, get(tags, 10), get(tags, 20)]), a0, sw, kind));
+      } else if (kind === "LWPOLYLINE") {
+        const pts = [];
+        for (const [c, v] of tags) {
+          if (c === 10) pts.push([parseFloat(v), 0, 0]);
+          else if (c === 20 && pts.length) pts[pts.length - 1][1] = parseFloat(v);
+          else if (c === 42 && pts.length) pts[pts.length - 1][2] = parseFloat(v);
+        }
+        this.polyline(pts, !!(int(tags, 70) & 1), m, kind);
+      } else this.polyline(verts.filter((p) => !(p[3] & 16)), !!(int(tags, 70) & 1), m, kind);
+    }
+    polyline(pts, closed, m, kind) {
+      const n = pts.length, sim = similarity(m);
+      for (let k = 0; k < (closed ? n : n - 1); k++) {
+        const [x0, y0, b] = pts[k], [x1, y1] = pts[(k + 1) % n];
+        if (b === 0 || sim || (x0 === x1 && y0 === y1)) this.edges.push(bulgeEdge(...apply(m, x0, y0), ...apply(m, x1, y1), b * (sim || 1), kind));
+        else { const e = bulgeEdge(x0, y0, x1, y1, b, kind); this.addCurve(conic(compose(m, [e.r, 0, 0, e.r, e.cx, e.cy]), e.a0, e.sweep, kind)); }
+      }
+    }
+    ellipse(tags, m, below) {
+      const ux = get(tags, 11), uy = get(tags, 21), ratio = get(tags, 40, 1);
+      if (Math.abs(get(tags, 31)) > 1e-9 * Math.hypot(ux, uy)) return this.skip("not in the XY plane");
+      this.count("ELLIPSE");
+      const t0 = get(tags, 41, 0), t1 = get(tags, 42, TAU), k = below ? -ratio : ratio;
+      let sw = pymod(t1 - t0, TAU); if (sw < 1e-5) sw = TAU;
+      this.addCurve(conic(compose(m, [ux, uy, -uy * k, ux * k, get(tags, 10), get(tags, 20)]), t0, sw, "ELLIPSE"));
+    }
+    spline(tags, m) {
+      const pts = [], knots = [], weights = [];
+      let z0 = Infinity, z1 = -Infinity;
+      for (const [c, s] of tags) {
+        const v = parseFloat(s);
+        if (c === 10) pts.push([v, 0]);
+        else if (c === 20 && pts.length) pts[pts.length - 1][1] = v;
+        else if (c === 30) { z0 = Math.min(z0, v); z1 = Math.max(z1, v); }
+        else if (c === 40) knots.push(v);
+        else if (c === 41) weights.push(v);
+      }
+      if (!pts.length) return this.skip("SPLINE without control points");
+      if (z1 - z0 > 1e-6) return this.skip("not in the XY plane");
+      const edges = spline(pts.map(([x, y]) => apply(m, x, y)), int(tags, 71), knots, weights);
+      if (edges === null) return this.skip("damaged SPLINE");
+      this.count("SPLINE");
+      this.addCurve(edges);
+    }
+    insert(tags, m, stack) {
+      const name = textOf(tags, 2).toUpperCase();
+      if (!this.blocks.has(name)) return this.skip("INSERT without its block");
+      const [head, ents] = this.blocks.get(name);
+      if (int(head, 70) & (4 | 8)) return this.skip("external reference");
+      if (stack.includes(name) || stack.length >= MAX_NESTING) return this.skip("INSERT of a block inside itself");
+      const sx = get(tags, 41, 1), sy = get(tags, 42, 1);
+      if (sx === 0 || sy === 0) return this.skip("INSERT with zero scale");
+      this.count("INSERT");
+      const a = get(tags, 50) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), bx = get(head, 10), by = get(head, 20);
+      const place = compose(m, [c, s, -s, c, get(tags, 10), get(tags, 20)]), rows = Math.max(1, int(tags, 71, 1)), cols = Math.max(1, int(tags, 70, 1));
+      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+        this.expand();
+        this.walk(ents, compose(place, [sx, 0, 0, sy, col * get(tags, 44) - sx * bx, row * get(tags, 45) - sy * by]), [...stack, name]);
+      }
+    }
+  }
 
   function readDxf(data) {
     let text = data;
@@ -60,59 +305,13 @@
       if (new TextDecoder("latin1").decode(bytes.subarray(0, 18)) === "AutoCAD Binary DXF") throw new Error("Binary DXF is not supported; save the file as ASCII DXF.");
       text = new TextDecoder("utf-8").decode(bytes);
     }
-    const [ents, insunits] = entities(text), notes = [];
+    const [ents, blocks, insunits] = entities(text), notes = [];
     let units = "mm", scale = 1;
     if (UNITS[insunits]) [units, scale] = UNITS[insunits];
     else notes.push(insunits === null || insunits === 0 ? "The file doesn't say which units it uses ($INSUNITS); millimetres assumed." : `Unusual units code $INSUNITS = ${insunits}; millimetres assumed.`);
-    const edges = [], counts = {}, skipped = {};
-    const skip = (r) => { skipped[r] = (skipped[r] || 0) + 1; };
-    let i = 0;
-    while (i < ents.length) {
-      const [kind, tags] = ents[i]; i++;
-      if (kind === "VERTEX" || kind === "SEQEND") continue;
-      let pts, closed;
-      if (kind === "POLYLINE") {
-        let verts = [];
-        while (i < ents.length && ents[i][0] === "VERTEX") { const vt = ents[i][1]; verts.push([get(vt, 10), get(vt, 20), get(vt, 42), Math.trunc(get(vt, 70))]); i++; }
-        const flags = Math.trunc(get(tags, 70));
-        if (flags & (8 | 16 | 64)) { skip("3D POLYLINE"); continue; }
-        pts = verts.filter((p) => !(p[3] & 16)).map((p) => [p[0], p[1], p[2]]); closed = !!(flags & 1);
-      } else if (kind === "LWPOLYLINE") {
-        pts = [];
-        for (const [c, v] of tags) {
-          if (c === 10) pts.push([parseFloat(v), 0, 0]);
-          else if (c === 20 && pts.length) pts[pts.length - 1][1] = parseFloat(v);
-          else if (c === 42 && pts.length) pts[pts.length - 1][2] = parseFloat(v);
-        }
-        closed = !!(Math.trunc(get(tags, 70)) & 1);
-      } else if (kind !== "LINE" && kind !== "ARC" && kind !== "CIRCLE") { skip(kind); continue; }
-      if (Math.trunc(get(tags, 67)) === 1) { skip("paper space"); continue; }
-      const ex = get(tags, 210), ey = get(tags, 220), ez = get(tags, 230, 1);
-      if (kind !== "LINE" && (Math.abs(ex) > 1e-9 || Math.abs(ey) > 1e-9)) { skip("not in the XY plane"); continue; }
-      const flip = kind !== "LINE" && ez < 0, s = scale;
-      counts[kind] = (counts[kind] || 0) + 1;
-      if (kind === "LINE") edges.push(line(get(tags, 10) * s, get(tags, 20) * s, get(tags, 11) * s, get(tags, 21) * s));
-      else if (kind === "ARC" || kind === "CIRCLE") {
-        let cx = get(tags, 10) * s; const cy = get(tags, 20) * s, r = get(tags, 40) * s;
-        let a0, sw;
-        if (kind === "CIRCLE") { a0 = 0; sw = TAU; }
-        else {
-          const d0 = get(tags, 50), d1 = get(tags, 51);
-          let swd = pymod(d1 - d0, 360.0); if (swd === 0) swd = 360.0;
-          a0 = d0 * Math.PI / 180; sw = swd * Math.PI / 180;
-        }
-        if (flip) { cx = -cx; a0 = Math.PI - a0 - sw; }
-        edges.push(arc(cx, cy, r, a0, sw, kind));
-      } else {
-        pts = pts.map(([x, y, b]) => [(flip ? -x : x) * s, y * s, flip ? -b : b]);
-        const n = pts.length;
-        for (let k = 0; k < (closed ? n : n - 1); k++) {
-          const [x0, y0, b] = pts[k], [x1, y1] = pts[(k + 1) % n];
-          edges.push(bulgeEdge(x0, y0, x1, y1, b, kind));
-        }
-      }
-    }
-    return { edges, units, scale, entities: counts, skipped, notes };
+    const r = new Reader(blocks);
+    r.walk(ents, [scale, 0, 0, scale, 0, 0]);
+    return { edges: r.edges, units, scale, entities: r.counts, skipped: r.skipped, notes };
   }
 
   /* ------------------------------------------------------------ geometry */
@@ -148,7 +347,7 @@
   }
   function mergeBbox(boxes) {
     if (!boxes.length) return [0, 0, 0, 0];
-    return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+    return boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
   }
   function inside([x, y], poly) {
     let c = false;
@@ -191,7 +390,8 @@
     const sp = segmentsNear(p.poly, q.bbox, w), sq = segmentsNear(q.poly, p.bbox, w);
     let best = null;
     for (const [a, b] of sp) for (const [c, d] of sq) { const r = segSeg(a, b, c, d); if (best === null || r[0] < best[0] - 1e-9) best = r; }
-    return best !== null && best[0] < w ? best : null;
+    if (best === null || best[0] >= w) return null;
+    return best[0] > 1e-9 ? best : [0, best[1], best[2]];
   }
   /* Where closed contour q passes from inside p to outside it, or null (see check.py). */
   function crossing(p, q, tol) {
@@ -260,6 +460,7 @@
     const t0 = (f.x0 - e.x0) * ux + (f.y0 - e.y0) * uy, t1 = (f.x1 - e.x0) * ux + (f.y1 - e.y0) * uy;
     return Math.max(0, Math.min(L, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1)));
   }
+  const micron = (x) => Math.floor(x * 1000 + 0.5);       // for sorting: round-off must not decide the order
   const f3 = (v) => (Math.abs(v) < 100 ? String(+v.toPrecision(3)) : v.toFixed(0));
   const at = (x, y) => `near (${f3(x)}, ${f3(y)})`;
 
@@ -284,9 +485,10 @@
     const tol = s.tol, feed = s.feed ? s.feed : feedFor(s.material, s.thickness), issues = [];
     const E = dwg.edges;
     for (const [reason, n] of Object.entries(dwg.skipped))
-      issues.push({ kind: "unsupported", message: `${n} ${reason} ${n === 1 ? "entity" : "entities"} ignored: the check only follows lines, arcs, circles and polylines.`, x: NaN, y: NaN });
+      issues.push({ kind: "unsupported", message: `${n} ${reason} ${n === 1 ? "entity" : "entities"} ignored: the check only follows lines, arcs, circles, polylines, ellipses and splines.`, x: NaN, y: NaN });
     const nodes = new Nodes(tol), ends = E.map((e) => [nodes.id(e.x0, e.y0), nodes.id(e.x1, e.y1)]), active = [];
-    const seen = new Map();
+    const seen = new Map(), copied = new Map();
+    const twice = (source, x, y, L) => `${source} ${at(x, y)} is drawn twice (${f3(L)} mm); the copy was ignored, but a CAM program would cut it twice.`;
     E.forEach((e, i) => {
       const [n0, n1] = ends[i], L = edgeLength(e);
       if (L <= tol || (e.kind === "arc" && e.r <= tol)) { issues.push({ kind: "zero-length", message: `A zero-length ${e.source} ${at(e.x0, e.y0)} was ignored.`, x: e.x0, y: e.y0 }); return; }
@@ -298,7 +500,10 @@
       }
       if (dup) {
         const [mx, my] = e.kind === "line" ? [(e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2] : [e.cx + e.r * Math.cos(e.a0 + e.sweep / 2), e.cy + e.r * Math.sin(e.a0 + e.sweep / 2)];
-        issues.push({ kind: "duplicate", message: `${e.source} ${at(mx, my)} is drawn twice (${f3(L)} mm); the copy was ignored, but a CAM program would cut it twice.`, x: mx, y: my });
+        const c = copied.get(e.curve);
+        if (c) { c.length += L; c.issue.message = twice(e.source, c.issue.x, c.issue.y, c.length); return; }     // one issue for a curve
+        issues.push({ kind: "duplicate", message: twice(e.source, mx, my, L), x: mx, y: my });
+        if (e.curve) copied.set(e.curve, { issue: issues[issues.length - 1], length: L });
         return;
       }
       if (!seen.has(key)) seen.set(key, []);
@@ -306,23 +511,25 @@
       active.push(i);
     });
 
-    const lines = active.filter((i) => E[i].kind === "line").sort((a, b) => (Math.min(E[a].x0, E[a].x1) - Math.min(E[b].x0, E[b].x1)) || (a - b));
+    const lines = active.filter((i) => E[i].kind === "line").sort((a, b) => (micron(Math.min(E[a].x0, E[a].x1)) - micron(Math.min(E[b].x0, E[b].x1))) || (a - b));
     for (let a = 0; a < lines.length; a++) {
       const e = E[lines[a]], xmax = Math.max(e.x0, e.x1) + tol;
       for (let b = a + 1; b < lines.length; b++) {
         const f = E[lines[b]];
-        if (Math.min(f.x0, f.x1) > xmax) break;
+        if (Math.min(f.x0, f.x1) > xmax + 0.001) break;
+        if (e.curve && e.curve === f.curve) continue;
         if (Math.min(f.y0, f.y1) > Math.max(e.y0, e.y1) + tol || Math.max(f.y0, f.y1) < Math.min(e.y0, e.y1) - tol) continue;
         const ov = lineOverlap(e, f, tol);
         if (ov > tol) { const x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2; issues.push({ kind: "overlap", message: `Two lines overlap for ${f3(ov)} mm ${at(x, y)}: that stretch would be cut twice.`, x, y }); }
       }
     }
-    const arcs = active.filter((i) => E[i].kind === "arc");
+    const arcs = active.filter((i) => E[i].kind === "arc").sort((a, b) => micron(E[a].cx) - micron(E[b].cx) || a - b);
     for (let a = 0; a < arcs.length; a++) {
       const e = E[arcs[a]];
       for (let b = a + 1; b < arcs.length; b++) {
         const f = E[arcs[b]];
-        if (Math.hypot(e.cx - f.cx, e.cy - f.cy) > tol || Math.abs(e.r - f.r) > tol) continue;
+        if (f.cx - e.cx > tol + 0.001) break;
+        if (Math.hypot(e.cx - f.cx, e.cy - f.cy) > tol || Math.abs(e.r - f.r) > tol || (e.curve && e.curve === f.curve)) continue;
         const ov = arcOverlap(e, f) * e.r;
         if (ov > tol) issues.push({ kind: "overlap", message: `Two arcs of radius ${f3(e.r)} mm overlap for ${f3(ov)} mm ${at(e.cx, e.cy)} (centre): that stretch would be cut twice.`, x: e.cx, y: e.cy });
       }
@@ -379,7 +586,7 @@
         if (c.closed && Math.abs(o.area) <= Math.abs(c.area)) continue;
         const b = o.bbox, cb = c.bbox;
         if (cb[0] < b[0] - tol || cb[1] < b[1] - tol || cb[2] > b[2] + tol || cb[3] > b[3] + tol) continue;
-        if (inside(c.poly[0], o.poly)) { depth++; if (best < 0 || Math.abs(o.area) < Math.abs(contours[best].area)) best = m; }
+        if (inside(c.poly[0], o.poly)) { depth++; if (best < 0 || Math.abs(o.area) < Math.abs(contours[best].area) * (1 - 1e-9)) best = m; }
       }
       c.depth = depth; c.parent = best;
       if (c.closed) c.role = depth % 2 === 0 ? "outline" : "hole";
@@ -398,11 +605,11 @@
       issues.push({ kind: "open", message: `Open contour, ${f3(c.length)} mm long, ends ${f3(g)} mm apart ${at(x0, y0)}: it cuts, but no part drops out.${g < 1 ? " Probably meant to be closed." : ""}`, x: x0, y: y0 });
     });
 
-    const byX = contours.map((c, k) => k).filter((k) => contours[k].closed).sort((a, b) => contours[a].bbox[0] - contours[b].bbox[0] || a - b);
+    const byX = contours.map((c, k) => k).filter((k) => contours[k].closed).sort((a, b) => micron(contours[a].bbox[0]) - micron(contours[b].bbox[0]) || a - b);
     const crossed = new Set(), pair = (i, j) => `${Math.min(i, j)}-${Math.max(i, j)}`;
     for (let a = 0; a < byX.length; a++) for (let b = a + 1; b < byX.length; b++) {
       const p = contours[byX[a]], q = contours[byX[b]];
-      if (q.bbox[0] > p.bbox[2]) break;
+      if (q.bbox[0] > p.bbox[2] + 0.001) break;
       const x = crossing(p, q, tol);
       if (x !== null) {
         crossed.add(pair(byX[a], byX[b]));
@@ -422,9 +629,9 @@
     });
     const w = s.webFactor * t;
     for (const p of parts) {
-      const group = [p.outline, ...p.holes].sort((a, b) => (contours[a].bbox[0] - contours[b].bbox[0]) || (a - b));
+      const group = [p.outline, ...p.holes].sort((a, b) => (micron(contours[a].bbox[0]) - micron(contours[b].bbox[0])) || (a - b));
       for (let a = 0; a < group.length; a++) for (let b = a + 1; b < group.length; b++) {
-        if (contours[group[b]].bbox[0] - contours[group[a]].bbox[2] > w) break;
+        if (contours[group[b]].bbox[0] - contours[group[a]].bbox[2] > w + 0.001) break;
         if (crossed.has(pair(group[a], group[b]))) continue;       // said already; not "a web of 0 mm" as well
         const r = gap(contours[group[a]], contours[group[b]], w);
         if (r !== null) issues.push({ kind: "narrow-web", message: `Web of ${f3(r[0])} mm ${at(r[1], r[2])}, narrower than ${f3(w)} mm (${s.webFactor} × the sheet): it may warp or burn through.`, x: r[1], y: r[2] });
@@ -463,7 +670,7 @@
   /* ------------------------------------------------------------ the widget */
   if (typeof document === "undefined" || !root.Calc) return;
   const { el, fmt, numberField, selectField, results } = root.Calc;
-  const SAMPLES = [["bracket-draft", "Draft bracket"], ["bracket", "Fixed bracket"]];
+  const SAMPLES = [["bracket-draft", "Draft bracket"], ["bracket", "Fixed bracket"], ["cover", "Cover plate: spline, ellipse, blocks"]];
 
   root.Calc.mount("dxf", (box) => {
     const file = el("input", { type: "file", accept: ".dxf,image/vnd.dxf,application/dxf", id: "dxf-file" });
@@ -510,7 +717,7 @@
         const fd = feedIn.get();
         rep = check(dwg, { thickness: thick.get(), material: mat.get(), feed: fd > 0 ? fd : null, pierce: pierce.get() || 0, holeFactor: holeF.get() || 0, webFactor: webF.get() || 0 });
       } catch (e) { out.append(el("p", { class: "calc-error", text: e.message })); return; }
-      if (!rep.contours.length) { out.append(el("p", { class: "calc-error", text: "No lines, arcs, circles or polylines found in model space." })); return; }
+      if (!rep.contours.length) { out.append(el("p", { class: "calc-error", text: "Nothing to cut found in model space: no lines, arcs, circles, polylines, ellipses or splines." })); return; }
       const b = rep.bbox, holes = rep.parts.reduce((n, p) => n + p.holes.length, 0), open = rep.contours.filter((c) => !c.closed).length;
       const tt = rep.time.total, area = rep.parts.reduce((s, p) => s + p.area, 0);
       out.append(results([

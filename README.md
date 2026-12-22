@@ -11,7 +11,7 @@ library; a page opts in with `calc: <name>` in its front matter and a `<div clas
 `calc_needs: <name>` loads another calculator first (sheet-nest reads DXF files with the one from dxf-check).
 
 `tools/check_calculators.py` runs random cases through both versions and compares them
-(2,000 columns, 2,000 shafts, 120 airfoils, 500 beams, 300 STL files, 300 DXF drawings; the DXF
+(2,000 columns, 2,000 shafts, 120 airfoils, 500 beams, 300 STL files, 500 DXF drawings; the DXF
 files are written with ezdxf):
 
 ```bash

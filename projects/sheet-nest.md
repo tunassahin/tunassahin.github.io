@@ -6,6 +6,7 @@ tag: Laser & CNC · optimisation · Python
 description: "How many parts fit on the sheet? Nests DXF parts by their true shape, so brackets interlock and small parts go into the openings of large ones, keeps the gap your machine needs, and gives the nested sheet back as a DXF. Drop your own files on this page; they never leave your browser."
 image: /assets/covers/sheet-nest.jpg
 repo: sheet-nest
+post: /blog/2026/12/nesting-with-big-integers/
 calc: nest
 calc_needs: dxf
 facts:

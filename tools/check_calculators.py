@@ -23,12 +23,13 @@ import beamfem  # noqa: E402
 import stlcost  # noqa: E402
 import dxfcheck  # noqa: E402
 import ezdxf  # noqa: E402
+from ezdxf.math import BSpline  # noqa: E402
 import io  # noqa: E402
 import base64  # noqa: E402
 import tempfile  # noqa: E402
 import numpy as np  # noqa: E402
 N_AIRFOIL = 120
-N_DXF = 300
+N_DXF = 500
 
 rng = random.Random(2026)
 N = 2000
@@ -165,9 +166,62 @@ def stl_case():
             {"volume": q.volume_mm3, "area": q.area_mm2, "mass": q.mass_g, "hours": q.hours, "price": q.price})
 
 
+def dxf_curves(m, w, h, s):
+    """Ellipses, elliptical arcs and splines (plain, rational, uneven knots, closed, degenerate)."""
+    for _ in range(rng.choice([0, 0, 1, 3])):
+        a, t = rng.uniform(1, 15) * s, rng.uniform(0, 7)
+        ends = rng.choice([(0, 2 * math.pi), (0, 2 * math.pi), (rng.uniform(0, 6), rng.uniform(0, 6))])
+        for _ in range(rng.choice([1, 1, 1, 2])):
+            at = (rng.uniform(0, w) * s, rng.uniform(0, h) * s)
+            m.add_ellipse(at, (a * math.cos(t), a * math.sin(t)), rng.choice([1, rng.uniform(0.05, 1)]), *ends,
+                          dxfattribs={"extrusion": (0, 0, rng.choice([1, 1, -1]))})
+    for _ in range(rng.choice([0, 0, 1, 2])):
+        p, x, y = rng.randint(1, 5), rng.uniform(0, w), rng.uniform(0, h)
+        n = rng.randint(p + 1, p + 7)
+        pts = [((x + rng.uniform(-20, 20)) * s, (y + rng.uniform(-20, 20)) * s) for _ in range(n)]
+        kind = rng.random()
+        if kind < 0.3 and n > 3:
+            sp = m.add_spline()
+            sp.set_closed([(px, py, 0) for px, py in pts], degree=min(p, 3))
+        else:
+            inner = sorted(rng.uniform(0, 9) for _ in range(n - p - 1))
+            curve = BSpline(pts, order=p + 1, knots=[0.0] * (p + 1) + inner + [9.0] * (p + 1) if kind < 0.7 else None,
+                            weights=[rng.uniform(0.3, 3) for _ in range(n)] if rng.random() < 0.4 else None)
+            for _ in range(rng.choice([1, 1, 2])):               # sometimes drawn twice
+                m.add_spline().apply_construction_tool(curve)
+
+
+def dxf_blocks(doc, m, w, h, s):
+    if rng.random() < 0.5:
+        return
+    b = doc.blocks.new("Hole", base_point=(rng.uniform(-3, 3) * s, 0))
+    r = rng.uniform(1, 5) * s
+    b.add_circle((0, 0), r)
+    b.add_line((2 * r, 0), (4 * r, 0))
+    b.add_arc((3 * r, 0), r, 0, 180)
+    b.add_polyline2d([(0, 2 * r), (r, 2 * r), (r, 3 * r)], close=True).vertices[1].dxf.set("bulge", rng.uniform(-1, 1))
+    if rng.random() < 0.3:
+        b.add_text("not cut")
+    outer = doc.blocks.new("GROUP")
+
+    def place(layout, name, x, y):
+        k = rng.uniform(0.4, 2)
+        a = {"xscale": k * rng.choice([1, -1]), "yscale": rng.choice([k, k, rng.uniform(0.4, 2)]), "rotation": rng.choice([0, 90, rng.uniform(0, 360)])}
+        if rng.random() < 0.3:
+            a |= {"row_count": rng.randint(1, 3), "column_count": rng.randint(1, 3), "row_spacing": 30 * s, "column_spacing": 40 * s}
+        if rng.random() < 0.2:
+            a["extrusion"] = (0, 0, -1)
+        layout.add_blockref(name, (x * s, y * s), dxfattribs=a)
+    place(outer, "HOLE", 0, 0)
+    place(outer, "hole", 15, 10)
+    for _ in range(rng.randint(1, 3)):
+        place(m, rng.choice(["HOLE", "GROUP", "GROUP", "MISSING"]), rng.uniform(0, w), rng.uniform(0, h))
+
+
 def dxf_case():
     """A random plate: rounded or plain outline, round/polygon/bulged holes, sometimes a slot with
-    a gap, a duplicate or overlapping line, a mirrored arc, an island, other units."""
+    a gap, a duplicate or overlapping line, a mirrored arc, an island, other units; ellipses, splines and
+    blocks (turned, mirrored, stretched, nested, in arrays) in the versions that have them."""
     doc = ezdxf.new(rng.choice(["R12", "R2000", "R2010"]))
     units = rng.choice([4, 4, 4, 1, 5, None])
     if units:
@@ -215,6 +269,9 @@ def dxf_case():
     if rng.random() < 0.2:
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 3)
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 6)
+    dxf_blocks(doc, m, w, h, s)
+    if doc.dxfversion != "AC1009":
+        dxf_curves(m, w, h, s)
     f = io.StringIO()
     doc.write(f)
     data = f.getvalue()
@@ -226,8 +283,10 @@ def dxf_case():
     py = {"cut": rep.cut_length, "travel": rep.travel, "total": rep.time["total"], "feed": rep.feed,
           "areas": [p["area"] for p in rep.parts] or [0.0], "bbox": list(rep.bbox),
           "kinds": ",".join(i.kind for i in rep.issues), "order": ",".join(map(str, rep.order)),
-          "roles": ",".join(c.role for c in rep.contours),
-          "where": [v for i in rep.issues if i.x == i.x for v in (i.x, i.y)] or [0.0]}
+          "roles": ",".join(c.role for c in rep.contours), "edges": ",".join(str(len(c.edges)) for c in rep.contours),
+          "read": str(sorted(rep.entities.items()) + sorted(rep.skipped.items())),
+          # outlines that touch in several places have a web of 0 mm at each: which one is named is round-off
+          "where": [v for i in rep.issues if i.x == i.x and not i.message.startswith("Web of 0 mm") for v in (i.x, i.y)] or [0.0]}
     return ({"text": data, **opts}, py)
 
 
@@ -248,10 +307,11 @@ const DX = require(process.argv[1] + "/assets/js/calc-dxf.js");
 out.dxf = cases.dxf.map((c) => {
   const r = DX.check(DX.readDxf(c.text), { thickness: c.thickness, material: c.material, pierce: c.pierce, rapid: c.rapid,
                                          holeFactor: c.hole_factor, webFactor: c.web_factor });
-  const where = r.issues.filter((i) => i.x === i.x).flatMap((i) => [i.x, i.y]);
+  const where = r.issues.filter((i) => i.x === i.x && !i.message.startsWith("Web of 0 mm")).flatMap((i) => [i.x, i.y]);
   return { cut: r.cutLength, travel: r.travel, total: r.time.total, feed: r.feed, areas: r.parts.length ? r.parts.map((p) => p.area) : [0],
            bbox: r.bbox, kinds: r.issues.map((i) => i.kind).join(","), order: r.order.join(","),
-           roles: r.contours.map((c) => c.role).join(","), where: where.length ? where : [0] };
+           roles: r.contours.map((c) => c.role).join(","), edges: r.contours.map((c) => c.edges.length).join(","),
+           read: "[" + [r.entities, r.skipped].flatMap((o) => Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1))).map(([k, n]) => `('${k}', ${n})`).join(", ") + "]", where: where.length ? where : [0] };
 });
 const BF = require(process.argv[1] + "/assets/js/calc-beam.js");
 out.beam = [];
@@ -335,6 +395,8 @@ def main():
                     continue
                 if isinstance(v, str):
                     mismatched += v != j[k]
+                    if v != j[k]:
+                        print(f"  {kind}.{k}: {v[:200]!r} != {j[k][:200]!r}")
                     continue
                 # Cl and Cm of a symmetric section at 0 deg are round-off around zero
                 rel = abs(v - j[k]) / max(abs(v), 1e-6 if kind == "airfoil" else 1e-300)

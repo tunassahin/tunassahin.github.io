@@ -6,6 +6,7 @@ tag: Operations management · inventory · Python
 description: "When to reorder, and how much? The classic formulas for order quantities and reorder points, an exact optimum to compare with, and a simulation that shows where the textbook misses its own target. Enter an item, or paste its past demand."
 image: /assets/covers/stock-policy.jpg
 repo: stock-policy
+post: /blog/2026/12/reorder-point-misses-its-target/
 calc: stock
 facts:
   - label: Textbook, target 98 %

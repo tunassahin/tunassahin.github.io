@@ -9,13 +9,13 @@ repo: dxf-check
 calc: dxf
 facts:
   - label: Reads
-    value: "lines, arcs, circles, polylines"
+    value: "lines, arcs, polylines, splines, ellipses, blocks"
   - label: Finds
     value: "9 kinds of issue"
   - label: Geometry
-    value: "exact, arcs included"
+    value: "arcs exact, curves to 0.001 mm"
   - label: Tests
-    value: "31, in CI"
+    value: "55, in CI"
 ---
 
 ## The problem
@@ -24,13 +24,15 @@ A DXF that opens fine in a viewer can still be wrong for the machine. A slot wit
 
 ## Method
 
-- **Reading the file.** The reader is written from the DXF reference and has no dependencies: LINE, ARC, CIRCLE, LWPOLYLINE with bulges and the older 2D POLYLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. SPLINE, TEXT, blocks and paper space are reported, not guessed.
+- **Reading the file.** The reader is written from the DXF reference and has no dependencies: LINE, ARC, CIRCLE, LWPOLYLINE with bulges, the older 2D POLYLINE, ELLIPSE and SPLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. Text, hatches, dimensions and paper space are reported, not guessed.
+- **Blocks.** A block is a drawing inside the drawing, inserted as often as needed. Each insert is exploded with its turn, mirror and scale, in rows and columns, and inside other blocks. If the scale is different in x and y, circles turn into ellipses.
+- **Curves become arcs.** A cutting head follows lines and arcs, so splines and ellipses are cut into Bézier pieces and each piece is replaced by two arcs that share a tangent. Pieces are halved until the arcs are within 0.001 mm of the curve. The outline keeps no kinks, and a circle that was exported as a spline becomes one circle again.
 - **Contours.** Edge ends within 0.01 mm become one node. Zero-length edges and exact duplicates are set aside and reported, partial overlaps of lines and of arcs on one circle are measured, and contours are traced through nodes where exactly two edges meet.
 - **Parts and holes.** Closed contours are nested by a point-in-polygon test. Even depth is a part's outline, odd depth a hole, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
 - **Holes and webs.** A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb you can change.
 - **Time.** Holes are cut before the outline around them, then the head moves to the nearest pierce point. Time = cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
 
-Lengths, areas and bounding boxes are exact for arcs. Arcs become polygons, within 0.01 mm, only for the nesting and the web widths.
+Lengths, areas and bounding boxes are exact for lines and arcs, and within that 0.001 mm for curves. Arcs become polygons, within 0.01 mm, only for the nesting and the web widths.
 
 <div class="eqs">
 <div class="eq" data-tex="A = \frac{1}{2}\sum_{\text{lines}} \left(x_0 y_1 - x_1 y_0\right) + \frac{1}{2}\sum_{\text{arcs}} \left[c_x (y_1 - y_0) - c_y (x_1 - x_0) + r^2 \theta\right]"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mtext>lines</mtext></munder><mrow><mo fence="true">(</mo><msub><mi>x</mi><mn>0</mn></msub><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>y</mi><mn>0</mn></msub><mo fence="true">)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mtext>arcs</mtext></munder><mrow><mo fence="true">[</mo><msub><mi>c</mi><mi>x</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>c</mi><mi>y</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>θ</mi><mo fence="true">]</mo></mrow></mrow></semantics></math></div><!--/eq-->
@@ -41,7 +43,7 @@ Lengths, areas and bounding boxes are exact for arcs. Arcs become polygons, with
 
 ## Try it
 
-Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 300 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, other units) and checks they agree on every length, area, issue and the cutting order.
+Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, or to a cover plate drawn with a spline, an ellipse and blocks, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 500 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, splines, ellipses, nested blocks, other units) and checks they agree on every length, area, issue and the cutting order.
 
 <div class="calc" data-calc="dxf"><p>The check needs JavaScript. <code>python -m dxfcheck part.dxf -t 3</code> gives the same report.</p></div>
 
@@ -51,14 +53,13 @@ The material presets are example speeds for a 1.5 kW fibre laser, from the low e
 
 ## Verification
 
-The test drawings are written with ezdxf, an independent DXF library, so the reader is checked on files it didn't write. A plate with holes, a rounded rectangle, a clockwise slot with negative bulges and the same slot drawn as lines and arcs all give their exact area, perimeter and bounding box. On 20 random polylines, the area agrees with arcs built by ezdxf's own bulge conversion to 1e-7. Each issue is triggered just above and just below its limit, and moving or rotating a part changes nothing.
+The test drawings are written with ezdxf, an independent DXF library, so the reader is checked on files it didn't write. A plate with holes, a rounded rectangle, a clockwise slot with negative bulges and the same slot drawn as lines and arcs all give their exact area, perimeter and bounding box. On 20 random polylines, the area agrees with arcs built by ezdxf's own bulge conversion to 1e-7. 60 random splines stay within 0.001 mm of ezdxf's own evaluation of the same curve, ellipses match their known area and perimeter, and 40 blocks with random turns, mirrors and scales give the same contours as ezdxf's own explode. Each issue is triggered just above and just below its limit, and moving or rotating a part changes nothing.
 
 ## Limits
 
-It doesn't find an outline that crosses itself, and a line that ends in the middle of another isn't joined to it. Splines and ellipses are reported, not cut, and blocks are not exploded. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
+It doesn't find an outline that crosses itself, and a line that ends in the middle of another isn't joined to it. A spline saved with fit points only is reported, because the curve between the points is up to the CAD program; so is anything that leaves the XY plane. Two different curves on top of each other are only found when they are copies. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
 
 ## What's next
 
-- Exploding block INSERTs and flattening splines
 - Kerf compensation for parts that must fit together
 - A batch mode that checks a whole folder before it goes to the machine
