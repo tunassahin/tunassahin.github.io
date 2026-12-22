@@ -39,7 +39,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>15</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>18</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -83,6 +83,33 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>dxf-check</h3>
               <p>Will this DXF cut? Finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow before the file reaches the laser, then orders the cuts and estimates the time. Try it with your own file.</p>
               <span class="metric">a 0.2 mm gap: the slot cuts, but the slug never drops out</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/tolerance-stack/" aria-roledescription="slide">
+            <img src="/assets/covers/tolerance-stack.jpg" alt="Monte Carlo histogram of a shaft's axial play with worst-case and RSS bands and the specification limits" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Machine design · tolerances</span>
+              <h3>tolerance-stack</h3>
+              <p>Will the parts fit, and how loose can they be? Worst case, RSS, a statistical method with process capability and a seeded Monte Carlo, then tolerance allocation by ISO 286 grades. Try it with your own stack.</p>
+              <span class="metric">re-centring one nominal: 30 ppm out of spec → 0</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/gcode-check/" aria-roledescription="slide">
+            <img src="/assets/covers/gcode-check.jpg" alt="A gear outline coloured by planned speed, with the planned time against length divided by feed" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">CNC · lasers · 3D printing</span>
+              <h3>gcode-check</h3>
+              <p>Reads G-code the way a controller does, flags the mistakes that waste stock or crash a tool, and times the program with acceleration and cornering, not length ÷ feed. Try it with your own file.</p>
+              <span class="metric">a gear outline: 14.6 s planned, 5.5 s by length ÷ feed</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/shop-scheduler/" aria-roledescription="slide">
+            <img src="/assets/covers/shop-scheduler.jpg" alt="Gantt chart of ten jobs on five machines in a machine shop" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Operations management · scheduling</span>
+              <h3>shop-scheduler</h3>
+              <p>Which job should the free machine take next? Eight dispatching rules and a tabu search for the shortest day or the fewest late jobs, checked against optima proven by an exact solver. Edit the jobs and see the Gantt chart.</p>
+              <span class="metric">optimal on 14 of 17 benchmarks, never more than 1.4 % off</span>
             </div>
           </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
@@ -274,6 +301,24 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="top"><h3>dxf-check</h3><span class="tag">Manufacturing</span></div>
             <p>Checks a DXF before laser or CNC cutting: open outlines, duplicates, small holes, narrow webs, cutting order and time. Try it with your own file.</p>
             <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>25 tests</span></div>
+          </a>
+          <a class="card" href="/projects/tolerance-stack/" data-cats="design structures">
+            <div class="thumb"><img src="/assets/covers/tolerance-stack.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>tolerance-stack</h3><span class="tag">Machine design</span></div>
+            <p>Tolerance stack-ups: worst case, RSS, statistical and Monte Carlo, plus allocation by ISO 286 grades. Try it with your own parts.</p>
+            <div class="chips"><span class="live">try it</span><span>ISO 286</span><span>43 tests</span></div>
+          </a>
+          <a class="card" href="/projects/gcode-check/" data-cats="design software">
+            <div class="thumb"><img src="/assets/covers/gcode-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>gcode-check</h3><span class="tag">Manufacturing</span></div>
+            <p>Checks G-code before it runs and times it with acceleration and cornering. Try it with your own file.</p>
+            <div class="chips"><span class="live">try it</span><span>Grbl planner</span><span>23 tests</span></div>
+          </a>
+          <a class="card" href="/projects/shop-scheduler/" data-cats="software">
+            <div class="thumb"><img src="/assets/covers/shop-scheduler.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>shop-scheduler</h3><span class="tag">Operations</span></div>
+            <p>Job-shop scheduling: dispatching rules and tabu search, checked against proven optima. Edit the jobs, see the Gantt chart.</p>
+            <div class="chips"><span class="live">try it</span><span>tabu search</span><span>168 tests</span></div>
           </a>
         </div>
       </div>

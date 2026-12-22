@@ -55,7 +55,7 @@ The test drawings are written with ezdxf, an independent DXF library, so the rea
 
 ## Limits
 
-It doesn't find self-intersecting outlines or overlapping parts, and a line that ends in the middle of another isn't joined to it. Splines and ellipses are reported, not cut, and blocks are not exploded. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate.
+It doesn't find self-intersecting outlines or overlapping parts, and a line that ends in the middle of another isn't joined to it. Splines and ellipses are reported, not cut, and blocks are not exploded. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
 
 ## What's next
 

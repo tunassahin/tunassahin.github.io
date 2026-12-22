@@ -1,0 +1,393 @@
+/* G-code checker: a line-by-line port of gcodecheck/parse.py, plan.py and check.py in
+   github.com/tunassahin/gcode-check. The file is read in the browser and never uploaded.
+   tools/check_more_calculators.py runs random programs through both and compares. */
+(function (root) {
+  "use strict";
+  const IGNORED_G = new Set([17, 21, 20, 90, 91, 92, 28, 0, 1, 2, 3, 4, 18, 19, 94, 40, 49, 80, 54, 55, 56, 57, 58, 59, 64, 61]);
+  const KNOWN_M = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 82, 83, 84, 104, 105, 106, 107, 109, 140, 190, 117, 220, 221, 201, 203, 204, 205, 400, 18, 17]);
+  const TAU = 2 * Math.PI;
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const sameXY = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const pyRound = (x) => { const r = Math.round(x); return (Math.abs(x % 1) === 0.5 && r % 2 !== 0) ? r - 1 : r; };  // banker's rounding, as Python
+
+  function sweep(m) {
+    const [cx, cy] = m.center;
+    const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), a1 = Math.atan2(m.end[1] - cy, m.end[0] - cx);
+    let d = a1 - a0;
+    if (m.cw) {
+      while (d >= -1e-12) d -= TAU;
+      if (d < -TAU + 1e-12 && !sameXY(m.start, m.end)) d += TAU;
+    } else {
+      while (d <= 1e-12) d += TAU;
+      if (d > TAU - 1e-12 && !sameXY(m.start, m.end)) d -= TAU;
+    }
+    return d;
+  }
+  function moveLength(m) {
+    if (m.kind === "arc") {
+      const r = Math.hypot(m.start[0] - m.center[0], m.start[1] - m.center[1]);
+      return Math.hypot(Math.abs(sweep(m)) * r, m.end[2] - m.start[2]);
+    }
+    if (m.kind === "dwell") return 0;
+    return dist(m.start, m.end);
+  }
+  function mk(kind, line, start, end, feed = 0, e = 0, center = null, cw = false, dwell = 0) {
+    const m = { kind, line, start: start.slice(), end: end.slice(), feed, e, center, cw, dwell };
+    m.length = moveLength(m);
+    return m;
+  }
+
+  function parse(text) {
+    const prog = { moves: [], issues: [], units: new Set(), lines: 0, tools: new Set() };
+    let pos = [0, 0, 0], offset = [0, 0, 0], ePos = 0, eOff = 0, scale = 1, absolute = true, eAbs = true;
+    let motion = null, feed = 0, plane = 17, warnedFeed = false;
+    const unsupported = new Map();
+    const lines = text.split(/\r\n|\r|\n/);
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    lines.forEach((raw, i) => {
+      const lineno = i + 1;
+      prog.lines = lineno;
+      let s = raw.split(";")[0].replace(/\(.*?\)/g, " ");
+      s = s.split("*")[0];
+      const words = [];
+      for (const mm of s.matchAll(/([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) words.push([mm[1].toUpperCase(), parseFloat(mm[2])]);
+      if (!words.length) return;
+      const w = {}, gs = [], ms = [];
+      for (const [L, v] of words) { if (L === "G") gs.push(v); else if (L === "M") ms.push(Math.trunc(v)); else if (L !== "N") w[L] = v; }
+      if ("T" in w) prog.tools.add(Math.trunc(w.T));
+      for (const g of gs) {
+        const gi = Math.abs(g - Math.round(g)) < 1e-9 ? pyRound(g) : null;
+        if (gi === 20 || gi === 21) { scale = gi === 20 ? 25.4 : 1; prog.units.add(gi === 20 ? "inch" : "mm"); }
+        else if (gi === 90) absolute = true;
+        else if (gi === 91) absolute = false;
+        else if (gi === 17 || gi === 18 || gi === 19) plane = gi;
+        else if (gi === null || !IGNORED_G.has(gi)) { const k = "G" + fmtG(g); if (!unsupported.has(k)) unsupported.set(k, lineno); }
+      }
+      for (const m of ms) {
+        if (m === 82) eAbs = true; else if (m === 83) eAbs = false;
+        else if (!KNOWN_M.has(m)) { const k = "M" + m; if (!unsupported.has(k)) unsupported.set(k, lineno); }
+      }
+      if ("F" in w) feed = w.F * scale;
+      const gis = new Set(gs.filter((g) => Math.abs(g - Math.round(g)) < 1e-9).map(pyRound));
+      if (gis.has(92)) {
+        "XYZ".split("").forEach((ax, k) => { if (ax in w) offset[k] = pos[k] - w[ax] * scale; });
+        if ("E" in w) eOff = ePos - w.E;
+        if (!["X", "Y", "Z", "E"].some((a) => a in w)) { offset = pos.slice(); eOff = ePos; }
+        return;
+      }
+      if (gis.has(4)) {
+        const t = "P" in w ? w.P / 1000 : ("S" in w ? w.S : 0);
+        prog.moves.push(mk("dwell", lineno, pos, pos, 0, 0, null, false, Math.max(t, 0)));
+        return;
+      }
+      if (gis.has(28)) {
+        const bare = new Set([...s.toUpperCase().matchAll(/([XYZ])(?![\s]*[-+.\d])/g)].map((x) => x[1]));
+        let axes = [0, 1, 2].filter((k) => "XYZ"[k] in w || bare.has("XYZ"[k]));
+        if (!axes.length) axes = [0, 1, 2];
+        const end = pos.slice();
+        for (const k of axes) end[k] = 0;
+        prog.moves.push(mk("rapid", lineno, pos, end));
+        pos = end;
+        for (const k of axes) offset[k] = 0;
+        return;
+      }
+      for (const g of [0, 1, 2, 3]) if (gis.has(g)) motion = g;
+      if (!["X", "Y", "Z", "E", "I", "J", "R"].some((a) => a in w)) return;
+      if (motion === null) {
+        if (["X", "Y", "Z"].some((a) => a in w)) prog.issues.push({ kind: "no-motion-mode", line: lineno, message: "Coordinates without G0/G1/G2/G3 before them; ignored." });
+        return;
+      }
+      const end = pos.slice();
+      "XYZ".split("").forEach((ax, k) => { if (ax in w) { const v = w[ax] * scale; end[k] = absolute ? v + offset[k] : pos[k] + v; } });
+      let de = 0;
+      if ("E" in w) {
+        if (eAbs) { const nw = w.E + eOff; de = nw - ePos; ePos = nw; } else { de = w.E; ePos += de; }
+      }
+      let mv;
+      if (motion === 0) mv = mk("rapid", lineno, pos, end, 0, de);
+      else if (motion === 1) mv = mk("feed", lineno, pos, end, feed, de);
+      else if (plane !== 17) {
+        prog.issues.push({ kind: "plane", line: lineno, message: `Arc in the G${plane} plane: only XY (G17) arcs are checked; treated as a straight line.` });
+        mv = mk("feed", lineno, pos, end, feed, de);
+      } else mv = arc(prog, lineno, pos, end, w, scale, motion === 2, feed, de);
+      if (mv.kind !== "rapid" && feed <= 0 && !warnedFeed) {
+        prog.issues.push({ kind: "no-feed", line: lineno, message: "Cutting move before any F word: the controller will stop or use its default." });
+        warnedFeed = true;
+      }
+      if (mv.length > 0 || mv.e !== 0) prog.moves.push(mv);
+      pos = end;
+    });
+    for (const [code, line] of unsupported) prog.issues.push({ kind: "unsupported", line, message: `${code} is not interpreted (first on this line).` });
+    if (prog.units.size > 1) prog.issues.push({ kind: "mixed-units", line: 0, message: "The file switches between inches and millimetres." });
+    prog.issues.sort((a, b) => a.line - b.line);
+    return prog;
+  }
+  function fmtG(g) { return Number.isInteger(g) ? String(g) : String(+g.toPrecision(6)); }
+
+  function arc(prog, lineno, pos, end, w, scale, cw, feed, de) {
+    const [sx, sy] = pos, [ex, ey] = end;
+    let cx, cy;
+    if ("R" in w) {
+      const r = w.R * scale, dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy);
+      if (d === 0) { prog.issues.push({ kind: "arc-radius", line: lineno, message: "R arc with the same start and end point is undefined." }); return mk("feed", lineno, pos, end, feed, de); }
+      if (d > 2 * Math.abs(r) + 1e-6) { prog.issues.push({ kind: "arc-radius", line: lineno, message: `R = ${fmt4(Math.abs(r))} mm is too small for a ${fmt4(d)} mm chord.` }); return mk("feed", lineno, pos, end, feed, de); }
+      const h = Math.sqrt(Math.max(r * r - d * d / 4, 0));
+      const side = (cw ? -1 : 1) * (r > 0 ? 1 : -1);
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+      cx = mx - side * h * dy / d; cy = my + side * h * dx / d;
+    } else {
+      cx = sx + ("I" in w ? w.I : 0) * scale; cy = sy + ("J" in w ? w.J : 0) * scale;
+      const r0 = Math.hypot(sx - cx, sy - cy), r1 = Math.hypot(ex - cx, ey - cy);
+      if (r0 === 0) { prog.issues.push({ kind: "arc-radius", line: lineno, message: "Arc centre is on the start point." }); return mk("feed", lineno, pos, end, feed, de); }
+      if (Math.abs(r0 - r1) > Math.max(0.005, 0.001 * r0))
+        prog.issues.push({ kind: "arc-radius", line: lineno, message: `Start and end are ${r0.toFixed(4)} and ${r1.toFixed(4)} mm from the centre; the controller may reject the arc.` });
+    }
+    return mk("arc", lineno, pos, end, feed, de, [cx, cy], cw);
+  }
+  const fmt4 = (x) => String(+x.toPrecision(4));
+
+  /* ---- planner ---- */
+  const MACHINE = { accel: 500, junctionDeviation: 0.01, rapid: 3000, maxFeed: 6000, arcTolerance: 0.002, defaultFeed: 0 };
+
+  function chords(m, tol) {
+    const [cx, cy] = m.center, r = Math.hypot(m.start[0] - cx, m.start[1] - cy), th = sweep(m);
+    const n = tol >= r ? Math.max(1, Math.ceil(Math.abs(th) / (Math.PI / 2))) : Math.max(1, Math.ceil(Math.abs(th) / (2 * Math.acos(1 - tol / r))));
+    const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), z0 = m.start[2], z1 = m.end[2];
+    const pts = [];
+    for (let k = 1; k <= n; k++) {
+      if (k === n) pts.push(m.end);
+      else { const a = a0 + th * k / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0 + (z1 - z0) * k / n]); }
+    }
+    return pts;
+  }
+
+  function junctionSpeed(u0, u1, a, delta) {
+    const cosT = -(u0[0] * u1[0] + u0[1] * u1[1] + u0[2] * u1[2]);
+    if (cosT > 0.999999) return 0;
+    if (cosT < -0.999999) return Infinity;
+    const sh = Math.sqrt(0.5 * (1 - cosT));
+    return Math.sqrt(a * delta * sh / (1 - sh));
+  }
+  function segmentTime(L, v0, v1, vmax, a) {
+    const dA = (vmax * vmax - v0 * v0) / (2 * a), dD = (vmax * vmax - v1 * v1) / (2 * a);
+    if (dA + dD <= L) return (vmax - v0) / a + (vmax - v1) / a + (L - dA - dD) / vmax;
+    const vp = Math.sqrt(Math.max((2 * a * L + v0 * v0 + v1 * v1) / 2, Math.max(v0, v1) ** 2));
+    return (vp - v0) / a + (vp - v1) / a;
+  }
+  function segmentPeak(L, v0, v1, vmax, a) {
+    return Math.min(vmax, Math.sqrt(Math.max((2 * a * L + v0 * v0 + v1 * v1) / 2, Math.max(v0, v1) ** 2)));
+  }
+
+  function plan(prog, mc = MACHINE) {
+    const a = mc.accel, out = { segments: [], time: 0, naive: 0, dwell: 0, extrudeOnly: 0, feedLength: 0, rapidLength: 0 };
+    const segs = out.segments;
+    prog.moves.forEach((m, idx) => {
+      if (m.kind === "dwell") { out.dwell += m.dwell; out.naive += m.dwell; if (segs.length) segs[segs.length - 1].stopAfter = true; return; }
+      let v;
+      if (m.kind === "rapid") { v = Math.min(mc.rapid, mc.maxFeed > 0 ? mc.maxFeed : mc.rapid) / 60; out.rapidLength += m.length; }
+      else {
+        const f = m.feed > 0 ? m.feed : mc.defaultFeed;
+        if (f <= 0) return;
+        v = Math.min(f, mc.maxFeed) / 60; out.feedLength += m.length;
+      }
+      out.naive += m.length > 0 ? m.length / v : 0;
+      if (m.length === 0) { const t = Math.abs(m.e) / v; out.extrudeOnly += t; out.naive += t; if (segs.length) segs[segs.length - 1].stopAfter = true; return; }
+      const pts = m.kind === "arc" ? chords(m, mc.arcTolerance) : [m.end];
+      let p = m.start;
+      for (const q of pts) {
+        const L = dist(p, q);
+        if (L > 1e-12) segs.push({ move: idx, length: L, unit: [0, 1, 2].map((k) => (q[k] - p[k]) / L), vNom: v, vEntry: 0, vExit: 0, time: 0, stopAfter: false, start: p });
+        p = q;
+      }
+    });
+    const n = segs.length;
+    if (!n) { out.time = out.dwell + out.extrudeOnly; return out; }
+    const vj = new Array(n + 1).fill(0);
+    for (let i = 1; i < n; i++) {
+      const s0 = segs[i - 1], s1 = segs[i];
+      if (s0.stopAfter) continue;
+      vj[i] = Math.min(junctionSpeed(s0.unit, s1.unit, a, mc.junctionDeviation), s0.vNom, s1.vNom);
+    }
+    for (let i = n - 1; i >= 0; i--) vj[i] = Math.min(vj[i], Math.sqrt(vj[i + 1] ** 2 + 2 * a * segs[i].length));
+    for (let i = 0; i < n; i++) vj[i + 1] = Math.min(vj[i + 1], Math.sqrt(vj[i] ** 2 + 2 * a * segs[i].length));
+    let total = 0;
+    segs.forEach((s, i) => { s.vEntry = vj[i]; s.vExit = vj[i + 1]; s.time = segmentTime(s.length, s.vEntry, s.vExit, s.vNom, a); total += s.time; });
+    out.time = total + out.dwell + out.extrudeOnly;
+    return out;
+  }
+
+  /* ---- checks ---- */
+  function points(m) {
+    if (m.kind !== "arc") return [m.start, m.end];
+    const [cx, cy] = m.center, r = Math.hypot(m.start[0] - cx, m.start[1] - cy);
+    const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), th = sweep(m);
+    const pts = [m.start, m.end];
+    for (let k = -8; k <= 8; k++) {
+      const an = k * Math.PI / 2, f = (an - a0) / th;
+      if (f > 0 && f < 1) pts.push([cx + r * Math.cos(an), cy + r * Math.sin(an), m.start[2] + f * (m.end[2] - m.start[2])]);
+    }
+    return pts;
+  }
+  function bbox(pts) {
+    if (!pts.length) return null;
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const p of pts) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], p[k]); b[k + 3] = Math.max(b[k + 3], p[k]); }
+    return b;
+  }
+
+  function check(text, mc = MACHINE, env = {}, stockTop = 0) {
+    const prog = parse(text), pl = plan(prog, mc), issues = prog.issues.slice();
+    const cut = [], all = [], layerZ = new Set(), counts = {};
+    let extrusion = 0, arcs = 0, overFeed = false;
+    for (const m of prog.moves) {
+      counts[m.kind] = (counts[m.kind] || 0) + 1;
+      if (m.kind === "dwell") continue;
+      const pts = points(m);
+      all.push(...pts);
+      if (m.kind !== "rapid") cut.push(...pts);
+      if (m.kind === "arc") arcs++;
+      extrusion += m.e;
+      if (m.e > 0 && m.length > 0) layerZ.add(Math.round(m.end[2] * 1000) / 1000);
+      if (m.kind !== "rapid" && m.feed > mc.maxFeed && !overFeed) {
+        issues.push({ kind: "feed-limit", line: m.line, message: `F${+m.feed.toPrecision(6)} is above the machine's ${mc.maxFeed} mm/min; it will be capped.` });
+        overFeed = true;
+      }
+      if (stockTop !== null && m.kind === "rapid" && Math.min(m.start[2], m.end[2]) < stockTop - 1e-9 && Math.hypot(m.end[0] - m.start[0], m.end[1] - m.start[1]) > 1e-9)
+        issues.push({ kind: "rapid-in-material", line: m.line, message: `Rapid sideways move at Z = ${Math.min(m.start[2], m.end[2]).toFixed(3)}, below the stock top (Z = ${stockTop}).` });
+      ["x", "y", "z"].forEach((ax, k) => {
+        const lim = env[ax];
+        if (!lim) return;
+        const vals = pts.map((p) => p[k]), lo = Math.min(...vals), hi = Math.max(...vals);
+        if (lo < lim[0] - 1e-9 || hi > lim[1] + 1e-9)
+          issues.push({ kind: "out-of-bounds", line: m.line, message: `${ax.toUpperCase()} goes to ${(lo < lim[0] ? lo : hi).toFixed(3)}, outside ${lim[0]} .. ${lim[1]}.` });
+      });
+    }
+    issues.sort((a, b) => a.line - b.line);
+    return { program: prog, plan: pl, issues, bboxCut: bbox(cut), bboxAll: bbox(all), extrusion, layers: layerZ.size, arcs, counts };
+  }
+
+  const api = { parse, plan, check, junctionSpeed, segmentTime, segmentPeak, chords, sweep, MACHINE };
+  if (typeof module !== "undefined") module.exports = api;
+  root.GCode = api;
+
+  /* ---------------- page ---------------- */
+  if (typeof document === "undefined" || !root.Calc) return;
+  const { el, fmt, numberField, selectField, results, plot, legend, svg } = root.Calc;
+  const PRESETS = {
+    router: { accel: 500, jd: 0.01, rapid: 3000, maxFeed: 6000, printer: false },
+    laser: { accel: 500, jd: 0.01, rapid: 6000, maxFeed: 6000, printer: false },
+    printer: { accel: 1000, jd: 0.013, rapid: 9000, maxFeed: 12000, printer: true },
+  };
+  const hms = (t) => { if (t < 60) return t.toFixed(1) + " s"; t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+
+  root.Calc.mount("gcode", (box) => {
+    const file = el("input", { type: "file", accept: ".nc,.gcode,.ngc,.tap,.gc,.txt,.cnc", "aria-label": "G-code file" });
+    const sample = selectField("Example program", [["gear", "Gear outline for a laser (0.2 mm segments)"], ["bracket", "Plate on a router (arcs, holes, pocket)"], ["bad", "Plate with mistakes"]], "gear");
+    const kind = selectField("Machine", [["laser", "Laser / plasma"], ["router", "CNC router or mill"], ["printer", "3D printer"]], "laser");
+    const accel = numberField("Acceleration", 500, "mm/s²"), jd = numberField("Junction deviation", 0.01, "mm");
+    const rapid = numberField("Rapid rate", 6000, "mm/min"), maxf = numberField("Max feed", 6000, "mm/min");
+    const grid = el("div", { class: "calc-grid" }, sample.wrap, kind.wrap, accel.wrap, jd.wrap, rapid.wrap, maxf.wrap);
+    const drop = el("label", { class: "calc-drop" }, el("span", { text: "Or open your own G-code file (it stays in your browser): " }), file);
+    const out = el("div", { "aria-live": "polite" });
+    box.append(grid, drop, out);
+    let text = null, name = "";
+
+    async function loadSample() {
+      const url = { gear: "/assets/projects/gear.nc", bracket: "/assets/projects/bracket.nc", bad: "/assets/projects/bracket-bad.nc" }[sample.get()];
+      try { text = await (await fetch(url)).text(); name = url.split("/").pop(); } catch (e) { text = null; out.textContent = "Could not load the example."; return; }
+      update();
+    }
+    kind.input.addEventListener("change", () => {
+      const p = PRESETS[kind.get()];
+      accel.input.value = p.accel; jd.input.value = p.jd; rapid.input.value = p.rapid; maxf.input.value = p.maxFeed; update();
+    });
+    sample.input.addEventListener("change", () => { file.value = ""; loadSample(); });
+    [accel, jd, rapid, maxf].forEach((f) => f.input.addEventListener("input", update));
+    file.addEventListener("change", () => {
+      const f = file.files[0];
+      if (!f) return;
+      if (f.size > 20e6) { out.textContent = "That file is over 20 MB; try a smaller one."; return; }
+      const rd = new FileReader();
+      rd.onload = () => { text = rd.result; name = f.name; update(); };
+      rd.readAsText(f);
+    });
+
+    function update() {
+      out.textContent = "";
+      if (text === null) return;
+      const mc = { ...MACHINE, accel: accel.get(), junctionDeviation: jd.get(), rapid: rapid.get(), maxFeed: maxf.get() };
+      if (!(mc.accel > 0 && mc.junctionDeviation >= 0 && mc.rapid > 0 && mc.maxFeed > 0)) { out.append(el("p", { class: "calc-error", text: "Acceleration and speeds must be positive." })); return; }
+      const printer = kind.get() === "printer";
+      const r = check(text, mc, {}, printer ? null : 0), p = r.plan;
+      const rows = [
+        ["File", name, ""],
+        ["Planned time", hms(p.time), "", true],
+        ["Length ÷ feed", hms(p.naive), p.naive > 0 ? `(planned is ×${fmt(p.time / p.naive)})` : ""],
+        ["Cutting length", fmt(p.feedLength, 4), "mm"],
+        ["Rapids", fmt(p.rapidLength, 4), "mm"],
+        ["Moves", String(Object.values(r.counts).reduce((x, y) => x + y, 0)), `(${r.arcs} arcs)`],
+      ];
+      if (r.bboxCut) {
+        const bz = r.bboxCut;
+        rows.push(["Extent of cuts", `${fmt(bz[3] - bz[0], 4)} × ${fmt(bz[4] - bz[1], 4)}`, "mm"]);
+        if (bz[5] - bz[2] > 1e-9) rows.push(["Z range of cuts", `${fmt(bz[2], 3)} … ${fmt(bz[5], 3)}`, "mm"]);
+      }
+      if (r.extrusion) rows.push(["Filament", fmt(r.extrusion / 1000, 3), `m over ${r.layers} layers`]);
+      out.append(results(rows));
+      if (r.issues.length) {
+        const ul = el("ol", { class: "calc-issues" });
+        r.issues.slice(0, 50).forEach((i) => ul.append(el("li", {}, el("strong", { text: `line ${i.line} · ${i.kind}` }), document.createTextNode(" " + i.message))));
+        out.append(el("p", { class: "calc-warn", text: `${r.issues.length} issue${r.issues.length > 1 ? "s" : ""} found${r.issues.length > 50 ? " (first 50 shown)" : ""}:` }), ul);
+      } else out.append(el("p", { class: "calc-ok", text: "No issues found." }));
+
+      // toolpath, XY, coloured by planned speed (segments) and dashed rapids
+      const fig = el("div", { class: "calc-figure" });
+      out.append(fig);
+      const b = r.bboxCut || r.bboxAll;          // frame the cuts; long rapids are clipped
+      if (!b) return;
+      const PW = Math.max(320, Math.min(760, fig.clientWidth || 640));
+      const pad = 0.05 * Math.max(b[3] - b[0], b[4] - b[1], 1);
+      const x0 = b[0] - pad, x1 = b[3] + pad, y0 = b[1] - pad, y1 = b[4] + pad;
+      const sc = Math.min((PW - 20) / (x1 - x0), 460 / (y1 - y0)), W = (x1 - x0) * sc + 20, H = (y1 - y0) * sc + 20;
+      const X = (x) => 10 + (x - x0) * sc, Y = (y) => H - 10 - (y - y0) * sc;
+      const s = svg("svg", { viewBox: `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`, class: "calc-plot gcode-path", role: "img", "aria-label": "Toolpath seen from above" });
+      const buckets = new Map();
+      for (const q of p.segments) {
+        const m = r.program.moves[q.move];
+        const e = [q.start[0] + q.unit[0] * q.length, q.start[1] + q.unit[1] * q.length];
+        const cls = m.kind === "rapid" ? "rapid" : "s" + Math.min(4, Math.floor(5 * segmentPeak(q.length, q.vEntry, q.vExit, q.vNom, mc.accel) / q.vNom));
+        const d = `M${X(q.start[0]).toFixed(1)},${Y(q.start[1]).toFixed(1)}L${X(e[0]).toFixed(1)},${Y(e[1]).toFixed(1)}`;
+        buckets.set(cls, (buckets.get(cls) || "") + d);
+      }
+      for (const [cls, d] of buckets) s.append(svg("path", { d, class: "gp " + cls }));
+      for (const i of r.issues) {
+        const m = r.program.moves.find((mm) => mm.line === i.line);
+        if (!m) continue;
+        s.append(svg("circle", { cx: X(m.end[0]), cy: Y(m.end[1]), r: 7, class: "gp-issue" }));
+      }
+      fig.append(s, legend([["gp-s0", "under 20 % of its feed"], ["gp-s2", "40–60 %"], ["gp-s4", "over 80 %"], ["gp-rapid", "rapid", true]].concat(r.issues.length ? [["gp-issue", "issue"]] : [])));
+
+      // speed profile of the first stretch of cutting
+      const cut = p.segments.filter((q) => r.program.moves[q.move].kind !== "rapid");
+      if (!cut.length) return;
+      const pts = [[0, 0]];
+      let d0 = 0;
+      for (const q of cut) {
+        if (d0 > 60) break;
+        const vp = segmentPeak(q.length, q.vEntry, q.vExit, q.vNom, mc.accel);
+        const da = Math.max(0, (vp * vp - q.vEntry ** 2) / (2 * mc.accel)), dd = Math.max(0, (vp * vp - q.vExit ** 2) / (2 * mc.accel));
+        pts.push([d0, q.vEntry * 60], [d0 + Math.min(da, q.length), vp * 60], [d0 + Math.max(q.length - dd, 0), vp * 60], [d0 + q.length, q.vExit * 60]);
+        d0 += q.length;
+      }
+      const xEnd = Math.min(60, d0), top = Math.max(...cut.slice(0, 400).map((q) => q.vNom)) * 60 * 1.1;
+      const f2 = el("div", { class: "calc-figure" });
+      out.append(f2);
+      const PW2 = Math.max(330, Math.min(760, f2.clientWidth || 640));
+      f2.append(plot({ width: PW2, height: PW2 < 520 ? Math.round(PW2 * 0.72) : 300, x0: 0, x1: xEnd, y0: 0, y1: top,
+        xlabel: "Distance along the cut (mm)", ylabel: "Speed (mm/min)", title: "Planned speed over the first stretch of cutting",
+        series: [{ pts: pts.filter((q) => q[0] <= xEnd + 1e-9), cls: "c1" }, { pts: [[0, cut[0].vNom * 60], [xEnd, cut[0].vNom * 60]], cls: "c2", dash: "5 4" }] }),
+        legend([["c1", "Planned speed"], ["c2", "Programmed feed of the first cut", true]]));
+    }
+    loadSample();
+  });
+})(typeof window !== "undefined" ? window : globalThis);
