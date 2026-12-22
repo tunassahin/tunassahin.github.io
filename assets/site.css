@@ -428,3 +428,31 @@ h1, h2, h3 { text-wrap: balance; }
 .gdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: baseline; }
 .calc-table td.late { color: var(--accent); font-weight: 600; }
 .calc-table td.late { white-space: nowrap; }
+
+/* ---------- robot-arm-control, sheet-nest, stock-policy calculators ---------- */
+.arm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 22px; margin: 16px 0 18px; align-items: start; }
+.arm-side { display: grid; gap: 18px; }
+.arm-view { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: crosshair; touch-action: manipulation; }
+.arm-reach { fill: var(--paper); stroke: var(--line); } .arm-hole { fill: var(--bg); stroke: var(--line); }
+.arm-base { stroke: var(--muted); stroke-width: 3; }
+.arm-link { stroke: var(--ink); stroke-width: 13; stroke-linecap: round; opacity: .82; } .arm-link.thin { stroke-width: 9; }
+.arm-joint { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.arm-load { fill: var(--c1); }
+.arm-wanted { fill: none; stroke: var(--c2); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.arm-trail { fill: none; stroke: var(--c1); stroke-width: 2.2; }
+.arm-goal { stroke: var(--c1); stroke-width: 2.4; }
+.arm-move { margin-bottom: 14px; }
+.calc-range output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.calc .calc-range input { padding: 0; height: 26px; background: transparent; accent-color: var(--accent); }
+.calc-table.wide { max-width: none; }
+.calc-table tr.here td { font-weight: 600; color: var(--accent); }
+@media (max-width: 640px) { .arm-layout { grid-template-columns: 1fr; } .arm-side fieldset:first-child { grid-template-columns: 1fr 1fr; } .arm-side fieldset:first-child .calc-field:nth-of-type(1) { grid-column: 1 / -1; } }
+.nest-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.calc > .nest-buttons { margin-top: 18px; }
+.calc-btn:disabled { opacity: .45; cursor: default; }
+.nest-qty { width: 96px; } .calc .nest-qty input { padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; }
+.nest-view { display: grid; gap: 14px; margin: 20px 0 14px; }
+.nest-sheet { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--muted); }
+.nest-sheet path { fill-opacity: .78; stroke: var(--ink); stroke-width: 1.2; }
+.nest-parts { margin-top: 16px; }
+.stock-past { margin: 16px 0 4px; } .stock-past summary { cursor: pointer; font-size: 14.5px; color: var(--muted); } .stock-past .calc-note { margin: 8px 0; }

@@ -39,7 +39,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>18</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>21</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>0.017 U</b><span>CFD error vs. Ghia benchmark</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -110,6 +110,33 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>shop-scheduler</h3>
               <p>Which job should the free machine take next? Eight dispatching rules and a tabu search for the shortest day or the fewest late jobs, checked against optima proven by an exact solver. Edit the jobs and see the Gantt chart.</p>
               <span class="metric">optimal on 14 of 17 benchmarks, never more than 1.4 % off</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/robot-arm-control/" aria-roledescription="slide">
+            <img src="/assets/covers/robot-arm-control.jpg" alt="A two-link robot arm moving its tip along a straight line, with the paths of a PID and a computed-torque controller" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Robotics · control</span>
+              <h3>robot-arm-control</h3>
+              <p>A robot arm from scratch: kinematics, dynamics and five controllers. Tap a point and the arm goes there; see what a controller gains from knowing the physics, and what it loses when the payload is not what it thinks.</p>
+              <span class="metric">computed torque: 0.19 mm tip error, PID on the same move: 47 mm</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/sheet-nest/" aria-roledescription="slide">
+            <img src="/assets/covers/sheet-nest.jpg" alt="103 sheet parts nested by their true shape, small parts inside the openings of large ones" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Laser &amp; CNC · optimisation</span>
+              <h3>sheet-nest</h3>
+              <p>Nests DXF parts by their true shape: brackets interlock and small parts go into the openings of large ones. Drop your own files and download the nested sheet; they never leave your browser.</p>
+              <span class="metric">example batch: 26 % less steel than nesting bounding boxes</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/stock-policy/" aria-roledescription="slide">
+            <img src="/assets/covers/stock-policy.jpg" alt="Half a year of simulated stock with a reorder point, and the fill rates promised and reached" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">Operations management · inventory</span>
+              <h3>stock-policy</h3>
+              <p>When to reorder, and how much? Classic formulas, an exact optimum and 1000 simulated years, which show that the textbook reorder point misses its own target, and why.</p>
+              <span class="metric">target 98 %: textbook reaches 96.5 %, corrected 97.9 %</span>
             </div>
           </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
@@ -319,6 +346,24 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="top"><h3>shop-scheduler</h3><span class="tag">Operations</span></div>
             <p>Job-shop scheduling: dispatching rules and tabu search, checked against proven optima. Edit the jobs, see the Gantt chart.</p>
             <div class="chips"><span class="live">try it</span><span>tabu search</span><span>169 tests</span></div>
+          </a>
+          <a class="card" href="/projects/robot-arm-control/" data-cats="design software">
+            <div class="thumb"><img src="/assets/covers/robot-arm-control.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>robot-arm-control</h3><span class="tag">Robotics</span></div>
+            <p>A two-link arm from scratch: dynamics, PID and computed-torque control. Tap a point and watch it move.</p>
+            <div class="chips"><span class="live">try it</span><span>Lagrange</span><span>Runge–Kutta</span><span>28 tests</span></div>
+          </a>
+          <a class="card" href="/projects/sheet-nest/" data-cats="design software">
+            <div class="thumb"><img src="/assets/covers/sheet-nest.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>sheet-nest</h3><span class="tag">Manufacturing</span></div>
+            <p>Nests DXF parts by their true shape, openings included. Try it with your own files and download the sheet.</p>
+            <div class="chips"><span class="live">try it</span><span>DXF in, DXF out</span><span>ESICUP sets</span><span>20 tests</span></div>
+          </a>
+          <a class="card" href="/projects/stock-policy/" data-cats="software">
+            <div class="thumb"><img src="/assets/covers/stock-policy.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>stock-policy</h3><span class="tag">Operations</span></div>
+            <p>Order quantities and reorder points, checked by simulation against an exact optimum. Try one item or paste past demand.</p>
+            <div class="chips"><span class="live">try it</span><span>EOQ</span><span>(s, S)</span><span>134 tests</span></div>
           </a>
         </div>
       </div>
