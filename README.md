@@ -39,3 +39,5 @@ npm i --no-save katex && node tools/equations.mjs
 `assets/reel.mp4` is assembled with ffmpeg crossfades (0.5 s). The column-buckling and fatigue-life segments
 are drawn by `tools/reel_segments.py` (matplotlib + Pillow, 108 frames each at 30 fps), then encoded with
 `ffmpeg -framerate 30 -i %04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p` and inserted before the closing card.
+The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/reel_segments_2.py` (same style,
+108 frames each) and were inserted the same way, after fatigue-life; the reel is now 43.1 s.
