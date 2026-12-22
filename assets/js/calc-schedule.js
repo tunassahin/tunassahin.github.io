@@ -196,28 +196,30 @@
   /* "name | due | machine time, machine time, ..." per line; an optional first line
      "machines: a, b, c" fixes the machine order. */
   function parseRoutes(text) {
-    const lines = text.split(/\r?\n/).map((l) => l.split("#")[0].trim()).filter(Boolean);
+    const lines = text.split(/\r?\n/).map((l, n) => ({ n: n + 1, l: l.split("#")[0].trim() })).filter((x) => x.l);
     let machines = [];
-    if (lines.length && /^machines\s*:/i.test(lines[0])) machines = lines.shift().split(":")[1].split(",").map((s) => s.trim()).filter(Boolean);
+    if (lines.length && /^machines\s*:/i.test(lines[0].l)) machines = lines.shift().l.split(":")[1].split(",").map((s) => s.trim()).filter(Boolean);
     const idx = new Map(machines.map((m, i) => [m.toLowerCase(), i]));
     const jobs = [], due = [], names = [];
-    lines.forEach((l, n) => {
+    lines.forEach(({ l, n }, j) => {
       const parts = l.split("|").map((s) => s.trim());
-      if (parts.length < 2) throw new Error(`line ${n + 1}: write "name | due | machine time, …"`);
+      if (parts.length < 2) throw new Error(`line ${n}: write "name | due | machine time, …"`);
       const route = parts[parts.length - 1], d = parts.length >= 3 ? parseFloat(parts[1]) : NaN;
       const ops = route.split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
         const mm = s.match(/^(.*\S)\s+(\d+(?:\.\d+)?)$/);
-        if (!mm) throw new Error(`line ${n + 1}: "${s}" should be a machine name and a time`);
+        if (!mm) throw new Error(`line ${n}: "${s}" should be a machine name and a time`);
         const key = mm[1].toLowerCase();
         if (!idx.has(key)) { idx.set(key, machines.length); machines.push(mm[1]); }
         return [idx.get(key), Math.round(parseFloat(mm[2]))];
       });
-      if (!ops.length) throw new Error(`line ${n + 1}: the route is empty`);
-      jobs.push(ops); due.push(d); names.push(parts[0] || `job ${n + 1}`);
+      if (!ops.length) throw new Error(`line ${n}: the route is empty`);
+      jobs.push(ops); due.push(d); names.push(parts[0] || `job ${j + 1}`);
     });
     if (!jobs.length) throw new Error("add at least one job");
     if (jobs.length > 40 || jobs.reduce((s, o) => s + o.length, 0) > 400) throw new Error("this page handles up to 40 jobs and 400 operations");
-    return instance(jobs, due.every(Number.isFinite) ? due : null, names, machines);
+    const dated = due.filter(Number.isFinite).length;
+    if (dated && dated < jobs.length) throw new Error("some jobs have a due date and some do not. Give one to every job or to none.");
+    return instance(jobs, dated ? due : null, names, machines);
   }
 
   const api = { RULES, instance, lowerBound, evaluate, metrics, dispatch, criticalPath, tabuSearch, parseRoutes, mulberry32 };

@@ -15,7 +15,7 @@ facts:
   - label: Gear outline
     value: "14.6 s, not 5.5 s"
   - label: Tests
-    value: "23, in CI"
+    value: "31, in CI"
 ---
 
 ## The problem
@@ -24,7 +24,7 @@ A G-code file is a list of instructions, and a controller follows it literally. 
 
 ## Method
 
-- **Interpreter:** reads the file the way a controller does, with modal motion and feed, absolute and relative coordinates, inches and millimetres, G92 offsets, homing, I/J and R arcs (helices included), dwells, and absolute or relative extrusion for printers.
+- **Interpreter:** reads the file the way a controller does, with modal motion and feed, absolute and relative coordinates, inches and millimetres, G92 offsets, homing, I/J and R arcs (helices included), dwells, and absolute or relative extrusion for printers. Printer settings such as `M201 X500` are not mistaken for moves.
 - **Checks:** missing feed, arc radius mismatch, rapids below the stock top, moves outside the machine's travel (arc extremes included), feeds above the maximum, arcs in other planes, mixed units, and every code it does not interpret.
 - **Planner:** Grbl's model. Arcs become chords with at most 0.002 mm sagitta; the speed through each junction comes from the junction deviation; a backward and a forward pass make every speed reachable; each segment is a trapezoid or a triangle.
 
@@ -63,7 +63,7 @@ A long line takes exactly L/v + v/a and a short one 2√(L/a). Ten collinear pie
 
 ## Limits
 
-One acceleration for all axes; real machines have one per axis and printers add jerk or input shaping, and the estimate has not yet been compared with a real machine's clock. Canned cycles, cutter compensation and macros are reported, not simulated. It checks the program, not the cut: there is no collision model of the holder, clamps or stock.
+One acceleration for all axes; real machines have one per axis and printers add jerk or input shaping, and the estimate has not yet been compared with a real machine's clock. Canned cycles are visited hole by hole without the drilling strokes, and cutter compensation, probing and macros are reported, not simulated. It checks the program, not the cut: there is no collision model of the holder, clamps or stock.
 
 ## What's next
 

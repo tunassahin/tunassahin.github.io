@@ -3,7 +3,14 @@
    tools/check_more_calculators.py runs random programs through both and compares. */
 (function (root) {
   "use strict";
-  const IGNORED_G = new Set([17, 21, 20, 90, 91, 92, 28, 0, 1, 2, 3, 4, 18, 19, 94, 40, 49, 80, 54, 55, 56, 57, 58, 59, 64, 61]);
+  const COMMENT = /\([^)]*(?:\)|$)|;.*/g;                      // whichever starts first; a ( ) may contain a ;
+  const MESSAGE = /(^|[^A-Za-z])M11[78](?!\d).*/i;             // M117/M118: the rest is text for the display
+  const NAMED = /^\s*([A-Za-z_]{3,}[A-Za-z_0-9]*)/;            // START_PRINT BED=60: a firmware macro, not words
+  const IGNORED_G = new Set([17, 21, 20, 90, 91, 92, 28, 0, 1, 2, 3, 4, 18, 19, 94, 40, 49, 80, 54, 55, 56, 57, 58, 59, 64, 61, 98, 99, 90.1, 91.1]);
+  const CYCLES = new Set([73, 76, 81, 82, 83, 84, 85, 86, 87, 88, 89]);
+  const FEED_LIKE = new Set([5, 5.1, 33, 34]);                 // curves and spindle-synchronised cuts: taken as a straight cut
+  const SKIPPED = new Set([5.2, 5.3, 10, 12, 13, 29, 30, 31, 33.1, 38.2, 38.3, 38.4, 38.5, 52]);   // their X/Y/Z are not a move
+  const MILL_M = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 48, 49, 60, 98, 99]);   // may share a line with a move; other M codes own their words
   const KNOWN_M = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 82, 83, 84, 104, 105, 106, 107, 109, 140, 190, 117, 220, 221, 201, 203, 204, 205, 400, 18, 17]);
   const TAU = 2 * Math.PI;
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -40,20 +47,33 @@
   function parse(text) {
     const prog = { moves: [], issues: [], units: new Set(), lines: 0, tools: new Set() };
     let pos = [0, 0, 0], offset = [0, 0, 0], ePos = 0, eOff = 0, scale = 1, absolute = true, eAbs = true;
+    let centersAbs = false, cycleR = null;
     let motion = null, feed = 0, plane = 17, warnedFeed = false;
-    const unsupported = new Map();
+    const unsupported = new Map(), note = (k, line) => { if (!unsupported.has(k)) unsupported.set(k, line); };
+    const r3 = (g) => +g.toFixed(3);
     const lines = text.split(/\r\n|\r|\n/);
     if (lines.length && lines[lines.length - 1] === "") lines.pop();
     lines.forEach((raw, i) => {
       const lineno = i + 1;
       prog.lines = lineno;
-      let s = raw.split(";")[0].replace(/\(.*?\)/g, " ");
+      let s = raw.replace(COMMENT, " ").replace(MESSAGE, "$1");
+      if (s.trimStart().startsWith("$")) return;               // a Grbl setting or command, not G-code
+      const name = s.match(NAMED);
+      if (name) {
+        const k = name[1].toUpperCase();
+        if (!k.startsWith("EXCLUDE_OBJECT")) note(k, lineno);  // labels only, nothing moves
+        return;
+      }
+      if (s.includes("#") || s.includes("[")) { note("macro", lineno); return; }
       s = s.split("*")[0];
       const words = [];
       for (const mm of s.matchAll(/([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) words.push([mm[1].toUpperCase(), parseFloat(mm[2])]);
       if (!words.length) return;
-      const w = {}, gs = [], ms = [];
+      let w = {};
+      const gs = [], ms = [];
       for (const [L, v] of words) { if (L === "G") gs.push(v); else if (L === "M") ms.push(Math.trunc(v)); else if (L !== "N") w[L] = v; }
+      const gWords = new Set(gs.map(r3)), hasG = (set) => [...gWords].some((g) => set.has(g));
+      if (ms.length && !gs.length && !ms.every((m) => MILL_M.has(m))) w = {};      // M201 X500 Y500: settings, not coordinates
       if ("T" in w) prog.tools.add(Math.trunc(w.T));
       for (const g of gs) {
         const gi = Math.abs(g - Math.round(g)) < 1e-9 ? pyRound(g) : null;
@@ -61,11 +81,13 @@
         else if (gi === 90) absolute = true;
         else if (gi === 91) absolute = false;
         else if (gi === 17 || gi === 18 || gi === 19) plane = gi;
-        else if (gi === null || !IGNORED_G.has(gi)) { const k = "G" + fmtG(g); if (!unsupported.has(k)) unsupported.set(k, lineno); }
+        else if (gi === 80) motion = null;
+        else if (r3(g) === 90.1 || r3(g) === 91.1) centersAbs = r3(g) === 90.1;
+        else if (!IGNORED_G.has(r3(g))) note("G" + fmtG(g), lineno);
       }
       for (const m of ms) {
         if (m === 82) eAbs = true; else if (m === 83) eAbs = false;
-        else if (!KNOWN_M.has(m)) { const k = "M" + m; if (!unsupported.has(k)) unsupported.set(k, lineno); }
+        else if (!KNOWN_M.has(m)) note("M" + m, lineno);
       }
       if ("F" in w) feed = w.F * scale;
       const gis = new Set(gs.filter((g) => Math.abs(g - Math.round(g)) < 1e-9).map(pyRound));
@@ -76,7 +98,8 @@
         return;
       }
       if (gis.has(4)) {
-        const t = "P" in w ? w.P / 1000 : ("S" in w ? w.S : 0);
+        // P500 is ms; "P0.5" can only be seconds
+        const t = "P" in w ? (/P\s*[-+]?\d*\./i.test(s) ? w.P : w.P / 1000) : ("S" in w ? w.S : 0);
         prog.moves.push(mk("dwell", lineno, pos, pos, 0, 0, null, false, Math.max(t, 0)));
         return;
       }
@@ -91,11 +114,24 @@
         for (const k of axes) offset[k] = 0;
         return;
       }
-      for (const g of [0, 1, 2, 3]) if (gis.has(g)) motion = g;
+      const named = [0, 1, 2, 3].filter((g) => gis.has(g));
+      for (const g of named) motion = g;
+      for (const g of [...gis].filter((x) => CYCLES.has(x)).sort((a, b) => a - b)) { motion = g; cycleR = null; }
+      if (!named.length && hasG(SKIPPED)) return;
       if (!["X", "Y", "Z", "E", "I", "J", "R"].some((a) => a in w)) return;
-      if (motion === null) {
+      if (motion === null && !hasG(FEED_LIKE)) {
         if (["X", "Y", "Z"].some((a) => a in w)) prog.issues.push({ kind: "no-motion-mode", line: lineno, message: "Coordinates without G0/G1/G2/G3 before them; ignored." });
         return;
+      }
+      if (CYCLES.has(motion)) {                                // over the holes at the current height (or R if that is higher)
+        if ("R" in w) cycleR = w.R * scale + (absolute ? offset[2] : pos[2]);
+        if (!("X" in w || "Y" in w)) return;
+        delete w.Z; delete w.E;
+        if (cycleR !== null && pos[2] < cycleR) {
+          const up = [pos[0], pos[1], cycleR];
+          prog.moves.push(mk("rapid", lineno, pos, up));
+          pos = up;
+        }
       }
       const end = pos.slice();
       "XYZ".split("").forEach((ax, k) => { if (ax in w) { const v = w[ax] * scale; end[k] = absolute ? v + offset[k] : pos[k] + v; } });
@@ -104,12 +140,16 @@
         if (eAbs) { const nw = w.E + eOff; de = nw - ePos; ePos = nw; } else { de = w.E; ePos += de; }
       }
       let mv;
-      if (motion === 0) mv = mk("rapid", lineno, pos, end, 0, de);
+      if (!named.length && hasG(FEED_LIKE)) mv = mk("feed", lineno, pos, end, feed, de);
+      else if (motion === 0 || CYCLES.has(motion)) mv = mk("rapid", lineno, pos, end, 0, de);
       else if (motion === 1) mv = mk("feed", lineno, pos, end, feed, de);
       else if (plane !== 17) {
         prog.issues.push({ kind: "plane", line: lineno, message: `Arc in the G${plane} plane: only XY (G17) arcs are checked; treated as a straight line.` });
         mv = mk("feed", lineno, pos, end, feed, de);
-      } else mv = arc(prog, lineno, pos, end, w, scale, motion === 2, feed, de);
+      } else {
+        if (centersAbs) ["I", "J"].forEach((c, k) => { if (c in w) w[c] = (w[c] * scale + offset[k] - pos[k]) / scale; });
+        mv = arc(prog, lineno, pos, end, w, scale, motion === 2, feed, de);
+      }
       if (mv.kind !== "rapid" && feed <= 0 && !warnedFeed) {
         prog.issues.push({ kind: "no-feed", line: lineno, message: "Cutting move before any F word: the controller will stop or use its default." });
         warnedFeed = true;
@@ -117,10 +157,18 @@
       if (mv.length > 0 || mv.e !== 0) prog.moves.push(mv);
       pos = end;
     });
-    for (const [code, line] of unsupported) prog.issues.push({ kind: "unsupported", line, message: `${code} is not interpreted (first on this line).` });
+    for (const [code, line] of unsupported) prog.issues.push({ kind: "unsupported", line, message: why(code) });
     if (prog.units.size > 1) prog.issues.push({ kind: "mixed-units", line: 0, message: "The file switches between inches and millimetres." });
     prog.issues.sort((a, b) => a.line - b.line);
     return prog;
+  }
+  function why(code) {
+    if (code === "macro") return "Macro variables and [ ] expressions are not evaluated; lines with them are skipped (first on this line).";
+    if (NAMED.test(code)) return `${code} is a firmware macro: whatever it does is not in the file (first on this line).`;
+    const g = code[0] === "G" ? parseFloat(code.slice(1)) : -1;
+    if (CYCLES.has(g)) return `${code} is a canned cycle: the hole positions are visited, the drilling strokes are not simulated (first on this line).`;
+    if (SKIPPED.has(g)) return `${code} is not interpreted; lines with it are skipped (first on this line).`;
+    return `${code} is not interpreted (first on this line).`;
   }
   function fmtG(g) { return Number.isInteger(g) ? String(g) : String(+g.toPrecision(6)); }
 

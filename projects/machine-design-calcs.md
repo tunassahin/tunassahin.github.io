@@ -12,9 +12,9 @@ facts:
   - label: References
     value: "Shigley · ISO 898-1"
   - label: M10 8.8 torque
-    value: "52 N·m"
+    value: "50 N·m"
   - label: Tests
-    value: "12, in CI"
+    value: "14, in CI"
 ---
 
 ## The problem
@@ -53,8 +53,8 @@ print(f"min shaft diameter: {d:.1f} mm")          # 22.2 mm → use a 25 mm shaf
 s = gears.lewis_bending_stress(T, module=2, teeth=20, face_width=20, rpm=1450)
 print(f"Lewis bending stress: {s:.1f} MPa")       # ≈ 114.9 MPa
 
-Fi = bolts.preload(10, "8.8")                     # ≈ 26.1 kN
-print(f"tightening torque: {bolts.tightening_torque(10, Fi) / 1000:.0f} N·m")  # ≈ 52 N·m
+Fi = bolts.preload(10, "8.8")                     # ≈ 25.2 kN
+print(f"tightening torque: {bolts.tightening_torque(10, Fi) / 1000:.0f} N·m")  # ≈ 50 N·m
 ```
 
 This is a static check. A rotating shaft is loaded in fatigue, which usually governs; that is what [fatigue-life](/projects/fatigue-life/) is for.

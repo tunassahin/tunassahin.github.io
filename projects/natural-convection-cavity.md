@@ -58,7 +58,7 @@ At Ra = 10⁶ the extrapolated value lands closer to **Le Quéré's (1991)** hig
 
 ## How it is checked
 
-Among its seven tests, which check the physics and not just the code:
+Among its eight tests, which check the physics and not just the code:
 
 - With no buoyancy, the result is pure conduction (Nu = 1 to machine precision).
 - The projection leaves the velocity divergence-free.

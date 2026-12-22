@@ -126,8 +126,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">FEM · topology optimisation · 3D printing</span>
               <h3>printed-beam-topology</h3>
-              <p>Same 9.5 g of PLA, four beam layouts. A Q4 finite element code and a SIMP topology optimiser predict which is stiffest; the parts are 3D printed and tested in three-point bending to check the prediction.</p>
-              <span class="metric">optimised layout: 5.8× the stiffness of a solid bar (predicted) · test in progress</span>
+              <p>Same 9.5 g of PLA, four beam layouts. A Q4 finite element code and a SIMP topology optimiser predict which is stiffest. The parts are ready to print, and a three-point bending test will check the prediction.</p>
+              <span class="metric">optimised layout: 5.8× the stiffness of a solid bar (predicted) · bending test to come</span>
             </div>
           </a>
           <a class="slide" href="/projects/engineering-ai-evals/" aria-roledescription="slide">
@@ -145,7 +145,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <span class="tag">Web service · AI evaluation</span>
               <h3>eval-board</h3>
               <p>The benchmark, turned into a small multi-user service: sign up, create an API key, submit a model's answers and get a graded report in seconds. Teams keep private benchmarks that only their members see. Reference answers never leave the server.</p>
-              <span class="metric">27 tests · CI on SQLite and PostgreSQL · Docker</span>
+              <span class="metric">88 tests · CI on SQLite and PostgreSQL · Docker</span>
             </div>
           </a>
           <a class="slide" href="/projects/cylinder-vortex-shedding/" aria-roledescription="slide">
@@ -216,13 +216,13 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="thumb"><img src="/assets/covers/airfoil-panel-method.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>airfoil-panel-method</h3><span class="tag">Aerodynamics</span></div>
             <p>Linear vortex panels plus Thwaites, Michel and Head boundary-layer methods: Cp, lift, drag polars and transition for NACA sections.</p>
-            <div class="chips"><span class="live">try it</span><span>Kutta condition</span><span>Squire–Young drag</span><span>17 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>Kutta condition</span><span>Squire–Young drag</span><span>20 tests</span></div>
           </a>
           <a class="card" href="/projects/fatigue-life/" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/fatigue-life.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>fatigue-life</h3><span class="tag">Fatigue</span></div>
             <p>High-cycle fatigue the textbook way: Marin factors, Goodman/Gerber/ASME criteria, shaft sizing, rainflow counting and Miner's rule.</p>
-            <div class="chips"><span class="live">try it</span><span>Shigley</span><span>ASTM E1049</span><span>30 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>Shigley</span><span>ASTM E1049</span><span>33 tests</span></div>
           </a>
           <a class="card" href="/projects/column-buckling/" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/column-buckling.jpg" alt="" width="1280" height="720" loading="lazy"></div>
@@ -239,8 +239,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="https://github.com/tunassahin/printed-beam-topology" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/printed-beam-topology.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>printed-beam-topology</h3><span class="tag">FEM · 3D printing</span></div>
-            <p>Predict, print, test: solid, Vierendeel, truss and topology-optimised beams of equal mass, with a household three-point bending rig.</p>
-            <div class="chips"><span>SIMP</span><span>Q4 elements</span><span>experiment</span></div>
+            <p>Predict, print, test: solid, Vierendeel, truss and topology-optimised beams of equal mass, and the plan for testing them on a household three-point bending rig.</p>
+            <div class="chips"><span>SIMP</span><span>Q4 elements</span><span>test to come</span></div>
           </a>
           <a class="card" href="/projects/engineering-ai-evals/" data-cats="ai software">
             <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
@@ -252,7 +252,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="thumb"><img src="/assets/covers/eval-board.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>eval-board</h3><span class="tag">Web service</span></div>
             <p>Accounts, hashed API keys, a JSON API, leaderboards, team workspaces with private benchmarks and a review flow for new tasks, for grading AI models on engineering tasks.</p>
-            <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>75 tests</span></div>
+            <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>88 tests</span></div>
           </a>
           <a class="card" href="/projects/cylinder-vortex-shedding/" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="" width="1280" height="720" loading="lazy"></div>
@@ -288,7 +288,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="thumb"><img src="/assets/covers/machine-design-calcs.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>machine-design-calcs</h3><span class="tag">Machine design</span></div>
             <p>Tested Python library for shafts (von Mises), bolted joints (ISO 898-1), spur gears (Lewis) and beams.</p>
-            <div class="chips"><span>Shigley</span><span>12 tests</span></div>
+            <div class="chips"><span>Shigley</span><span>14 tests</span></div>
           </a>
           <a class="card" href="/projects/stl-print-cost/" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/stl-print-cost.jpg" alt="" width="1280" height="720" loading="lazy"></div>
@@ -300,25 +300,25 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="thumb"><img src="/assets/covers/dxf-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>dxf-check</h3><span class="tag">Manufacturing</span></div>
             <p>Checks a DXF before laser or CNC cutting: open outlines, duplicates, small holes, narrow webs, cutting order and time. Try it with your own file.</p>
-            <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>25 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>31 tests</span></div>
           </a>
           <a class="card" href="/projects/tolerance-stack/" data-cats="design structures">
             <div class="thumb"><img src="/assets/covers/tolerance-stack.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>tolerance-stack</h3><span class="tag">Machine design</span></div>
             <p>Tolerance stack-ups: worst case, RSS, statistical and Monte Carlo, plus allocation by ISO 286 grades. Try it with your own parts.</p>
-            <div class="chips"><span class="live">try it</span><span>ISO 286</span><span>43 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>ISO 286</span><span>45 tests</span></div>
           </a>
           <a class="card" href="/projects/gcode-check/" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/gcode-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>gcode-check</h3><span class="tag">Manufacturing</span></div>
             <p>Checks G-code before it runs and times it with acceleration and cornering. Try it with your own file.</p>
-            <div class="chips"><span class="live">try it</span><span>Grbl planner</span><span>23 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>Grbl planner</span><span>31 tests</span></div>
           </a>
           <a class="card" href="/projects/shop-scheduler/" data-cats="software">
             <div class="thumb"><img src="/assets/covers/shop-scheduler.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>shop-scheduler</h3><span class="tag">Operations</span></div>
             <p>Job-shop scheduling: dispatching rules and tabu search, checked against proven optima. Edit the jobs, see the Gantt chart.</p>
-            <div class="chips"><span class="live">try it</span><span>tabu search</span><span>168 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>tabu search</span><span>169 tests</span></div>
           </a>
         </div>
       </div>

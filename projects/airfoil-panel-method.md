@@ -14,7 +14,7 @@ facts:
   - label: Drag vs wind tunnel
     value: "+7 % (NACA 0012)"
   - label: Tests
-    value: "17, in CI"
+    value: "20, in CI"
   - label: Stack
     value: "Python · NumPy"
 ---

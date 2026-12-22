@@ -31,7 +31,7 @@ Right now the leaderboard holds two rows, and both are **synthetic baselines, no
 
 ## Testing it like a service
 
-The 27 tests cover more than the grading maths. They also check that:
+The tests cover more than the grading maths. They also check that:
 
 - a private run is invisible to anyone else, both on its page and through the API
 - a revoked key stops working at once

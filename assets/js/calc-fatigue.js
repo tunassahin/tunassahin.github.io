@@ -50,7 +50,8 @@
   function gerber(sa, sm, Se, Sut) {
     if (sm <= 0) return Se / sa;
     if (sa === 0) return Sut / sm;
-    return 0.5 * (Sut / sm) ** 2 * (sa / Se) * (-1 + Math.sqrt(1 + (2 * sm * Se / (Sut * sa)) ** 2));
+    const z = 2 * sm * Se / (Sut * sa);       // the form without cancellation at small mean stress
+    return 2 * (Se / sa) / (1 + Math.sqrt(1 + z * z));
   }
   const asmeElliptic = (sa, sm, Se, Sy) => (sm < 0 ? Se / sa : 1 / Math.sqrt((sa / Se) ** 2 + (sm / Sy) ** 2));
   const langer = (sa, sm, Sy) => Sy / (sa + Math.abs(sm));

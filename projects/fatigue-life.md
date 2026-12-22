@@ -14,7 +14,7 @@ facts:
   - label: Fatigue check
     value: "25.9 mm (+56 %)"
   - label: Tests
-    value: "30, in CI"
+    value: "33, in CI"
   - label: Method
     value: "Shigley · ASTM E1049"
 ---
@@ -58,7 +58,7 @@ Size a shaft at a shoulder fillet. Kf and the size factor both depend on the dia
 
 ## How it is checked
 
-The 30 tests compare the code with references it doesn't control, not with itself:
+The 33 tests compare the code with references it doesn't control, not with itself:
 
 | Check | Reference |
 |---|---|

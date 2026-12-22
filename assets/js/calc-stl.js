@@ -9,7 +9,8 @@
     const bytes = new Uint8Array(buf);
     if (bytes.length >= 84) {
       const dv = new DataView(buf), n = dv.getUint32(80, true);
-      if (84 + 50 * n === bytes.length) {
+      const extra = bytes.length - (84 + 50 * n);      // some exporters pad the end by a few bytes
+      if (n > 0 && extra >= 0 && extra < 50) {
         const out = new Float64Array(n * 9);
         for (let t = 0; t < n; t++) for (let k = 0; k < 9; k++) out[t * 9 + k] = dv.getFloat32(84 + 50 * t + 12 + 4 * k, true);
         return out;
@@ -18,7 +19,7 @@
     const text = new TextDecoder("utf-8").decode(bytes), verts = [];
     for (const line of text.split(/\r?\n/)) {
       const s = line.trim();
-      if (s.startsWith("vertex")) { const p = s.split(/\s+/); verts.push(+p[1], +p[2], +p[3]); }
+      if (s.toLowerCase().startsWith("vertex")) { const p = s.split(/\s+/); verts.push(+p[1], +p[2], +p[3]); }
     }
     if (!verts.length || verts.length % 9) throw new Error("This doesn't look like an STL file.");
     return Float64Array.from(verts);

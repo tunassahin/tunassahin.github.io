@@ -11,11 +11,11 @@ facts:
   - label: Reads
     value: "lines, arcs, circles, polylines"
   - label: Finds
-    value: "8 kinds of issue"
+    value: "9 kinds of issue"
   - label: Geometry
     value: "exact, arcs included"
   - label: Tests
-    value: "25, in CI"
+    value: "31, in CI"
 ---
 
 ## The problem
@@ -26,7 +26,7 @@ A DXF that opens fine in a viewer can still be wrong for the machine. A slot wit
 
 - **Reading the file.** The reader is written from the DXF reference and has no dependencies: LINE, ARC, CIRCLE, LWPOLYLINE with bulges and the older 2D POLYLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. SPLINE, TEXT, blocks and paper space are reported, not guessed.
 - **Contours.** Edge ends within 0.01 mm become one node. Zero-length edges and exact duplicates are set aside and reported, partial overlaps of lines and of arcs on one circle are measured, and contours are traced through nodes where exactly two edges meet.
-- **Parts and holes.** Closed contours are nested by a point-in-polygon test. Even depth is a part's outline, odd depth a hole, so a disc left inside a ring counts as a part of its own.
+- **Parts and holes.** Closed contours are nested by a point-in-polygon test. Even depth is a part's outline, odd depth a hole, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
 - **Holes and webs.** A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb you can change.
 - **Time.** Holes are cut before the outline around them, then the head moves to the nearest pierce point. Time = cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
 
@@ -41,7 +41,7 @@ Lengths, areas and bounding boxes are exact for arcs. Arcs become polygons, with
 
 ## Try it
 
-Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 300 random drawings (outlines, holes, slots with gaps, duplicates, other units) and checks they agree on every length, area, issue and the cutting order.
+Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 300 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, other units) and checks they agree on every length, area, issue and the cutting order.
 
 <div class="calc" data-calc="dxf"><p>The check needs JavaScript. <code>python -m dxfcheck part.dxf -t 3</code> gives the same report.</p></div>
 
@@ -55,7 +55,7 @@ The test drawings are written with ezdxf, an independent DXF library, so the rea
 
 ## Limits
 
-It doesn't find self-intersecting outlines or overlapping parts, and a line that ends in the middle of another isn't joined to it. Splines and ellipses are reported, not cut, and blocks are not exploded. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
+It doesn't find an outline that crosses itself, and a line that ends in the middle of another isn't joined to it. Splines and ellipses are reported, not cut, and blocks are not exploded. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
 
 ## What's next
 

@@ -16,7 +16,7 @@ facts:
   - label: Data collected
     value: "none"
   - label: Tests
-    value: "8, against the Python library"
+    value: "9, against the Python library"
 ---
 
 ## The problem
@@ -34,13 +34,13 @@ This is the web version, running live inside the page. On a phone, open [tunasah
 ## How it is built
 
 - **One file of maths.** All formulas live in `calc.js` as pure functions with no page code, so the same file runs in the browser and under Node's test runner in CI.
-- **Tested against the Python library.** The tests use numbers from [machine-design-calcs](/projects/machine-design-calcs/): an M10 class 8.8 bolt gives 26.1 kN of preload and 52.2 N·m of torque, a 3 kW shaft at 1450 rpm gives 22.23 mm, a 50 mm heat sink at 20 Pa gives a 1.30 mm fin gap.
+- **Tested against the Python library.** The tests use numbers from [machine-design-calcs](/projects/machine-design-calcs/): an M10 class 8.8 bolt gives 25.2 kN of preload and 50.5 N·m of torque, a 3 kW shaft at 1450 rpm gives 22.23 mm, a 50 mm heat sink at 20 Pa gives a 1.30 mm fin gap.
 - **A real app feel on iOS.** Full-screen display, safe areas for the notch, a bottom tab bar, numeric keypads and automatic dark mode. A web manifest and a service worker make it installable and offline.
 - **A native version.** The SwiftUI app ports the same functions to Swift. It is free, has no ads, needs no account and collects no data.
 
 ## What the numbers assume
 
-- **Bolt torque** uses a nut factor of 0.2, the textbook value for an unspecified thread condition, and a preload of 75 % of proof load for a reusable joint (90 % for a permanent one).
+- **Bolt torque** uses a nut factor of 0.2, the textbook value for an unspecified thread condition, and a preload of 75 % of proof load for a reusable joint (90 % for a permanent one). Class 8.8 has a proof strength of 580 MPa up to M16 and 600 MPa above (ISO 898-1); the first iPhone version still uses 600 for every size, about 3 % high for the small ones, until its next update.
 - **Shaft size** is a static distortion-energy check, a lower bound for a rotating shaft, where fatigue usually governs.
 - **Beam deflection** is small-deflection Euler–Bernoulli theory for a rectangular section.
 - **Fin spacing** starts from the Bejan & Sciubba scaling law and is refined with my [heat-sink-cfd](/projects/heat-sink-cfd/) study.

@@ -58,7 +58,7 @@ FINISHES = ["ground", "machined", "hot-rolled", "as-forged"]
 
 def fatigue_case():
     return {"Sut": rng.uniform(360, 1650), "n": rng.uniform(1.2, 3), "Ma": rng.uniform(1e4, 2e6),
-            "Tm": rng.uniform(0, 2e6), "Mm": rng.choice([0, rng.uniform(0, 1e6)]), "Ta": rng.choice([0, rng.uniform(0, 5e5)]),
+            "Tm": rng.choice([rng.uniform(0, 2e6), rng.uniform(0, 2e6), 10 ** rng.uniform(-6, 3)]), "Mm": rng.choice([0, rng.uniform(0, 1e6)]), "Ta": rng.choice([0, rng.uniform(0, 5e5)]),
             "Kt": rng.uniform(1.2, 2.8), "Kts": rng.uniform(1.1, 2.2), "rOverD": rng.uniform(0.02, 0.2),
             "finish": rng.choice(FINISHES), "reliability": rng.choice(["0.5", "0.9", "0.99", "0.999"])}
 
@@ -153,6 +153,9 @@ def stl_case():
     with tempfile.NamedTemporaryFile(suffix=".stl") as f:
         mesh = stl_mesh()
         (stlcost.write_binary_stl if rng.random() < 0.5 else stlcost.write_ascii_stl)(f.name, mesh)
+        if rng.random() < 0.2:                       # some exporters pad the end of the file
+            with open(f.name, "ab") as g:
+                g.write(b"\0" * rng.randint(1, 8))
         data = open(f.name, "rb").read()
         tris = stlcost.read_stl(f.name)
     opts = {"material": rng.choice(list(stlcost.MATERIALS)), "infill": rng.uniform(0, 1), "wall": rng.uniform(0.4, 3),
@@ -205,6 +208,10 @@ def dxf_case():
             m.add_arc((cx * s, cy * s), rr * s, 90, 270, dxfattribs={"extrusion": (0, 0, -1)} if rng.random() < 0.3 else {})
     if rng.random() < 0.3:
         m.add_line((0, 0), (w * s * rng.uniform(0.2, 1), 0))
+    if rng.random() < 0.3:                           # a rectangle that may run over the edge
+        x, y, a, b = rng.uniform(-10, w), rng.uniform(-10, h), rng.uniform(5, 60), rng.uniform(5, 60)
+        for (x0, y0), (x1, y1) in (((x, y), (x + a, y)), ((x + a, y), (x + a, y + b)), ((x + a, y + b), (x, y + b)), ((x, y + b), (x, y))):
+            m.add_line((x0 * s, y0 * s), (x1 * s, y1 * s))
     if rng.random() < 0.2:
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 3)
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 6)
@@ -338,7 +345,8 @@ def main():
     print(f"  branch or failure mismatches: {mismatched}")
     # The airfoil and beam solves go through dense linear systems (numpy's LAPACK against a plain
     # Gaussian elimination), so they agree to the conditioning of the matrix, not to the last bit.
-    tol = {k: (1e-6 if k.startswith(("airfoil", "beam")) else 1e-9) for k in worst}
+    # A beam on one pin and a soft spring next to it is nearly a mechanism: there it is only 1e-5.
+    tol = {k: (1e-4 if k.startswith("beam") else 1e-6 if k.startswith("airfoil") else 1e-9) for k in worst}
     ok = mismatched == 0 and all(worst[k] < tol[k] for k in worst)
     print("OK" if ok else "MISMATCH")
     return 0 if ok else 1

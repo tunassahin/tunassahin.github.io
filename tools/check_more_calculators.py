@@ -109,6 +109,13 @@ def gcode_case():
         elif r < 0.81:
             L.append(rng.choice(["G91", "G90", "M83", "M82", "G92 E0", "G92 X0 Y0", "G28 Z", "G18", "G17", "M3 S9000", "G81 X1", "M999"]))
             x = y = 0.0
+        elif r < 0.825:                                  # what real files are full of besides moves
+            L.append(rng.choice([
+                "(a; b) G1 X1 F100", "G1 X2 (not closed", "#1=5", "G1 X[#1+2] Y5", "M201 X500 Y500 Z100 E5000", "M205 X8 Y8",
+                "M117 Layer X10 of 20", "$H", "START_PRINT BED_TEMP=60", "EXCLUDE_OBJECT_START NAME=a1", "G4 P0.5", "G4 P1.", "G4 S1.5",
+                "G98 G81 X5 Y5 Z-3 R2 F100\nX10\nY12\nG80", "G99 G83 X5 Y5 Z-3 R1 Q1\nG91\nX3\nG90\nG80\nX4", "G10 L20 P1 X0 Y0 Z0",
+                "G38.2 Z-20 F50\nG92 Z1", "G33 Z-5 K1", "G5 X3 Y4 I1 J1 P0 Q1", "G90.1\nG2 X3 Y4 I1 J1\nG91.1", "M8 X3 Y4", "G43 H1 Z15"]))
+            x = y = 0.0
         elif r < 0.85:
             L.append(f"G1 E{rng.uniform(-1, 1):.3f} F2400")
         elif r < 0.9:
@@ -125,7 +132,7 @@ def gcode_py(c):
     r = gcodecheck.check(c["text"], mc, gcodecheck.Envelope(x=tuple(c["env"])), c["stock"])
     p = r.plan
     return {"time": p.time, "naive": p.naive, "feed": p.feed_length, "rapid": p.rapid_length, "dwell": p.dwell,
-            "issues": [f"{i.line}:{i.kind}" for i in r.issues], "bbox": list(r.bbox_all or [0]),
+            "issues": [f"{i.line}:{i.kind}" + (i.message if i.kind == "unsupported" else "") for i in r.issues], "bbox": list(r.bbox_all or [0]),
             "extrusion": r.extrusion, "layers": r.layers, "arcs": r.arcs, "nseg": len(p.segments),
             "v_entry": [s.v_entry for s in p.segments] or [0.0]}
 
@@ -136,7 +143,7 @@ out.gcode = cases.gcode.map((c) => {
   const mc = { ...G.MACHINE, accel: c.mc.accel, junctionDeviation: c.mc.jd, rapid: c.mc.rapid, maxFeed: c.mc.max_feed };
   const r = G.check(c.text, mc, { x: c.env }, c.stock), p = r.plan;
   return { time: p.time, naive: p.naive, feed: p.feedLength, rapid: p.rapidLength, dwell: p.dwell,
-           issues: r.issues.map((i) => `${i.line}:${i.kind}`), bbox: r.bboxAll || [0], extrusion: r.extrusion,
+           issues: r.issues.map((i) => `${i.line}:${i.kind}` + (i.kind === "unsupported" ? i.message : "")), bbox: r.bboxAll || [0], extrusion: r.extrusion,
            layers: r.layers, arcs: r.arcs, nseg: p.segments.length, v_entry: p.segments.length ? p.segments.map((s) => s.vEntry) : [0] };
 });
 """

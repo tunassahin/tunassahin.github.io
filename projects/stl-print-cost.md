@@ -15,7 +15,7 @@ facts:
   - label: Speed
     value: "under a second"
   - label: Tests
-    value: "7, in CI"
+    value: "11, in CI"
 ---
 
 ## The problem

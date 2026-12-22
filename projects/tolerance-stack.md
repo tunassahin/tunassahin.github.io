@@ -15,7 +15,7 @@ facts:
   - label: Re-centring
     value: "30 ppm → 0 ppm"
   - label: Tests
-    value: "43, in CI"
+    value: "45, in CI"
 ---
 
 ## The problem

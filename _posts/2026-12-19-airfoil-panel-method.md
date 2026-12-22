@@ -39,4 +39,4 @@ Most of the physics is in **where transition happens**. On NACA 0012 at Re = 3 m
 
 The boundary layer does not push back on the outer flow (there is no viscous–inviscid coupling). That means lift is the ideal-fluid value, a bit higher than in a wind tunnel, and stall cannot be predicted. When the turbulent layer starts to separate near the trailing edge, the code flags it and leaves those points out of the polar instead of reporting a number it cannot back up. Adding that coupling is the next step, and it is the step that turns a code like this into XFOIL.
 
-The code, the 17 tests and a derivation of every equation are on [GitHub](https://github.com/tunassahin/airfoil-panel-method).
+The code, the tests and a derivation of every equation are on [GitHub](https://github.com/tunassahin/airfoil-panel-method).

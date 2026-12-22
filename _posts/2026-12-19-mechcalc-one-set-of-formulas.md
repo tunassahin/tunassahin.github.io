@@ -23,7 +23,7 @@ The key decision was to put all the maths in a single file, `calc.js`, made only
 ```js
 export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, reusable = true }) {
   const At = tensileStressArea(d, pitch ?? COARSE_PITCH[d]);
-  const Sp = PROOF_STRENGTH[propertyClass];
+  const Sp = proofStrength(propertyClass, d);     // MPa, ISO 898-1
   const Fi = (reusable ? 0.75 : 0.9) * At * Sp;   // preload, N
   return { At, Fi, T: (nutFactor * Fi * d) / 1000 }; // torque, N·m
 }
@@ -33,11 +33,13 @@ The tests don't check the formula against itself. They check it against **number
 
 | Reference case | Result |
 |---|---|
-| M10, class 8.8, reusable joint | preload 26.1 kN, torque 52.2 N·m |
+| M10, class 8.8, reusable joint | preload 25.2 kN, torque 50.5 N·m |
 | Shaft: 3 kW at 1450 rpm, M = 150 N·m, S<sub>y</sub> = 350 MPa, n = 2.5 | d<sub>min</sub> = 22.23 mm |
 | Fin gap: 50 mm long sink, 20 Pa fan pressure | 1.30 mm, 38 fins in 50 mm |
 
 If a "small cleanup" ever changes one of these numbers, CI turns red before anyone sees it.
+
+**Correction, 22 December 2026.** The first row used to say 26.1 kN and 52.2 N·m. The library took 600 MPa as the proof strength of every class 8.8 bolt, but in ISO 898-1 that value is for bolts above 16 mm; up to M16 it is 580 MPa. The old torque was about 3 % too high. The tests didn't catch it because all three versions agreed with each other, and all three had the same wrong input: a shared reference protects against typing mistakes, not against a mistake in the reference. The library and the web app are fixed, and the iPhone app gets the fix in its next update.
 
 ## Step 3: a native iPhone app
 

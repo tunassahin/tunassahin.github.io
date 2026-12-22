@@ -174,7 +174,7 @@
     let best = null;
     for (const [p, s0, s1] of [[a, c, d], [b, c, d], [c, a, b], [d, a, b]]) {
       const [dist, qx, qy] = ptSeg(...p, ...s0, ...s1);
-      if (best === null || dist < best[0]) best = [dist, (p[0] + qx) / 2, (p[1] + qy) / 2];
+      if (best === null || dist < best[0] - 1e-9) best = [dist, (p[0] + qx) / 2, (p[1] + qy) / 2];
     }
     return best;
   }
@@ -190,9 +190,46 @@
     if (p.bbox[0] - q.bbox[2] > w || q.bbox[0] - p.bbox[2] > w || p.bbox[1] - q.bbox[3] > w || q.bbox[1] - p.bbox[3] > w) return null;
     const sp = segmentsNear(p.poly, q.bbox, w), sq = segmentsNear(q.poly, p.bbox, w);
     let best = null;
-    for (const [a, b] of sp) for (const [c, d] of sq) { const r = segSeg(a, b, c, d); if (best === null || r[0] < best[0]) best = r; }
+    for (const [a, b] of sp) for (const [c, d] of sq) { const r = segSeg(a, b, c, d); if (best === null || r[0] < best[0] - 1e-9) best = r; }
     return best !== null && best[0] < w ? best : null;
   }
+  /* Where closed contour q passes from inside p to outside it, or null (see check.py). */
+  function crossing(p, q, tol) {
+    if (p.bbox[0] > q.bbox[2] || q.bbox[0] > p.bbox[2] || p.bbox[1] > q.bbox[3] || q.bbox[1] > p.bbox[3]) return null;
+    const clear = 2 * (tol + CHORD_TOL), near = segmentsNear(p.poly, q.bbox, clear);
+    if (!near.length) return null;
+    const n = q.poly.length, cuts = new Map();
+    for (let k = 0; k < n; k++) {
+      const c = q.poly[k], d = q.poly[(k + 1) % n], dx = d[0] - c[0], dy = d[1] - c[1];
+      const x0 = Math.min(c[0], d[0]) - tol, x1 = Math.max(c[0], d[0]) + tol, y0 = Math.min(c[1], d[1]) - tol, y1 = Math.max(c[1], d[1]) + tol;
+      for (const [a, b] of near) {
+        if ((a[0] < x0 && b[0] < x0) || (a[0] > x1 && b[0] > x1) || (a[1] < y0 && b[1] < y0) || (a[1] > y1 && b[1] > y1)) continue;
+        const ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex;
+        if (Math.abs(den) <= 1e-9 * Math.hypot(dx, dy) * Math.hypot(ex, ey)) continue;
+        const t = ((a[0] - c[0]) * ey - (a[1] - c[1]) * ex) / den, u = ((a[0] - c[0]) * dy - (a[1] - c[1]) * dx) / den;
+        if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) { if (!cuts.has(k)) cuts.set(k, []); cuts.get(k).push(t); }
+      }
+    }
+    if (!cuts.size) return null;
+    let state = null, meet = null;
+    for (let k = 0; k < n; k++) {
+      const c = q.poly[k], d = q.poly[(k + 1) % n], dx = d[0] - c[0], dy = d[1] - c[1];
+      let t0 = 0;
+      const stops = (cuts.get(k) || []).sort((x, y) => x - y).map((t) => [t, true]).concat([[1, false]]);
+      for (const [t1, met] of stops) {
+        if (t1 - t0 > 1e-9) {
+          const tm = (t0 + t1) / 2, x = c[0] + tm * dx, y = c[1] + tm * dy, now = inside([x, y], p.poly);
+          if (now !== state && near.every(([a, b]) => ptSeg(x, y, ...a, ...b)[0] > clear)) {
+            if (state !== null) return meet !== null ? meet : [x, y];
+            state = now;
+          }
+        }
+        if (met) { meet = [c[0] + t1 * dx, c[1] + t1 * dy]; t0 = t1; }
+      }
+    }
+    return null;
+  }
+
   class Nodes {
     constructor(tol) { this.tol = tol; this.cells = new Map(); this.xy = []; }
     id(x, y) {
@@ -241,6 +278,9 @@
   /* ------------------------------------------------------------ the check */
   function check(dwg, opts = {}) {
     const s = Object.assign({ thickness: 2, material: "mild-steel", feed: null, pierce: 0.5, rapid: 20000, holeFactor: 1, webFactor: 1, tol: 0.01 }, opts);
+    if (!(s.thickness > 0)) throw new Error("Thickness must be positive.");
+    if (s.feed !== null && s.feed < 0) throw new Error("The cutting speed must be positive.");
+    if (!(s.rapid > 0) || s.pierce < 0) throw new Error("The travel speed must be positive and the pierce time not negative.");
     const tol = s.tol, feed = s.feed ? s.feed : feedFor(s.material, s.thickness), issues = [];
     const E = dwg.edges;
     for (const [reason, n] of Object.entries(dwg.skipped))
@@ -358,6 +398,18 @@
       issues.push({ kind: "open", message: `Open contour, ${f3(c.length)} mm long, ends ${f3(g)} mm apart ${at(x0, y0)}: it cuts, but no part drops out.${g < 1 ? " Probably meant to be closed." : ""}`, x: x0, y: y0 });
     });
 
+    const byX = contours.map((c, k) => k).filter((k) => contours[k].closed).sort((a, b) => contours[a].bbox[0] - contours[b].bbox[0] || a - b);
+    const crossed = new Set(), pair = (i, j) => `${Math.min(i, j)}-${Math.max(i, j)}`;
+    for (let a = 0; a < byX.length; a++) for (let b = a + 1; b < byX.length; b++) {
+      const p = contours[byX[a]], q = contours[byX[b]];
+      if (q.bbox[0] > p.bbox[2]) break;
+      const x = crossing(p, q, tol);
+      if (x !== null) {
+        crossed.add(pair(byX[a], byX[b]));
+        issues.push({ kind: "crossing", message: `Two closed outlines cross ${at(...x)}: a hole that runs over an edge, or parts that overlap. Neither comes out as drawn.`, x: x[0], y: x[1] });
+      }
+    }
+
     const t = s.thickness;
     contours.forEach((c) => {
       if (c.role !== "hole") return;
@@ -373,6 +425,7 @@
       const group = [p.outline, ...p.holes].sort((a, b) => (contours[a].bbox[0] - contours[b].bbox[0]) || (a - b));
       for (let a = 0; a < group.length; a++) for (let b = a + 1; b < group.length; b++) {
         if (contours[group[b]].bbox[0] - contours[group[a]].bbox[2] > w) break;
+        if (crossed.has(pair(group[a], group[b]))) continue;       // said already; not "a web of 0 mm" as well
         const r = gap(contours[group[a]], contours[group[b]], w);
         if (r !== null) issues.push({ kind: "narrow-web", message: `Web of ${f3(r[0])} mm ${at(r[1], r[2])}, narrower than ${f3(w)} mm (${s.webFactor} × the sheet): it may warp or burn through.`, x: r[1], y: r[2] });
       }
@@ -398,7 +451,7 @@
     for (const c of contours) cut += c.length;
     const time = { cutting: cut / feed * 60, piercing: contours.length * s.pierce, travel: travel / s.rapid * 60 };
     time.total = time.cutting + time.piercing + time.travel;
-    const rank = { unsupported: 0, open: 1, duplicate: 2, overlap: 3, junction: 4, "small-hole": 5, "narrow-web": 6, "zero-length": 7 };
+    const rank = { unsupported: 0, open: 1, crossing: 2, duplicate: 3, overlap: 4, junction: 5, "small-hole": 6, "narrow-web": 7, "zero-length": 8 };
     issues.sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9));
     return { units: dwg.units, entities: dwg.entities, skipped: dwg.skipped, notes: dwg.notes, bbox, cutLength: cut, contours, parts, issues, order, travel, feed, time, pierces: contours.length };
   }

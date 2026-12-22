@@ -52,4 +52,4 @@ The interesting result is that the normal cycles do **no damage at all**. After 
 
 A static check is a lower bound, not a design. For anything that rotates or vibrates, start from fatigue: find the endurance limit for your real surface and size, put the notch in, and ask what the worst cycles look like, not the average one.
 
-The code, the 30 tests and a short [THEORY.md](https://github.com/tunassahin/fatigue-life/blob/main/THEORY.md) are on [GitHub](https://github.com/tunassahin/fatigue-life).
+The code, the tests and a short [THEORY.md](https://github.com/tunassahin/fatigue-life/blob/main/THEORY.md) are on [GitHub](https://github.com/tunassahin/fatigue-life).
