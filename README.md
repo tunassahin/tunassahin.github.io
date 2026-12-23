@@ -59,3 +59,4 @@ The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/re
 
 - **Answer map** (`data-map`) and **beam to drag** (`data-drag`) are in `play.js` too.
 - **Phones** (max 640 px): project cards are compact rows and the list starts with six; `assets/js/fold.js` closes the long technical sections of project pages until tapped. Desktop is unchanged.
+- **Things I measure for fun** (`fun/`, `assets/js/fun.js`): gold chart game, coasting car, clarinet as a pipe. `node tools/check_fun.mjs` tests the maths; `tools/gold_data.py` refreshes the prices (World Bank, CC BY 4.0). Change a label from "Model, not measured yet" only when there is a real measurement.

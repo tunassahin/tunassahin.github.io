@@ -17,7 +17,7 @@
     set(!!open || !!(here && (here.contains(head) || body.contains(here))));
   }
 
-  const TRY = "[data-calc], [data-play], [data-drag], [data-map], .phone";
+  const TRY = "[data-calc], [data-play], [data-drag], [data-map], [data-fun], .phone";
   const prose = document.querySelector(".project .prose");
   if (prose) {
     const live = !!document.querySelector(".project").querySelector("[data-calc], [data-play]");

@@ -1,0 +1,58 @@
+---
+layout: null
+title: Things I measure for fun
+description: "Gold charts, the car I drive and the clarinet I play, looked at by an engineer. Each one is something to try."
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>Things I measure for fun — Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <p class="eyebrow" style="margin:0 0 10px">Off the clock</p>
+    <h1>Things I measure for fun</h1>
+    <p class="dek">I drive, I play the clarinet and I trade gold (XAUUSD). None of that is a project. But I can't leave a question alone, so here are three.</p>
+    <div class="prose">
+      <h2>Can you spot the real gold chart?</h2>
+      <p><span class="state real">Real prices</span> One of these is gold. The other uses the same monthly moves, shuffled into a random order, so both start and end at the same place.</p>
+      <div class="play" data-fun="gold"><p>The game needs JavaScript.</p></div>
+      <details class="why"><summary>Is there really a difference?</summary>
+        <p>A small one. In the real series, a month's move and the next one are slightly alike: their correlation is 0.21 over 622 months. Shuffling destroys that. But most of it comes from the data, not from gold: these are monthly averages, and averaging a purely random price already gives about 0.25. So the thing you could learn to see is mostly the averaging.</p>
+        <p>That is why I like the score at the end more than the charts. Seven out of ten feels like skill, and a coin does it 17 times in 100. This page is a game about chance, not trading advice.</p>
+        <p>Prices: <a href="https://datacatalog.worldbank.org/search/dataset/0038238/commodity-prices-history-and-projections">World Bank commodity prices</a>, monthly averages from January 1975 to November 2026, CC BY 4.0, by way of <a href="https://github.com/datasets/gold-prices">datasets/gold-prices</a>.</p>
+      </details>
+
+      <h2>How far does a Puma roll?</h2>
+      <p><span class="state">Model, not measured yet</span> The car I drive in Antalya is a Ford Puma ST-Line with the 155 PS engine. Say you are at 100 km/h on a flat, empty road, you put it in neutral and touch nothing.</p>
+      <div class="play" data-fun="car"><p>The model needs JavaScript.</p></div>
+      <details class="why"><summary>What is known and what I assumed</summary>
+        <ul>
+          <li><b>Weight:</b> 1280 kg is the published kerb weight, plus 75 kg for a driver.</li>
+          <li><b>Drag area:</b> I found no figure from Ford, so 0.75 m² is my assumption, typical for a car this size. The top speed gives a limit: at 205 km/h, 114 kW can push through about 0.86 m² and no more.</li>
+          <li><b>Tyres:</b> 10 N/kN, class D on the EU tyre label. Class A is 6.5 or less.</li>
+          <li><b>Left out:</b> the drag of the gearbox and the bearings, and wind. All of them shorten the roll, so the real car should stop earlier.</li>
+        </ul>
+        <p><b>The measurement:</b> the two boxes at the bottom turn stopwatch times into drag and tyre resistance, because air matters most when you are fast and tyres when you are slow. It will be done with a passenger doing the timing, on an empty flat road, in both directions so that wind and slope cancel. Until then the numbers above are a prediction.</p>
+      </details>
+
+      <h2>Why does a clarinet sound hollow?</h2>
+      <p><span class="state">Model, not measured yet</span> A clarinet is close to a pipe with one end shut by the reed. Shorten it, blow over, or open the closed end and hear what happens. Turn the sound down first.</p>
+      <div class="play" data-fun="pipe"><p>The pipe needs JavaScript.</p></div>
+      <details class="why"><summary>What a real clarinet adds</summary>
+        <p>I play a G clarinet, the kind used in Turkish music. As a plain pipe closed at one end, its lowest note, B2, needs about 70 cm. A flute-like open pipe of that length plays an octave higher.</p>
+        <p>The sound here is made by your browser from a simple recipe: overtones that fade evenly, with the even ones left out. On a real clarinet the even ones are weak in the low notes and come back higher up, because of the tone holes, the bell and the reed. How weak, on mine, is what I want to record next.</p>
+        <p>The temperature slider is real life: from a cold case to warm breath, 10 to 27 °C, the pipe goes up by half a semitone. That is why you warm up before you tune.</p>
+      </details>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+<script src="/assets/js/fold.js" defer></script>
+<script src="/assets/js/calc-common.js" defer></script>
+<script src="/assets/js/fun.js" defer></script>
+</body>
+</html>

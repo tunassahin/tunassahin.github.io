@@ -587,3 +587,24 @@ h1, h2, h3 { text-wrap: balance; }
   .service .fold-body { padding: 0 0 16px; } .service .fold-body > * + * { margin-top: 10px; }
   .errata h2.fold time { margin-top: 3px; }
 }
+
+/* ---------- things I measure for fun (assets/js/fun.js) ---------- */
+[data-fun] { min-height: 0; }
+.play { --c1: var(--accent); }
+.state { display: inline-block; font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; margin-right: 6px; color: var(--muted); vertical-align: 1px; }
+.state.real { color: #2e8540; border-color: #2e8540; }
+.why { margin: -20px 0 36px; font-size: 16.5px; } .why summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-weight: 600; font-size: 16px; } .prose .why p, .prose .why ul { margin: 0 0 14px; }
+.gold-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
+.gold-pair button { display: block; position: relative; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; overflow: hidden; }
+.gold-pair button:hover:not(:disabled) { border-color: var(--accent); } .gold-pair button:disabled { cursor: default; }
+.gold-pair span { position: absolute; left: 10px; top: 6px; font: 600 14px var(--mono); color: var(--muted); }
+.gold-pair svg { display: block; margin-top: 20px; width: 100%; height: auto; } .gold-pair path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.gold-pair .is-right { border-color: #2e8540; box-shadow: inset 0 0 0 1px #2e8540; } .gold-pair .is-off { opacity: .45; }
+.fun-in { gap: 10px 20px; } .fun-in output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.fun-sub { font-weight: 600; margin: 18px 0 10px !important; } .fun-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 420px; margin: 0 0 12px; }
+.fun-two input { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 0; padding: 7px 10px; width: 100%; min-width: 0; }
+.p-wall { fill: none; stroke: var(--ink); stroke-width: 4; } .p-wave { fill: none; stroke: #2f6db5; stroke-width: 2; }
+.p-bar { fill: var(--accent); } .p-none { fill: var(--line); }
+[data-fun] .nest-buttons { margin-top: 14px; }
+@media (prefers-color-scheme: dark) { .state.real { color: #5cbf72; border-color: #5cbf72; } .p-wave { stroke: #6aa5e8; } }
+@media (max-width: 640px) { .gold-pair { grid-template-columns: 1fr; } .fun-in label:last-child { grid-column: 1 / -1; } }
