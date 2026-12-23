@@ -466,3 +466,51 @@ h1, h2, h3 { text-wrap: balance; }
 .nest-sheet path { fill-opacity: .78; stroke: var(--ink); stroke-width: 1.2; }
 .nest-parts { margin-top: 16px; }
 .stock-past { margin: 16px 0 4px; } .stock-past summary { cursor: pointer; font-size: 14.5px; color: var(--muted); } .stock-past .calc-note { margin: 8px 0; }
+
+/* ---------- "Read the beam" (assets/js/play.js) ---------- */
+.play { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px 20px; margin: 0 0 36px; min-height: 380px; }
+.play > p { margin: 0 0 12px; }
+.play-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.play-top span:nth-child(2):not(:last-child) { color: var(--accent); }
+.play-view { margin: 14px 0 6px; }
+.beam-view { display: block; width: 100%; max-width: 680px; margin: 0 auto; height: auto; font-family: var(--sans); }
+.b-beam { stroke: var(--ink); stroke-width: 6; }
+.b-sup { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.b-name { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.b-arrow { stroke: var(--accent); stroke-width: 2.2; } .b-head { fill: var(--accent); }
+.b-load { font-size: 13.5px; font-weight: 600; fill: var(--accent); }
+.b-dim { stroke: var(--muted); stroke-width: 1; }
+.b-dimt { font-size: 12.5px; fill: var(--ink); }
+.b-unit, .b-note { font-size: 11.5px; fill: var(--muted); }
+.b-moment { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.b-peak { fill: var(--accent); } .b-peakt { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.play-q { font-size: 18px; font-weight: 600; } .play-q:focus, .play-score:focus { outline: none; }
+.play-q .yes { color: #2e8540; } .play-q .no { color: var(--accent); }
+.play-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 12px; }
+.play-opts button { font: 600 16px var(--sans); font-variant-numeric: tabular-nums; min-height: 48px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.play-opts button:hover { border-color: var(--accent); color: var(--accent); }
+.play-link { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.play-link:hover { color: var(--accent); }
+.play-work, .play-ai { font-size: 15.5px; color: var(--muted); } .play-ai { border-left: 3px solid var(--accent); padding-left: 12px; }
+.play-score { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.play-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 12px; }
+.play-form label { display: grid; gap: 3px; font-size: 14px; color: var(--muted); flex: 1 1 150px; }
+.play-form input { font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 100%; }
+#play .play { margin: 0; }
+#play { padding: 56px 0 24px; border-top: 0; }
+@media (prefers-color-scheme: dark) { .play-q .yes { color: #5cbf72; } }
+@media (max-width: 640px) { .play { padding: 16px 14px 18px; } .play-opts { grid-template-columns: 1fr 1fr; } .play-form .calc-btn { flex: 1 1 100%; justify-self: stretch; } }
+/* guess first (assets/js/guess.js) */
+.guess { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px 14px; margin: -20px 0 36px; font-size: 16px; line-height: 1.5; }
+.prose .guess p { margin: 10px 0 14px; }
+.guess-opts { grid-template-columns: repeat(3, 1fr); }
+.play-opts button:disabled { cursor: default; opacity: .55; border-color: var(--line); color: var(--ink); }
+.play-opts button.is-right:disabled { opacity: 1; border-color: #2e8540; box-shadow: inset 0 0 0 1px #2e8540; }
+.play-opts button.is-wrong:disabled { opacity: 1; border-color: var(--accent); }
+.guess-out .yes { color: #2e8540; } .guess-out .no { color: var(--accent); }
+@media (prefers-color-scheme: dark) { .guess-out .yes { color: #5cbf72; } }
+@media (max-width: 640px) { .guess { padding: 16px 14px 10px; margin-left: -6px; margin-right: -6px; } .guess-opts { grid-template-columns: 1fr; } }
+.prose .play p { margin: 0 0 12px; }
+.prose .play .calc-btn.ghost { color: var(--ink); text-decoration: none; }
+.errata h2 { font-size: 22px; } .errata time { display: block; font-family: var(--mono); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+.errata-end { margin-top: 44px !important; padding-top: 20px; border-top: 1px solid var(--line); }

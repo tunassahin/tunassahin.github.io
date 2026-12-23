@@ -16,6 +16,10 @@ facts:
     value: "1.0444 vs 1.0445 mm"
   - label: Size
     value: "under 200 lines"
+guess:
+  - {"q": "Add one more support in the middle. How much less does the beam bend?", "options": ["Half as much", "A quarter as much", "About 13 times less"], "answer": 2, "set": {"Extra support": "pin"}, "read": "Largest deflection", "why": "Each half is now a short beam of its own, and deflection falls with the fourth power of the span. The end conditions of the halves change too, so it isn't exactly 16."}
+  - {"q": "Replace the fixed end with a pin. What happens to the largest bending moment?", "options": ["It doubles", "Practically nothing", "It halves"], "answer": 1, "set": {"Left end": "pin"}, "read": "Largest bending moment", "why": "Both are qL²/8 = 11.25 kN·m. The peak only moves, from the wall to mid-span. The deflection is another story: it grows 2.4 times."}
+  - {"q": "Twice the span, same load per metre. How much more does it bend?", "options": ["Twice", "4 times", "16 times"], "answer": 2, "set": {"Span L": "6"}, "read": "Largest deflection", "why": "Deflection under a distributed load grows with the fourth power of the span."}
 ---
 
 ## The problem

@@ -21,6 +21,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
       <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
       <div class="cta">
         <a class="btn primary" href="#work">See projects →</a>
+        <a class="btn" href="#play">Play against an AI</a>
         <a class="btn" href="/about/">About me</a>
         <a class="btn" href="https://github.com/tunassahin">GitHub</a>
         {%- if site.appstore_url != "" %}
@@ -55,7 +56,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <span class="tag">AI evaluation</span>
               <h3>engineering-ai-evals</h3>
               <p>A verifiable mechanical engineering benchmark for AI models. Every beam diagram has a perturbed twin: a model that scores well on originals but fails the twins isn't really reading the figure.</p>
-              <span class="metric">perturbation gap → detects image-ignoring models</span>
+              <span class="metric">first model tested: 297 of 300 beams solved</span>
             </div>
           </a>
           <a class="slide" href="/projects/eval-board/" aria-roledescription="slide">
@@ -67,31 +68,13 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <span class="metric">88 tests · CI on SQLite and PostgreSQL · Docker</span>
             </div>
           </a>
-          <a class="slide" href="/projects/airfoil-panel-method/" aria-roledescription="slide">
-            <img src="/assets/covers/airfoil-panel-method.jpg" alt="Streamlines around a NACA 2412 airfoil and its pressure distribution" width="1280" height="720">
+          <a class="slide" href="/projects/robot-arm-control/" aria-roledescription="slide">
+            <img src="/assets/covers/robot-arm-control.jpg" alt="A two-link robot arm moving its tip along a straight line, with the paths of a PID and a computed-torque controller" width="1280" height="720">
             <div class="txt">
-              <span class="tag">Aerodynamics · boundary layers</span>
-              <h3>airfoil-panel-method</h3>
-              <p>Lift, drag and transition for an airfoil, built from scratch: a vortex panel method for the pressure field and an integral boundary-layer model for skin-friction drag. Checked against an exact conformal-map solution and wind-tunnel data.</p>
-              <span class="metric">Cl error 0.02 % vs exact · NACA 0012 drag within 7 % of experiment</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/fatigue-life/" aria-roledescription="slide">
-            <img src="/assets/covers/fatigue-life.jpg" alt="Haigh diagram with Goodman, Gerber, ASME and Soderberg lines, and a rainflow count of a variable load" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Machine design · fatigue</span>
-              <h3>fatigue-life</h3>
-              <p>Why parts break under millions of small loads. Endurance limit, notch sensitivity, four mean-stress criteria, fatigue-based shaft sizing, then rainflow counting and Miner's rule for real, irregular load histories.</p>
-              <span class="metric">static check: 16.6 mm shaft · fatigue needs 25.9 mm</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/column-buckling/" aria-roledescription="slide">
-            <img src="/assets/covers/column-buckling.jpg" alt="Column curve with Euler, Johnson and secant lines, FEM buckling modes, and the design factor of a rod versus load eccentricity" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Structures · stability</span>
-              <h3>column-buckling</h3>
-              <p>When does a column stop being a column? Euler for slender columns, Johnson's parabola for short ones, the secant formula for off-centre loads, and a finite-element eigenvalue solver that checks them all.</p>
-              <span class="metric">a 2 mm load offset takes 11 % of a push rod's capacity</span>
+              <span class="tag">Robotics · control</span>
+              <h3>robot-arm-control</h3>
+              <p>A robot arm from scratch: kinematics, dynamics and five controllers. Tap a point and the arm goes there; see what a controller gains from knowing the physics, and what it loses when the payload is not what it thinks.</p>
+              <span class="metric">computed torque: 0.19 mm tip error, PID on the same move: 47 mm</span>
             </div>
           </a>
           <a class="slide" href="/projects/dxf-check/" aria-roledescription="slide">
@@ -103,58 +86,13 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <span class="metric">a 0.2 mm gap: the slot cuts, but the slug never drops out</span>
             </div>
           </a>
-          <a class="slide" href="/projects/tolerance-stack/" aria-roledescription="slide">
-            <img src="/assets/covers/tolerance-stack.jpg" alt="Monte Carlo histogram of a shaft's axial play with worst-case and RSS bands and the specification limits" width="1280" height="720">
+          <a class="slide" href="/projects/fatigue-life/" aria-roledescription="slide">
+            <img src="/assets/covers/fatigue-life.jpg" alt="Haigh diagram with Goodman, Gerber, ASME and Soderberg lines, and a rainflow count of a variable load" width="1280" height="720">
             <div class="txt">
-              <span class="tag">Machine design · tolerances</span>
-              <h3>tolerance-stack</h3>
-              <p>Will the parts fit, and how loose can they be? Worst case, RSS, a statistical method with process capability and a seeded Monte Carlo, then tolerance allocation by ISO 286 grades. Try it with your own stack.</p>
-              <span class="metric">re-centring one nominal: 30 ppm out of spec → 0</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/gcode-check/" aria-roledescription="slide">
-            <img src="/assets/covers/gcode-check.jpg" alt="A gear outline coloured by planned speed, with the planned time against length divided by feed" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">CNC · lasers · 3D printing</span>
-              <h3>gcode-check</h3>
-              <p>Reads G-code the way a controller does, flags the mistakes that waste stock or crash a tool, and times the program with acceleration and cornering, not length ÷ feed. Try it with your own file.</p>
-              <span class="metric">a gear outline: 14.6 s planned, 5.5 s by length ÷ feed</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/shop-scheduler/" aria-roledescription="slide">
-            <img src="/assets/covers/shop-scheduler.jpg" alt="Gantt chart of ten jobs on five machines in a machine shop" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Operations management · scheduling</span>
-              <h3>shop-scheduler</h3>
-              <p>Which job should the free machine take next? Eight dispatching rules and a tabu search for the shortest day or the fewest late jobs, checked against optima proven by an exact solver. Edit the jobs and see the Gantt chart.</p>
-              <span class="metric">optimal on 14 of 17 benchmarks, never more than 1.4 % off</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/robot-arm-control/" aria-roledescription="slide">
-            <img src="/assets/covers/robot-arm-control.jpg" alt="A two-link robot arm moving its tip along a straight line, with the paths of a PID and a computed-torque controller" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Robotics · control</span>
-              <h3>robot-arm-control</h3>
-              <p>A robot arm from scratch: kinematics, dynamics and five controllers. Tap a point and the arm goes there; see what a controller gains from knowing the physics, and what it loses when the payload is not what it thinks.</p>
-              <span class="metric">computed torque: 0.19 mm tip error, PID on the same move: 47 mm</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/sheet-nest/" aria-roledescription="slide">
-            <img src="/assets/covers/sheet-nest.jpg" alt="103 sheet parts nested by their true shape, small parts inside the openings of large ones" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Laser &amp; CNC · optimisation</span>
-              <h3>sheet-nest</h3>
-              <p>Nests DXF parts by their true shape: brackets interlock and small parts go into the openings of large ones. Drop your own files and download the nested sheet; they never leave your browser.</p>
-              <span class="metric">example batch: 26 % less steel than nesting bounding boxes</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/stock-policy/" aria-roledescription="slide">
-            <img src="/assets/covers/stock-policy.jpg" alt="Half a year of simulated stock with a reorder point, and the fill rates promised and reached" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Operations management · inventory</span>
-              <h3>stock-policy</h3>
-              <p>When to reorder, and how much? Classic formulas, an exact optimum and 1000 simulated years, which show that the textbook reorder point misses its own target, and why.</p>
-              <span class="metric">target 98 %: textbook reaches 96.5 %, corrected 97.9 %</span>
+              <span class="tag">Machine design · fatigue</span>
+              <h3>fatigue-life</h3>
+              <p>Why parts break under millions of small loads. Endurance limit, notch sensitivity, four mean-stress criteria, fatigue-based shaft sizing, then rainflow counting and Miner's rule for real, irregular load histories.</p>
+              <span class="metric">static check: 16.6 mm shaft · fatigue needs 25.9 mm</span>
             </div>
           </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
@@ -164,51 +102,6 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
               <h3>natural-convection-cavity</h3>
               <p>Buoyancy-driven air flow between a hot and a cold wall — the model behind passive electronics cooling. Navier–Stokes and energy equations solved from scratch, validated against de Vahl Davis (1983) and Le Quéré (1991) up to Ra = 10⁷.</p>
               <span class="metric">Nu = 8.827 vs 8.825 (Le Quéré) · second-order convergence</span>
-            </div>
-          </a>
-          <a class="slide" href="https://github.com/tunassahin/printed-beam-topology" aria-roledescription="slide">
-            <img src="/assets/covers/printed-beam-topology.jpg" alt="Four beam layouts of equal mass with their stress fields: solid, Vierendeel, Warren truss and topology-optimised" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">FEM · topology optimisation · 3D printing</span>
-              <h3>printed-beam-topology</h3>
-              <p>Same 9.5 g of PLA, four beam layouts. A Q4 finite element code and a SIMP topology optimiser predict which is stiffest. The parts are ready to print, and a three-point bending test will check the prediction.</p>
-              <span class="metric">optimised layout: 5.8× the stiffness of a solid bar (predicted) · bending test to come</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/cylinder-vortex-shedding/" aria-roledescription="slide">
-            <img src="/assets/covers/cylinder-vortex-shedding.jpg" alt="Vorticity field of a von Kármán vortex street behind a cylinder" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">CFD · lattice Boltzmann</span>
-              <h3>cylinder-vortex-shedding</h3>
-              <p>Unsteady flow past a cylinder at Re = 100, benchmarked against Schäfer &amp; Turek (1996). Curved-wall bounce-back, momentum-exchange forces and a numba-compiled hot loop.</p>
-              <span class="metric">St = 0.303 · benchmark 0.295–0.305</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/heat-sink-cfd/" aria-roledescription="slide">
-            <img src="/assets/covers/heat-sink-cfd.jpg" alt="Heat removed versus fin gap for three fan pressures" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">CFD · thermal design</span>
-              <h3>heat-sink-cfd</h3>
-              <p>How far apart should heat-sink fins be? Developing-flow CFD finds the gap that removes the most heat for a given fan pressure — about 12 % wider than the classic scaling estimate.</p>
-              <span class="metric">f·Re = 95.99 · Nu = 7.540 vs. exact 96 · 7.541</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/lid-driven-cavity-cfd/" aria-roledescription="slide">
-            <img src="/assets/covers/lid-driven-cavity-cfd.jpg" alt="Streamlines in a lid-driven cavity and centerline velocity compared with Ghia" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">CFD</span>
-              <h3>lid-driven-cavity-cfd</h3>
-              <p>2D incompressible Navier–Stokes solver using the Chorin projection method, written from scratch and validated against Ghia et al. (1982).</p>
-              <span class="metric">max error 0.017 U @ 65×65</span>
-            </div>
-          </a>
-          <a class="slide" href="/projects/mechcalc/" aria-roledescription="slide">
-            <img src="/assets/covers/mechcalc.jpg" alt="Three MechCalc iPhone screens: bolt preload, shaft size and fin spacing" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">iPhone app · SwiftUI</span>
-              <h3>MechCalc 📱</h3>
-              <p>A native iPhone app for everyday machine-design checks: bolt torque, shaft diameter, beam deflection and heat-sink fin spacing. Offline, no data collected. {% if site.appstore_url != "" %}Available on the App Store.{% else %}Submitted to the App Store.{% endif %}</p>
-              <span class="metric">same tested formulas as the Python libraries</span>
             </div>
           </a>
         </div>
@@ -224,12 +117,23 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
     </div>
   </section>
 
+  <section id="play">
+    <div class="wrap sec-head">
+      <div class="sec-label">Try it</div>
+      <div>
+        <h2>Can you read a drawing better than an AI?</h2>
+        <p class="sec-intro">Gemini 3.5 Flash-Lite solved 297 of my 300 beam drawings. Here are five of them, one of the three it got wrong included.</p>
+        <div class="play" data-play><p>The game needs JavaScript.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section id="work">
     <div class="wrap sec-head">
       <div class="sec-label"><b>01</b>All projects</div>
       <div>
         <h2>Verified, not just written.</h2>
-        <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced.</p>
+        <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced. When one turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
         <div class="filters" role="group" aria-label="Filter projects by field" hidden>
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="fluids" aria-pressed="false">Fluids &amp; heat</button>
@@ -422,6 +326,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
 </main>
 
 {% include footer.html %}
+<script src="/assets/js/calc-common.js" defer></script>
+<script src="/assets/js/play.js" defer></script>
 <script>
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

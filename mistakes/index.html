@@ -1,0 +1,47 @@
+---
+layout: null
+title: What I got wrong
+description: "Mistakes I found in my own published work, what they changed and how they were caught."
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>What I got wrong — Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <p class="eyebrow" style="margin:0 0 10px">Corrections</p>
+    <h1>What I got wrong</h1>
+    <p class="dek">I check AI models' engineering for mistakes, so it is only fair to list my own. These were all online, or about to be. Each one is fixed unless it says otherwise.</p>
+    <div class="prose errata">
+      <h2>My benchmark is too easy <time datetime="2026-12-23">23 Dec 2026</time></h2>
+      <p>I built SketchBench to see whether models read a drawing or guess. The first model I ran, a small one, solved 297 of 300 beams. So the set works as a check that a model can read, but it can't tell a good model from a better one. <b>Still open:</b> harder figures. <a href="/projects/engineering-ai-evals/">The result and the three mistakes →</a></p>
+
+      <h2>Twelve calculators that sometimes didn't open <time datetime="2026-12-23">23 Dec 2026</time></h2>
+      <p>On a slow first visit, one script could start before the next had arrived, and the page said it needed JavaScript. A reload fixed it, which makes it easy to miss: the second time, the browser already has the files. Testing with a slowed-down connection broke all twelve.</p>
+
+      <h2>Fins with no thickness <time datetime="2026-12-23">23 Dec 2026</time></h2>
+      <p>MechCalc on the web divided the width of a heat sink by the gap and called the result the number of fins. For the example on the screen it said 38. With fins 1 mm thick, 22 fit. The gap itself was right.</p>
+
+      <h2>The wrong strength for small bolts <time datetime="2026-12-22">22 Dec 2026</time></h2>
+      <p>Class 8.8 bolts have two proof strengths in ISO 898-1: 600 MPa above M16 and 580 MPa up to it. I used 600 for every size, so the torque for an M10 came out about 3 % too high. It was in the Python library, the web app and a blog post, because they share one formula. That is the price of having one set of formulas, and also why one fix was enough.</p>
+
+      <h2>A test that would have marked right answers wrong <time datetime="2026-12-22">22 Dec 2026</time></h2>
+      <p>The first version of my benchmark runner cut every reply off at 2048 tokens. A model that thinks before it answers can use that up before it gets to the answer, and it would have been counted as wrong. The score would have measured my limit, not the model. Caught before the first real run. A cut-off reply is now asked again.</p>
+
+      <h2>A beam that accepted nonsense <time datetime="2026-12-22">22 Dec 2026</time></h2>
+      <p>The finite-element beam code gave you a deflection for a point that wasn't on the beam, and took a distributed load that ended before it began. Now it refuses both. A wrong number that looks normal is worse than an error message.</p>
+
+      <h2>A prediction nobody has tested <time datetime="2026-12-16">since 16 Dec 2026</time></h2>
+      <p>I have four printed-beam designs and a calculation that says one is 5.8 times as stiff as a solid bar of the same weight. I haven't printed and loaded them yet. <b>Still open</b>, and until then it is a prediction, not a result.</p>
+
+      <p class="errata-end">Found something else? <a href="/#contact">Tell me</a>, and it goes on this page.</p>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+</body>
+</html>

@@ -17,6 +17,10 @@ facts:
     value: "33, in CI"
   - label: Method
     value: "Shigley · ASTM E1049"
+guess:
+  - {"q": "Double the bending moment. How much thicker must the shaft be?", "options": ["About 10 %", "About 23 %", "Twice as thick"], "answer": 1, "set": {"Alternating moment Ma": "280"}, "read": "Minimum diameter (DE-Goodman)", "why": "Bending stress falls with the cube of the diameter, so a little extra thickness goes a long way."}
+  - {"q": "Leave the surface as forged instead of machining it. What does that cost?", "options": ["Nothing, it only looks worse", "About a fifth more diameter", "Twice the diameter"], "answer": 1, "set": {"Surface": "as-forged"}, "read": "Minimum diameter (DE-Goodman)", "why": "Fatigue cracks start at the surface. A rough one halves the endurance limit of this steel."}
+  - {"q": "Remove the notch completely, so there is no stress concentration. Is the static size of 16.6 mm enough now?", "options": ["Yes, the notch was the whole problem", "No, it still needs a third more"], "answer": 1, "set": {"Kt, bending": "1", "Kts, torsion": "1"}, "read": "Minimum diameter (DE-Goodman)", "why": "The notch makes it worse, but the repeated load alone already asks for more than a static check."}
 ---
 
 ## The problem

@@ -16,6 +16,10 @@ facts:
     value: "11 % of capacity"
   - label: Tests
     value: "15, in CI"
+guess:
+  - {"q": "Same bar, but stronger steel: 1045 instead of 1018. What happens to the critical load?", "options": ["It rises with the yield strength", "Nothing", "It drops"], "answer": 1, "set": {"Material": "1045"}, "read": "Critical load", "why": "A slender column doesn't break, it bends away. That depends on stiffness, and all steels are about equally stiff."}
+  - {"q": "Cut the length in half. How much more does it carry?", "options": ["Twice as much", "3.7 times", "Exactly 4 times"], "answer": 1, "set": {"Length L": "750"}, "read": "Critical load", "why": "Euler alone would say four times. But the shorter bar starts to yield before it buckles, so Johnson's curve takes over and a little is lost."}
+  - {"q": "The load sits 10 mm off centre instead of 2 mm. How much safety is lost?", "options": ["Hardly any", "About a quarter", "Three quarters"], "answer": 1, "set": {"Load offset e": "10"}, "read": "Factor of safety with offset", "why": "An off-centre load bends the bar from the first newton, so it yields long before the buckling load."}
 ---
 
 ## The problem

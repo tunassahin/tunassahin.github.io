@@ -75,6 +75,6 @@ A held-out benchmark is only as good as its tasks, and the easiest place for a b
 
 ## What's next
 
-- Real model results from the SketchBench runner in [engineering-ai-evals](/projects/engineering-ai-evals/)
+- More model results from the SketchBench runner in [engineering-ai-evals](/projects/engineering-ai-evals/)
 - A JSON API for task authoring, so drafts can be imported from a script
 - Email verification and password reset

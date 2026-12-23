@@ -16,6 +16,9 @@ facts:
     value: "14.6 s, not 5.5 s"
   - label: Tests
     value: "31, in CI"
+guess:
+  - {"q": "Buy a laser that is ten times as fast: 60 000 mm/min instead of 6000. How much sooner is this gear done?", "options": ["In a tenth of the time", "In half the time", "Only about 9 % sooner"], "answer": 2, "set": {"Max feed": "60000", "Rapid rate": "60000"}, "read": "Planned time", "why": "The outline is made of hundreds of tiny moves. The head never gets near its top speed before the next corner."}
+  - {"q": "Now keep the old speed and make the acceleration ten times as high instead.", "options": ["No difference", "Less than half the time", "A tenth of the time"], "answer": 1, "set": {"Acceleration": "5000"}, "read": "Planned time", "why": "For small parts, how quickly a machine changes direction matters more than its top speed."}
 ---
 
 ## The problem

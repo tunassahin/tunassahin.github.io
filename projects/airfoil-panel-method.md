@@ -17,6 +17,10 @@ facts:
     value: "20, in CI"
   - label: Stack
     value: "Python · NumPy"
+guess:
+  - {"q": "Turn this wing section flat into the wind: 0°. How much of its lift at 4° is left?", "options": ["None", "About a third", "All of it"], "answer": 1, "set": {"Angle of attack": "0"}, "read": "Lift coefficient Cl", "why": "The section is curved, so it turns the air downwards even when it points straight ahead."}
+  - {"q": "At which angle does it stop lifting?", "options": ["At 0°", "At about −2°", "At about −6°"], "answer": 1, "set": {"Angle of attack": "-2"}, "read": "Lift coefficient Cl", "why": "It has to point down a little to undo its own curve."}
+  - {"q": "Dirt near the nose makes the flow turbulent almost from the start. How much drag does that add?", "options": ["About 3 %", "About a third", "Three times as much"], "answer": 1, "set": {"Transition": "0.05"}, "read": "Drag coefficient Cd", "why": "Turbulent air rubs harder on the skin. The lift doesn't change here, because in this method the boundary layer doesn't feed back into the pressure."}
 ---
 
 ## The problem

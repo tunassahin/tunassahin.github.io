@@ -8,13 +8,14 @@ image: /assets/covers/engineering-ai-evals.jpg
 repo: engineering-ai-evals
 post: /blog/2026/12/does-the-model-read-the-drawing/
 live: https://eval-board.onrender.com
+play: true
 facts:
   - label: Tasks
     value: "17 fixed + SketchBench"
   - label: Ground truth
     value: "computed in code"
-  - label: Key metric
-    value: "perturbation gap"
+  - label: First result
+    value: "297 of 300 solved"
   - label: Service
     value: "eval-board"
 ---
@@ -69,7 +70,35 @@ Twelve sketches show the idea, but a benchmark needs hundreds of tasks. **Sketch
 
 That gives a second number next to the perturbation gap: the **distractor drop**, the accuracy on originals minus the accuracy on distractors. A set is fully determined by its size and seed, so anyone can regenerate the public dev set with the same beams and answers. A held-out set uses a seed that is never published, which makes fresh, uncontaminated test sets possible on demand.
 
-A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again instead of being counted as wrong. The report gives 95 % intervals that respect the design (three variants of a beam are not three independent observations) and sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. No model results are published yet: only real runs will be.
+A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again instead of being counted as wrong. The report gives 95 % intervals that respect the design (three variants of a beam are not three independent observations) and sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. Only real runs are published.
+
+## The first model: 297 of 300
+
+On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a small, fast model, on its free tier.
+
+<figure>
+  <img src="/assets/projects/sketchbench-results.png" alt="Accuracy of Gemini 3.5 Flash-Lite: 99 % on originals, 100 % on perturbed figures, 98 % with a distractor note, with 95 % intervals" width="1650" height="435" loading="lazy">
+  <figcaption>Both numbers within 2 %. Bars are 95 % intervals over the 100 beams.</figcaption>
+</figure>
+
+| Figures | Solved | 95 % interval |
+|---|---|---|
+| Original | 99 of 100 | 95–100 % |
+| Perturbed | 100 of 100 | 96–100 % |
+| With a distractor note | 98 of 100 | 93–99 % |
+
+It reads these drawings, and there is no sign that it answers from memory. The three mistakes are more interesting than the score:
+
+- **Twice it misread a 0.5 m dimension next to support B**, once by leaving it out and once by counting a step twice. Both times a 12 kN load ended up right on the support.
+- **Once it took a shortcut.** It called two loads "completely symmetrical" and split them equally. They were 1.5 m and 2 m from the ends.
+
+It solved the same three beams in their other variants, so these are slips, not gaps in what it knows. And three errors are far too few to give a rate.
+
+**What this says about my benchmark: it is too easy.** A set that a small model solves to 99 % can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam. All [300 replies](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite) are in the repository.
+
+Want to try the same beams? The three it got wrong are in there.
+
+<div class="play" data-play><p>The game needs JavaScript.</p></div>
 
 ## From a folder to a service
 
@@ -77,6 +106,7 @@ A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compat
 
 ## What's next
 
-- Real model results on the SketchBench dev set
+- Harder figures, starting from the three mistakes above
+- More models on the same set
 - More figure types: shafts, bolted joints, free-body diagrams, gear trains
 - Held-out SketchBench sets served through eval-board team benchmarks

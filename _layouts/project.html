@@ -34,6 +34,10 @@
 {% include footer.html %}
 {% if page.calc %}<script src="/assets/js/calc-common.js" defer></script>
 {% if page.calc_needs %}<script src="/assets/js/calc-{{ page.calc_needs }}.js" defer></script>
-{% endif %}<script src="/assets/js/calc-{{ page.calc }}.js" defer></script>{% endif %}
+{% endif %}<script src="/assets/js/calc-{{ page.calc }}.js" defer></script>{% if page.guess %}
+<script type="application/json" id="guess-data">{{ page.guess | jsonify }}</script>
+<script src="/assets/js/guess.js" defer></script>{% endif %}{% endif %}
+{% if page.play %}<script src="/assets/js/calc-common.js" defer></script>
+<script src="/assets/js/play.js" defer></script>{% endif %}
 </body>
 </html>

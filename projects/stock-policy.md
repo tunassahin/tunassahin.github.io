@@ -17,6 +17,9 @@ facts:
     value: "matches the 1991 table"
   - label: Tests
     value: "134, in CI"
+guess:
+  - {"q": "Promise 99.9 % from the shelf instead of 98 %. How much more money sits in stock?", "options": ["About 2 % more", "About a quarter more", "Twice as much"], "answer": 1, "set": {"Served from the shelf": "99.9"}, "read": "On the shelf, on average", "why": "The last few customers are the expensive ones: you stock up for weeks that hardly ever come."}
+  - {"q": "Demand doubles. How big should an order be now?", "options": ["The same", "About 1.4 times as big", "Twice as big"], "answer": 1, "set": {"Demand per day": "8"}, "read": "Order", "why": "The best order grows with the square root of demand, so you also order more often."}
 ---
 
 ## The problem

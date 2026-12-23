@@ -1,0 +1,33 @@
+---
+layout: null
+title: Read the beam
+description: "Five beam drawings, one question: what does the support carry? Play against the recorded answers of a real AI model."
+image: /assets/covers/engineering-ai-evals.jpg
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>Read the beam — Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <p class="eyebrow" style="margin:0 0 10px">You against the machine</p>
+    <h1>Read the beam</h1>
+    <p class="dek">Five drawings. Say what the support carries, then see what an AI model answered to the same beam.</p>
+    <div class="play" data-play><p>The game needs JavaScript.</p></div>
+    <div class="prose">
+      <h2>Where the answers come from</h2>
+      <p>The beams are from SketchBench, my open test of whether AI models read engineering drawings. The model saw a picture and the same text every time, with no numbers in the text. Its answers here are recorded, not live, and unedited. The correct ones are computed from equilibrium.</p>
+      <p>The wrong options are the mistakes people make on paper: taking the other support, reading a chained dimension as a distance from A, leaving out a load.</p>
+      <p><a href="/projects/engineering-ai-evals/">How the test works, and the full result →</a></p>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+<script src="/assets/js/calc-common.js" defer></script>
+<script src="/assets/js/play.js" defer></script>
+</body>
+</html>

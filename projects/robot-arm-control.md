@@ -17,6 +17,9 @@ facts:
     value: "PD to computed torque"
   - label: Tests
     value: "28, in CI"
+guess:
+  - {"q": "Take the best controller, computed torque, but don't tell it about the 1.5 kg in the gripper. How far from the target does it stop?", "options": ["Less than 1 mm", "About 8 mm", "About 84 mm"], "answer": 2, "set": {"Controller": "computed-torque", "The controller knows the payload": false}, "read": "Error at rest", "why": "It trusts its model, and the model is wrong. Nothing in the controller notices that it never arrived."}
+  - {"q": "Same hidden weight, but a plain PID on each joint. Where does it end up?", "options": ["Even further off", "About 5 mm off, and closing in", "Within 0.1 mm of the target"], "answer": 1, "set": {"Controller": "pid", "The controller knows the payload": false}, "read": "Error at rest", "why": "Its gains were set for an empty gripper, so it is slow. But the integral term needs no model: it keeps pushing for as long as there is an error."}
 ---
 
 ## The problem

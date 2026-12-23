@@ -49,3 +49,10 @@ are drawn by `tools/reel_segments.py` (matplotlib + Pillow, 108 frames each at 3
 `ffmpeg -framerate 30 -i %04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p` and inserted before the closing card.
 The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/reel_segments_2.py` (same style,
 108 frames each) and were inserted the same way, after fatigue-life; the reel is now 43.1 s.
+
+## Game, questions and corrections
+
+- **Read the beam** (`play/`, also on the home page and the engineering-ai-evals page): `assets/js/play.js`, data in `assets/play/beams.json`. After a new SketchBench run: `python tools/play_data.py ../engineering-ai-evals results/<model> "<name>"`. It stops until every wrong reply has been read and explained in `SLIPS`.
+- **Guess first** (`assets/js/guess.js`): questions under a calculator, in the page's front matter (`guess:`). The result is read from the calculator, never typed. After a change, `python tools/check_guess.py <url> <pages>` plays them all; compare the marked answer with the printed result.
+- **What I got wrong** (`mistakes/`): add a correction here whenever a published number or tool turns out wrong.
+- The carousel on the home page holds six projects on purpose; all of them are in the grid below it.
