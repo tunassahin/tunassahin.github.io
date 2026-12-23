@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2027: The Gear Train</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf4e5;background:#07192d;font:16px Arial,sans-serif;--gold:#ffcf80;--line:#83b9e033}
+main{height:100svh;min-height:530px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 48% 48%,#133861,transparent 77%);position:relative;isolation:isolate}
+main:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#72b9ff0d 1px,transparent 1px),linear-gradient(90deg,#72b9ff0d 1px,transparent 1px),linear-gradient(#72b9ff0e 1px,transparent 1px),linear-gradient(90deg,#72b9ff0e 1px,transparent 1px);background-size:24px 24px,24px 24px,120px 120px,120px 120px;background-position:center}
+header,.status,button,footer,#hint,.cap{display:flex;align-items:center}
+header{padding:clamp(20px,4vh,52px) 5vw 2vh;justify-content:space-between}
+.cap,label{font:bold 11px monospace;letter-spacing:2.4px;color:var(--gold);text-transform:uppercase;gap:10px}
+h1,h2{font:normal clamp(31px,4vw,70px) Georgia,serif;margin:7px 0 0;letter-spacing:-.04em}span{color:var(--gold)}
+.status{gap:3vw}#progress{width:clamp(175px,16vw,280px);font-size:14px;color:#d9e7f7}b{float:right;color:var(--gold);font: bold 15px monospace}
+#bars{display:flex;gap:5px;margin-top:12px}i{height:5px;background:#38516d;flex:1;border-radius:4px}i.on{background:var(--gold)}
+button{cursor:pointer;color:inherit;background:#0b2037bd;border:1px solid #8daec361;border-radius:8px;font:inherit;font-size:14px;padding:11px 16px;gap:9px;justify-content:center}button:hover{border-color:var(--gold);color:var(--gold)}
+#paper{flex:1;margin:1vh 3vw 0;position:relative;border:1px solid var(--line)}
+.corner{position:absolute;width:18px;height:18px;background:linear-gradient(#87afcb,#87afcb) center/100% 1px no-repeat,linear-gradient(#87afcb,#87afcb) center/1px 100% no-repeat}
+#board{position:absolute;width:100%;height:100%;user-select:none;overflow:visible}
+.gear,.name{cursor:pointer;outline:none;touch-action:none}.gear{cursor:grab}.gear:active{cursor:grabbing}
+.gear:is(:hover,:focus-visible) .rim{stroke:#fff4c2;stroke-width:.85}.name:hover{fill:#ffd387}
+.done{--metal:url(#gold);--ink:#ffdf72;--core:#533a11}
+footer{justify-content:center;min-height:clamp(60px,9vh,95px);color:#c3d6e8;font-size:14px;position:relative}#hint{gap:10px}#help{position:absolute;right:3vw;border-radius:50%;width:32px;height:32px;padding:0;font:18px Georgia}
+[hidden]{display:none!important}dialog{border:1px solid #53718b;border-radius:18px;background:#0e2742;color:inherit;padding:30px;width:min(460px,92vw);box-shadow:0 22px 65px #0007}dialog::backdrop{background:#020c1bc9;backdrop-filter:blur(4px)}
+h2{font-size:34px;margin:10px 24px 26px 0}#close{position:absolute;top:14px;right:14px;border:none;background:none;font-size:24px;padding:4px 10px}
+p,textarea{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:8px 0 24px;color:#e3edf6}textarea{width:100%;border:1px solid #57789a;background:#061930;border-radius:6px;padding:9px;font:16px/1.45 Arial;resize:vertical}
+nav{display:flex;gap:10px}#done,#save{flex:1;color:#10243b;background:var(--gold);font-weight:bold}
+@media(max-aspect-ratio: 1/1),(max-width:680px){
+header{display:block;padding:22px 5vw 12px}.status{justify-content:space-between;margin-top:16px}h1{font-size:clamp(29px,8.5vw,54px)}#progress{width:55vw}#paper{margin:0 4vw}footer{font-size:12px;padding-right:28px}#hint{gap:6px}#reset{padding:9px 13px}main{min-height:calc(120vw + 190px)} }
+@media(max-width:360px){#hint svg{display:none}footer{font-size:11px}}
+</style></head>
+<body><main>
+<header><div><div class="cap"><svg width="22" height="22" viewBox="-12 -12 24 24" fill="none" stroke="currentColor"><circle r="8"/><path d="M0 -12L2 -2 12 0 2 2 0 12 -2 2 -12 0 -2 -2Z" fill="currentColor"/></svg>Vision board</div><h1><span>2027:</span> The Gear Train</h1></div>
+<div class="status"><div id="progress"><b id="count" aria-live="polite"></b>January steps<div id="bars"></div></div>
+<button id="reset" title="Reset gear positions"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset</button></div></header>
+<div id="paper"><div class="corner" style="top:-9px;left:-9px"></div><div class="corner" style="top:-9px;right:-9px"></div><div class="corner" style="bottom:-9px;left:-9px"></div><div class="corner" style="bottom:-9px;right:-9px"></div>
+<svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive goal gears">
+<defs><filter id="shadow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="brass" x1="15%" y1="0%" x2="78%" y2="100%"><stop stop-color="#fff1bc"/><stop offset=".18" stop-color="#e8b769"/><stop offset=".36" stop-color="#b77934"/><stop offset=".53" stop-color="#f4cb82"/><stop offset=".66" stop-color="#ffdf97"/><stop offset=".85" stop-color="#be813c"/><stop offset="1" stop-color="#875025"/></linearGradient>
+<linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#fffaca"/><stop offset=".35" stop-color="#ffbf13"/><stop offset=".58" stop-color="#ffff87"/><stop offset="1" stop-color="#ffac00"/></linearGradient>
+<radialGradient id="bolt" cx=".35" cy=".25" r=".75"><stop stop-color="#ffefb9"/><stop offset=".6" stop-color="#ce8d42"/><stop offset="1" stop-color="#71411a"/></radialGradient>
+<radialGradient id="hub"><stop stop-color="#173751"/><stop offset=".85" stop-color="#0b2239"/><stop offset="1" stop-color="#04101f"/></radialGradient>
+</defs><g id="drawing"></g></svg></div>
+<footer><div id="hint"><svg width="19" height="19" viewBox="0 0 24 24" stroke="#ffcf80" stroke-linecap="round" fill="none" stroke-width="1.6"><path d="M9 12V4a2 2 0 0 1 4 0v7-3q3-1 3 2 3-1 3 2 3-1 3 2l-2 7H9l-6-8q0-3 3-1l3 3Z"/></svg>Drag to turn · Tap a gear to open its goal</div><button id="help" aria-label="Toggle instructions">?</button></footer></main>
+<dialog id="card" aria-labelledby="heading"><button id="close" aria-label="Close">×</button><h2 id="heading"></h2>
+<label for="scene">Scene</label><p id="story"></p><textarea id="scene" rows="5" hidden></textarea>
+<label for="step">January step</label><p id="action"></p><textarea id="step" rows="3" hidden></textarea>
+<nav><button id="edit">Edit</button><button id="done"></button><button hidden id="save">Save</button></nav></dialog>
+<script>
+const $=id=>document.getElementById(id), key='vision.gears.2027.v1', rad=Math.PI/180;
+const names=['SketchBench','MechCalc','AI evaluation','3D printing','Mechanical engineering'],z=[28,20,32,24,18];
+let state={turn:0,seen:false,done:Array(5).fill(false),texts:[
+["It's live on its own page. Someone I've never met runs a model on it and writes to me about the result.","Write the one-page explanation of what it tests."],
+["An engineering student somewhere opens it the night before an exam and gets the right answer. They leave a review, and it isn't from a friend.","Show it to 5 classmates and note where they get stuck."],
+["It's the first of the month at my desk in Turin. This work is steady now, and I already know what I'm working on next month.","List the evaluation work I've done and pick the best examples to show."],
+["The printer is running, and three packed orders are waiting by the door.","Take better photos of my best-selling item."],
+["I refresh the exam page and the last exam of the year says passed. I close the laptop and go out for a pizza.","Pick one exam and solve one old question."]]};
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('hint').hidden=false;$('hint').textContent='Storage unavailable. Changes last for this session.'}}
+const icons=[
+'M-13 -12V12H14 M-7 6V-2H-4V6Z M0 6V-10H3V6Z M7 6V-6H10V6Z',
+'M-6 -15H6Q10 -15 10 -11V11Q10 15 6 15H-6Q-10 15 -10 11V-11Q-10 -15 -6 -15ZM-6 -10H6V-5H-6ZM-6 1H-2M-4 -1V3M2 1H6M-6 6L-2 10M-2 6L-6 10M2 6H6M2 9H6',
+'M-16 5H16M-13 5V14M13 5V14M-8 1V-11H9V1ZM-11 1H12L10 4H-9ZM-16 0V-5H-12V0',
+'M-12 13V-13H12V13ZM-12 -7H12M-4 -7V-2L0 1 4 -2V-7M-8 8H8M-5 8V5H5V8M-12 10H12',
+'M-11 13L-5 -14Q8 -12 15 0ZM-6 -9Q5 -8 10 2M-2 -2a2 2 0 1 0 .1 0M-5 5h.2M4 0h.2'];
+const pt=(r,a)=>[r*Math.cos(a*rad),r*Math.sin(a*rad)],xy=(r,a)=>pt(r,a).map(v=>v.toFixed(3)).join(',');
+function profile(n){
+ const r=n*2.5,base=r*Math.cos(20*rad),root=r-6.25,tip=r+4.65;
+ function inv(t){let a=Math.acos(base/t);return (Math.tan(a)-a)/rad}
+ const half=t=>90/n+inv(r)-inv(t)-.64/r/rad;
+ let d='';
+ for(let k=0;k<n;k++){
+ let a=k*360/n;
+ for(let s of [-1,1]){
+ let side=[xy(root,a+s*(half(base)+.65/r/rad))];
+ for(let j=0;j<=9;j++){let t=base+(tip-base)*j/9;side.push(xy(t,a+s*half(t)))}
+ if(s>0)side.reverse();
+ d+=(d?'L':'M')+side.join('L');
+ }}
+ return d+'Z'
+}
+const circle=(r,fill,stroke='none',w=.5)=>'<circle r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+function gear(n,i){
+ let r=n*2.5,h=r*.47,p=profile(n),slots='',holes='',num=n>=28?8:6;
+ for(let k=0;k<num;k++){
+ let a=360*k/num,l=h+4,u=r-12,f=a+5,g=a+360/num-5;
+ slots+='M'+xy(l,f)+'L'+xy(u,f)+'A'+u+' '+u+' 0 0 1 '+xy(u,g)+'L'+xy(l,g)+'A'+l+' '+l+' 0 0 0 '+xy(l,f)+'Z';
+ holes+='<g transform="rotate('+a+') translate('+(r-9)+' 0)">'+circle(1.35,'#623b1a','#ffe2a2')+circle(.85,'url(#bolt)')+'</g>';
+ }
+ let crank=i===1?'<g transform="rotate(-45)"><rect x="20" y="-4" width="25" height="9" rx="4" fill="#46240e"/><rect x="20" y="-5" width="25" height="8" rx="4" fill="url(#brass)" stroke="#875024"/><g transform="translate(40 -1)">'+circle(8,'#2b1d13','#ffdf99',1)+circle(6.6,'url(#bolt)')+circle(3.9,'#301d14','#ffe5ab')+'</g></g>':'';
+ return `<g class="gear" tabindex="0" role="button" aria-label="${names[i]}" data-i="${i}">
+ ${circle(r+4.7,'transparent')}
+ <g class="rotor"><path d="${p+slots}" fill-rule="evenodd" transform="translate(0 3)" fill="#030d17" filter="url(#shadow)" opacity=".72"/>
+ <path d="${p+slots}" fill-rule="evenodd" transform="translate(0 .55)" fill="#78461f" stroke="#412815" stroke-width=".25"/>
+ <path class="rim" d="${p+slots}" fill-rule="evenodd" fill="var(--metal,url(#brass))" stroke="#ffe0a0" stroke-linejoin="round" stroke-width=".55"/>
+ ${circle(r-6.9,'none','#885624',.55)+circle(r-7.6,'none','#ffe9ac',.42)+holes}
+ ${circle(h+3,'var(--metal,url(#brass))','#ffdda0')+circle(h+1,'none','#86521e',.8)+circle(h,'var(--core,url(#hub))','#fff0ba',.75)+circle(h-2.4,'none','#c99d5c',.48)}
+ ${crank}</g><path d="${icons[i]}" transform="scale(${h/22})" fill="none" stroke="var(--ink,#ffda94)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></g>`
+}
+const portrait=matchMedia('(max-aspect-ratio: 1/1),(max-width:680px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let pos,base,rotors,ratio=[-20/28,1,-20/32,-20/24,20/18];
+function layout(){
+ let m=portrait.matches;
+ pos=[];base=[];pos[1]=[0,0];base[1]=0;
+ function mesh(i,j,t){
+ let [x,y]=pt(2.5*(z[i]+z[j]),t);
+ pos[j]=[pos[i][0]+x,pos[i][1]+y];base[j]=t+180-180/z[j]+(t-base[i])*z[i]/z[j]
+ }
+ mesh(1,0,m?232:204);mesh(1,2,m?317:114);mesh(1,3,m?50:-21);mesh(3,4,m?143:32);
+ $('board').setAttribute('viewBox',m?'-160 -247 355 540':'-304 -148 656 371');
+ let labels=m?[[-77,-212,0],[ -69,6,-1],[94,-200,0],[120,192,0],[-12,248,0]]:
+ [[-214,-73,-1],[0,-92,0],[-166,145,-1],[168,-116,1],[259,51,1]];
+ let art='',words='';
+ pos.forEach(([x,y],i)=>{
+ let r=z[i]*2.5+5;
+ art+=`<g transform="translate(${x} ${y})"><g stroke="#87c4ef" opacity=".38" stroke-width=".45" fill="none"><circle r="${r+6}" stroke-dasharray="2 3"/><path d="M${-r-13} 0H${r+13}M0 ${-r-13}V${r+13}"/></g></g>`;
+ let [tx,ty,s]=labels[i],ex=tx-s*6,ey=ty+(s?0:ty>y?-14:10);
+ let a=Math.atan2(ey-y,ex-x)/rad,[dx,dy]=pt(r+6,a);
+ let lines=i===4&&!m?['Mechanical','engineering']:[names[i]];
+ words+=`<g class="name" data-i="${i}" fill="#fdf5df"><path d="M${x+dx} ${y+dy}L${ex} ${ey}" stroke="#eec78a" stroke-width=".78"/><circle cx="${ex}" cy="${ey}" r="1.9" fill="#ffd38d"/><text font-weight="500" font-size="${m?14:12}" x="${tx}" y="${ty+3.5}" text-anchor="${['end','middle','start'][s+1]}">${lines.map((l,j)=>'<tspan x="'+tx+'" dy="'+(j*14)+'">'+l+'</tspan>').join('')}</text></g>`
+ });
+ $('drawing').innerHTML=art+pos.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')">'+gear(z[i],i)+'</g>').join('')+words;
+ rotors=document.querySelectorAll('.rotor');update();paint()
+}
+function paint(){rotors.forEach((g,i)=>g.setAttribute('transform','rotate('+(base[i]+state.turn*ratio[i])+')'))}
+function update(){let k=state.done.filter(Boolean).length;$('count').textContent=k+' / 5';$('bars').innerHTML='<i class="on"></i>'.repeat(k)+'<i></i>'.repeat(5-k);rotors.forEach((g,i)=>g.parentNode.classList.toggle('done',state.done[i]))}
+layout();portrait.onchange=layout;
+let drag=null,selected,burst=null,last=0,frame=0;
+function play(now){
+ frame=0;if(reduce.matches||drag)return;
+ if(burst){let t=Math.min(1,(now-burst.time)/3000);state.turn=burst.start+burst.delta*(1-Math.cos(t*Math.PI))/2;if(t===1){burst=null;persist()}}
+ else if(state.done.every(Boolean)){state.turn+=Math.min(50,now-last)*.006}
+ else return;
+ paint();last=now;frame=requestAnimationFrame(play)
+}
+function run(){if(!frame){last=performance.now();frame=requestAnimationFrame(play)}}
+run();reduce.onchange=()=>{burst=null;run()};
+$('hint').hidden=state.seen;
+function seen(){state.seen=true;$('hint').hidden=true;persist()}
+$('help').onclick=()=>{$('hint').hidden=!$('hint').hidden};
+$('reset').onclick=()=>{burst=null;state.turn=0;paint();persist();run()};
+function angle(e,i){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse());return Math.atan2(p.y-pos[i][1],p.x-pos[i][0])/rad}
+const board=$('board');
+board.onpointerdown=e=>{
+ let g=e.target.closest('.gear');if(!g||drag||e.button)return;
+ let i=+g.dataset.i;burst=null;g.focus({preventScroll:true});board.setPointerCapture(e.pointerId);drag={id:e.pointerId,i,a:angle(e,i),x:e.clientX,y:e.clientY}
+};
+board.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ let d=drag;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;
+ d.moved=true;let a=angle(e,d.i);state.turn+=((a-d.a+540)%360-180)/ratio[d.i];d.a=a;paint()
+};
+board.onpointerup=board.onpointercancel=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ let d=drag;drag=null;seen();if(!d.moved&&e.type==='pointerup')openCard(d.i);run()
+};
+board.onclick=e=>{let l=e.target.closest('.name');if(l)openCard(+l.dataset.i)};
+board.onkeydown=e=>{
+ let g=e.target.closest('.gear');if(!g)return;let i=+g.dataset.i;
+ if(e.key.startsWith('Arrow')){e.preventDefault();burst=null;state.turn+=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*180/z[i]/ratio[i];paint();seen()}
+ if(['Enter',' '].includes(e.key)){e.preventDefault();openCard(i)}
+};
+function editing(on){
+ ['story','action','done'].forEach(id=>$(id).hidden=on);
+ ['scene','step','save'].forEach(id=>$(id).hidden=!on);
+ $('edit').textContent=on?'Cancel':'Edit';
+ if(on){[$('scene').value,$('step').value]=state.texts[selected];$('scene').focus()}
+}
+function openCard(i){
+ seen();selected=i;$('heading').textContent=names[i];[$('story').textContent,$('action').textContent]=state.texts[i];$('done').textContent=state.done[i]?'✓ Undo January step':'January step done';editing(false);$('card').showModal()
+}
+$('edit').onclick=()=>editing($('scene').hidden);
+$('save').onclick=()=>{state.texts[selected]=[$('scene').value,$('step').value];persist();openCard(selected)};
+$('close').onclick=()=>$('card').close();
+$('card').onclick=e=>{if(e.target!==$('card'))return;const b=$('card').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('card').close()};
+$('done').onclick=()=>{
+ let i=selected;state.done[i]=!state.done[i];update();persist();$('card').close();
+ burst=state.done[i]&&!reduce.matches?{start:state.turn,time:performance.now(),delta:90/ratio[i]}:null;run()
+};
+addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+</script></body></html>
