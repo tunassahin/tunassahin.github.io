@@ -51,20 +51,20 @@ The tests also check the tasks themselves. Every text answer has to match a sepa
 
 Twelve sketches are enough to show the idea and too few for a benchmark. **SketchBench** generates as many beams as you want from a seed. Each one comes in three variants with the same text prompt. The original is as generated. In the perturbed one, a load is moved and changed so that both answers shift by more than 10 %. The distractor is the original plus a note with the section, the material and Young's modulus. The beam is statically determinate, so none of these can change its reactions or bending moments. A model that uses them anyway has been distracted.
 
+That gives a second number next to the perturbation gap: the distractor drop, the accuracy on originals minus the accuracy on distractors. The size and the seed determine the whole set, so anyone can generate the public one again with the same beams and answers. For a held-out set I use a seed that I don't publish.
+
+A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply. A reply only counts if it ends with an `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again. The report gives 95 % intervals that take into account that three variants of a beam are not three independent observations. It also sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. I only publish real runs.
+
 <figure>
   <img src="/assets/projects/sketchbench-variants.png" alt="The same beam task in three variants: original, perturbed with one load changed, and with a distractor note listing section, material and modulus" width="704" height="1236" loading="lazy" style="max-width:520px">
   <figcaption>One SketchBench task in its three variants. The distractor has the same answers as the original.</figcaption>
 </figure>
 
-That gives a second number next to the perturbation gap: the distractor drop, the accuracy on originals minus the accuracy on distractors. The size and the seed determine the whole set, so anyone can generate the public one again with the same beams and answers. For a held-out set I use a seed that I don't publish.
-
-A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply. A reply only counts if it ends with an `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again. The report gives 95 % intervals that take into account that three variants of a beam are not three independent observations. It also sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. I only publish real runs.
-
 ## The first model: 297 of 300
 
 On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a small, fast model, on its free tier.
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/sketchbench-results.png" alt="Accuracy of Gemini 3.5 Flash-Lite: 99 % on originals, 100 % on perturbed figures, 98 % with a distractor note, with 95 % intervals" width="1650" height="435" loading="lazy">
   <figcaption>Both numbers within 2 %. Bars are 95 % intervals over the 100 beams.</figcaption>
 </figure>

@@ -49,7 +49,7 @@ It can also find the fastest move. Inverse dynamics along the path gives the tor
 <p class="eq-note">What is left when the model is right: a damped spring for the error e.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/arm-controllers.png" alt="Left: the tip's path for PID and computed torque. Middle: tip error over time when the controller knows the payload. Right: the same when it thinks the gripper is empty" width="1320" height="470" loading="lazy">
   <figcaption>The same 0.6 s move with 1.5 kg in the gripper. The error scale is logarithmic.</figcaption>
 </figure>

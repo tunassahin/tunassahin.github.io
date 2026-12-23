@@ -48,7 +48,7 @@ For loads that aren't regular, rainflow counting (ASTM E1049-85) splits the hist
 <p class="eq-note">Palmgren–Miner: failure is expected when the summed damage reaches 1.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/fatigue-criteria.png" alt="Haigh diagram with four mean-stress criteria, and a rainflow count of a variable-amplitude load history" width="1340" height="565" loading="lazy">
   <figcaption>Left: the four mean-stress criteria for the example shaft, with its operating point at Goodman n = 1.5. Right: the same shaft under a variable load with rare overloads. Only the cycles past the mean-corrected threshold do any damage.</figcaption>
 </figure>

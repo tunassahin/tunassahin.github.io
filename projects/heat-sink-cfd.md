@@ -48,7 +48,7 @@ For a 50 × 50 mm heat sink with fins at 340 K and air at 300 K:
 | 10 Pa | **1.73 mm** | 1.54 mm | 29 | 2.8 % |
 | 20 Pa | **1.47 mm** | 1.30 mm | 34 | 2.7 % |
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/heat-sink-study.png" alt="Heat removed versus fin gap for three fan pressures, with the CFD optimum and the scaling estimate; validation of friction and Nusselt number" width="1320" height="528" loading="lazy">
   <figcaption>Left: heat removed vs. fin gap for three fan pressures, with the CFD optimum (●) and the Bejan &amp; Sciubba estimate. Right: local friction and Nusselt number converge to the exact fully developed values.</figcaption>
 </figure>

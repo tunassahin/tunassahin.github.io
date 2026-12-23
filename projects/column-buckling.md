@@ -45,7 +45,7 @@ The check uses finite elements: Euler–Bernoulli beam elements with an elastic 
 <p class="eq-note">The FEM check: buckling loads are the eigenvalues, mode shapes the eigenvectors.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/column-curve.png" alt="Column curve for AISI 1018 with Euler, Johnson and secant curves, and the first buckling modes for four end conditions" width="1320" height="506" loading="lazy">
   <figcaption>Left: the column curve, with secant curves for three eccentricity ratios. Right: first buckling modes from the FEM, with the K factors it recovers.</figcaption>
 </figure>

@@ -60,7 +60,7 @@ For the inviscid part I used a Kármán–Trefftz airfoil, whose pressure distri
 | Turbulent flat-plate drag, Re = 10⁷ | Prandtl | −4 % |
 | NACA 0012 drag, 0°, Re = 6 × 10⁶ | Abbott & von Doenhoff ≈ 0.0057 | 0.0061 (+7 %) |
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/airfoil-validation.png" alt="Validation plots: panel method against the exact Kármán–Trefftz solution, lift error against panel count, and flat-plate drag against Blasius and Prandtl" width="1950" height="572" loading="lazy">
   <figcaption>Left: the panel method against the exact Kármán–Trefftz pressure distribution. Middle: the lift error falls with panel count at an observed order of about 1.9. Right: flat-plate skin-friction drag against Blasius (laminar) and Prandtl (turbulent).</figcaption>
 </figure>

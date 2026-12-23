@@ -1,0 +1,29 @@
+{%- comment -%} Puts every h2 section of the page in its own box, so that wide screens can set it in two columns.
+  cols: long text, two columns · half: two short sections side by side · lead: a short one on its own, heading left · try: something to use · side: something to use on the right {%- endcomment -%}
+{%- assign parts = content | split: "<h2" -%}
+{%- assign paired = false -%}
+{%- for part in parts -%}
+{%- assign kind = "cols" -%}
+{%- if part contains "data-calc" -%}{%- assign kind = "try" -%}
+{%- elsif part contains 'class="phone"' -%}{%- assign kind = "side" -%}
+{%- else -%}
+  {%- assign words = part | strip_html | number_of_words -%}
+  {%- unless part contains "<figure" or part contains "eqs" or part contains 'class="play' or part contains "<img" or words > 170 -%}{%- assign kind = "short" -%}{%- endunless -%}
+{%- endif -%}
+{%- if kind == "short" -%}
+  {%- if paired -%}{%- assign kind = "half" -%}{%- assign paired = false -%}
+  {%- else -%}
+    {%- assign kind = "lead" -%}
+    {%- unless forloop.first or forloop.last -%}
+      {%- assign next = parts[forloop.index] -%}
+      {%- assign words = next | strip_html | number_of_words -%}
+      {%- unless next contains "data-calc" or next contains 'class="phone"' or next contains "<figure" or next contains "eqs" or next contains 'class="play' or next contains "<img" or words > 170 -%}{%- assign kind = "half" -%}{%- assign paired = true -%}{%- endunless -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if forloop.first -%}{%- assign rest = part | strip -%}{%- if rest != "" %}
+<div class="ps intro {{ kind }}">{{ part }}</div>
+{%- endif -%}{%- else %}
+<div class="ps {{ kind }}"><h2{{ part }}</div>
+{%- endif -%}
+{%- endfor %}

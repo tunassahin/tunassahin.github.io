@@ -608,3 +608,103 @@ h1, h2, h3 { text-wrap: balance; }
 [data-fun] .nest-buttons { margin-top: 14px; }
 @media (prefers-color-scheme: dark) { .state.real { color: #5cbf72; border-color: #5cbf72; } .p-wave { stroke: #6aa5e8; } }
 @media (max-width: 640px) { .gold-pair { grid-template-columns: 1fr; } .fun-in label:last-child { grid-column: 1 / -1; } }
+
+/* ---------- wide screens: use the width (Dec 2026) ----------
+   Text is set in two columns, calculators have the inputs left and the result right, lists sit side by side.
+   The boxes come from _includes/sections.html. Below 1100px the page is one column, as before. */
+@media (min-width: 1100px) {
+  :root { --page: clamp(1040px, 87vw, 1360px); --gap: 64px; }
+  .wrap, .article { max-width: var(--page); }
+  .article { padding-top: 56px; }
+
+  /* page head: title left, the rest right */
+  .art-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); align-items: end; margin-bottom: 44px; }
+  .art-head > div > :last-child { margin-bottom: 0; }
+  .art-head .project-links { margin: 0; }
+  .art-head .facts { grid-template-columns: 1fr 1fr; }
+  .art-head .facts div:nth-child(even) { border-right: 0; } .art-head .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .art-head.game { align-items: center; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .art-head .play { margin: 0; }
+
+  /* sections */
+  .prose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); font-size: 17.5px; line-height: 1.65; }
+  .ps { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 34px 0 22px; min-width: 0; }
+  .ps.half { grid-column: auto; }
+  .prose .ps > h2 { margin: 0 0 16px; }
+  .ps.cols { columns: 2; column-gap: var(--gap); }
+  .ps.cols > h2, .ps.cols > h3, .ps.cols > .wide, .ps.cols > .pair, .ps.cols > .play, .ps.cols > .eqs { column-span: all; }
+  .ps.cols > .wide, .ps.cols > .pair, .ps.cols > .play, .ps.cols > .eqs { margin: 20px 0 28px; }
+  .ps.cols > figure, .ps .eqs, .ps table, .ps pre, .ps blockquote, .ps li { break-inside: avoid; }
+  .ps.cols > h3 { margin: 10px 0 10px; }
+  /* equation left, its explanation right */
+  .ps .eqs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .ps .eqs .eq { grid-column: 1; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .ps .eqs .eq-note { grid-column: 2; align-content: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .ps .eqs .eq:nth-last-child(2), .ps .eqs .eq:last-child, .ps .eqs .eq-note:last-child { border-bottom: 0; }
+  /* a figure that stands alone under the equations: caption on its right */
+  .ps.cols > .eqs ~ figure:not(.wide) { column-span: all; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 28px; align-items: end; margin: 0 0 28px; }
+  .ps.cols > .eqs ~ figure:not(.wide) > img { grid-column: 1; } .ps.cols > .eqs ~ figure:not(.wide) > figcaption { margin: 0; }
+  .ps p { orphans: 3; widows: 3; }
+  .ps.lead { position: relative; padding-left: calc(50% + var(--gap) / 2); }
+  .ps.lead > h2 { position: absolute; left: 0; top: 34px; width: calc(50% - var(--gap) / 2); }
+  .ps.lead:not(:has(> h2)) { padding-left: 0; }
+  .ps.try > p { max-width: 78ch; }
+  .ps.side { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: var(--gap); }
+  .ps.side > * { grid-column: 1; }
+  .ps.side > .play, .ps.side > .phone { grid-column: 2; grid-row: 1 / span 7; align-self: start; margin-top: 4px; }
+  .ps.side > .why { margin-top: 0; }
+  .project-end { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .errata-end { grid-column: 1 / -1; }
+
+  /* calculators: inputs left, result right */
+  .calc { padding: 26px 28px 16px; }
+  .ps .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr; column-gap: 36px; align-items: start; }
+  .ps .calc > * { grid-column: 1; min-width: 0; }
+  .ps .calc > .calc-figure:not(:where(.calc-figure ~ .calc-figure)), .ps .calc > .calc-view, .ps .calc > .nest-view, .ps .calc > div:not([class]) { grid-column: 2; grid-row: 1 / span 9; margin-top: 0; }
+  /* these have many results: inputs and picture side by side, results below them */
+  .ps :is([data-calc="fatigue"], [data-calc="dxf"], [data-calc="stl"], [data-calc="buckling"]) > .calc-out { grid-column: 1 / -1; grid-row: 2; }
+  .ps :is([data-calc="fatigue"], [data-calc="dxf"], [data-calc="stl"], [data-calc="buckling"]) > :is(.calc-figure, .calc-view) { grid-row: 1; }
+  .ps [data-calc]:is([data-calc="fatigue"], [data-calc="dxf"], [data-calc="stl"], [data-calc="buckling"]) > .calc-out .calc-results { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+  .ps [data-calc="buckling"][data-calc] > .calc-out .calc-results { grid-template-columns: repeat(4, 1fr); }
+  .ps .calc .calc-results + * { margin-top: 16px; }
+  /* the longer ones: their result box is opened up, so each part can go where there is room */
+  .ps :is([data-calc="gcode"], [data-calc="stock"], [data-calc="tolerance"], [data-calc="schedule"], [data-calc="arm"]) > div:not([class]) { display: contents; }
+  .ps [data-calc="gcode"] > :is(.calc-grid, .calc-drop) { grid-column: 1 / -1; }
+  .ps [data-calc="gcode"] > .calc-grid { grid-template-columns: repeat(6, 1fr); margin-bottom: 16px; }
+  .ps [data-calc="gcode"] > div:not([class]) > * { grid-column: 1; min-width: 0; }
+  .ps [data-calc="gcode"] > div:not([class]) > .calc-figure:has(.gcode-path) { grid-column: 2; grid-row: 3 / span 7; }
+  .ps [data-calc="stock"] > :is(.calc-grid, .stock-past) { grid-column: 1 / -1; }
+  .ps [data-calc="stock"] > .calc-grid { grid-template-columns: repeat(5, 1fr); }
+  .ps [data-calc="stock"] > div:not([class]) > * { grid-column: 1 / -1; min-width: 0; }
+  .ps [data-calc="stock"] > div:not([class]) > .calc-results { grid-column: 1; grid-row: 3; } .ps [data-calc="stock"] > div:not([class]) > .table-wrap { grid-column: 2; grid-row: 3; }
+  .ps [data-calc="stock"] > div:not([class]) > .calc-figure { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 36px; }
+  .ps [data-calc="tolerance"] { grid-template-columns: minmax(610px, 3fr) minmax(0, 2fr); }
+  .ps [data-calc="tolerance"] > div:not([class]) > * { min-width: 0; }
+  .ps [data-calc="tolerance"] > div:not([class]) > .calc-results { grid-column: 2; grid-row: 1 / span 2; } .ps [data-calc="tolerance"] > div:not([class]) > p { grid-column: 2; grid-row: 3; }
+  .ps [data-calc="tolerance"] > div:not([class]) > .calc-figure { grid-column: 1; grid-row: 4; } .ps [data-calc="tolerance"] > div:not([class]) > .calc-table { grid-column: 2; grid-row: 4; }
+  .ps [data-calc="schedule"] > div:not([class]) > * { grid-column: 1 / -1; min-width: 0; }
+  .ps [data-calc="schedule"] .calc-results { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .ps [data-calc="schedule"] > div:not([class]) > .table-wrap { grid-column: 2; grid-row: 1 / span 4; }
+  .ps [data-calc="nest"] > div:not([class]) { grid-column: 1; grid-row: 2; } .ps [data-calc="nest"] > .nest-view { grid-row: 1 / span 2; }
+  .ps [data-calc="nest"] > .calc-note ~ div:not([class]) { grid-column: 2; grid-row: 3 / span 7; }
+  .ps [data-calc="arm"] > .calc-note { grid-column: 1 / -1; }
+  .ps [data-calc="arm"] > .arm-layout { display: contents; }
+  .ps [data-calc="arm"] .arm-view { grid-column: 1; grid-row: 2 / span 3; } .ps [data-calc="arm"] .arm-side { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; align-items: start; }
+  .ps [data-calc="arm"] > .arm-move { grid-column: 2; grid-row: 3; grid-template-columns: 1fr 1fr; margin: 0; } .ps [data-calc="arm"] > .calc-btn { grid-column: 2; grid-row: 4; }
+  .ps [data-calc="arm"] > div:not([class]) > :is(.calc-results, .table-wrap) { grid-column: 1; min-width: 0; } .ps [data-calc="arm"] > div:not([class]) > .calc-figure { grid-column: 2; grid-row: 5 / span 5; }
+
+  /* lists and cards */
+  .sec-head { grid-template-columns: 1fr; gap: 14px; }
+  .sec-label { padding-top: 0; }
+  h2 { font-size: 36px; }
+  .projects, .services { grid-template-columns: repeat(3, 1fr); }
+  .card.wide { grid-column: auto; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; }
+  .posts li, .posts li:last-child { border: 0; border-top: 1px solid var(--line); }
+  .posts a { grid-template-columns: 1fr; gap: 8px; padding: 18px 0 34px; }
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+  .timeline li, .timeline li:last-child { border: 0; border-top: 1px dashed var(--line); grid-template-columns: 150px 1fr; }
+  #play .sec-head > div:last-child { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; column-gap: var(--gap); }
+  #play .sec-head > div:last-child > * { grid-column: 1; } #play .sec-head > div:last-child > .play { grid-column: 2; grid-row: 1 / span 2; }
+  #education .timeline { grid-template-columns: repeat(3, 1fr); column-gap: 36px; } #education .timeline li { grid-template-columns: 1fr; gap: 4px; }
+}

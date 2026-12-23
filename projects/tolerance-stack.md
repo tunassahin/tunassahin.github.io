@@ -39,7 +39,7 @@ It also works the other way round. Give it the band the gap must stay in, and it
 <p class="eq-note">The ISO 286 tolerance unit, from the geometric mean D of the size range.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/tolerance-stack.png" alt="Monte Carlo histograms of the axial play before and after re-centring, with worst-case and RSS bands, and each part's share of the band and of the variance" width="1320" height="506" loading="lazy">
   <figcaption>200 000 assemblies of the worked example, as drawn and with the housing depth re-centred, and where the play comes from.</figcaption>
 </figure>

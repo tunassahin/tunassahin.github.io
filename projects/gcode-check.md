@@ -40,7 +40,7 @@ The run time comes from Grbl's planner model. Arcs become chords with at most 0.
 <p class="eq-note">The backward and forward passes over segment lengths L<sub>i</sub>.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/gcode-speed.png" alt="A gear outline coloured by the planned speed, and the planned speed along the first 40 mm of the cut, far below the programmed feed" width="1320" height="528" loading="lazy">
   <figcaption>A gear outline for a laser, exported as 0.2 mm segments. Programmed at 6000 mm/min, it never gets above about 2600.</figcaption>
 </figure>

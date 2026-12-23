@@ -21,7 +21,7 @@ facts:
 
 A square box full of fluid, with its lid sliding sideways at constant speed. The geometry is as simple as it gets, but the flow has a main vortex, small eddies in the corners and steep gradients near the lid. Ghia, Ghia & Shin published very accurate centreline velocities for it in 1982, and people still test new solvers with them.
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/cavity-re100.png" alt="Lid-driven cavity at Re = 100: speed contours with streamlines around the primary vortex, and the vertical-centreline velocity profile on top of Ghia et al.'s points" width="1210" height="506" loading="lazy">
   <figcaption>Re = 100 on a 65 × 65 grid. Left: speed and streamlines, with the primary vortex and the two corner eddies. Right: the horizontal velocity along the vertical centreline against Ghia et al.'s points. GitHub Actions regenerates the figure on every change to the solver.</figcaption>
 </figure>

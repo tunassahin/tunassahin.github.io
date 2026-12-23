@@ -48,7 +48,7 @@ Every case runs on 32², 64², 128² and 256² grids, and each finer grid starts
 
 At Ra = 10⁶ the extrapolated value is closer to Le Quéré's (1991) high-accuracy spectral result (0.02 % off) than to the 1983 benchmark, which carries its own discretisation error. Ra = 10⁷ is outside the original benchmark, and there the result is within 0.04 % of Le Quéré.
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/convection-study.png" alt="Nusselt number against Rayleigh number, and error against grid spacing showing second-order convergence" width="1430" height="550" loading="lazy">
   <figcaption>Nusselt number against Rayleigh number, and the error against grid spacing: the solver converges at its design order of 2.</figcaption>
 </figure>

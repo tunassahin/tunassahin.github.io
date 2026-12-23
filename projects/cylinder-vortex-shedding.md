@@ -21,7 +21,7 @@ facts:
 
 Behind a cylinder at Re = 100 the wake doesn't stay still: vortices peel off one side and then the other, the von Kármán street. The cylinder feels it as a lift force that swings back and forth and a drag that pulses at twice that rate. It is hard to get the frequency, the lift and the drag right at the same time, and Schäfer & Turek (1996) made a benchmark out of it.
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/vortex-vorticity.png" alt="Vorticity field behind a cylinder in a channel, showing the alternating vortex street" width="1210" height="286" loading="lazy">
   <figcaption>Vorticity at Re = 100: the von Kármán street. GitHub Actions regenerates the figure on every change to the solver.</figcaption>
 </figure>

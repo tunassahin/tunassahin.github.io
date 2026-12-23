@@ -14,18 +14,27 @@ image: /assets/covers/engineering-ai-evals.jpg
 {% include nav.html %}
 <main>
   <article class="article project">
+    <header class="art-head game">
+    <div>
     <p class="eyebrow" style="margin:0 0 10px">You against the machine</p>
     <h1>Read the beam</h1>
     <p class="dek">Five drawings. Say what the support carries, then see what an AI model answered to the same beam.</p>
+    </div>
     <div class="play" data-play><p>The game needs JavaScript.</p></div>
+    </header>
     <div class="prose">
+      <div class="ps side">
       <h2>Now move it yourself</h2>
       <p>Everything in the game comes down to this picture. Drag the load and watch who carries it.</p>
       <div class="play drag" data-drag><p>This needs JavaScript.</p></div>
+      </div>
+
+      <div class="ps lead">
       <h2>Where the answers come from</h2>
       <p>The beams are from SketchBench, my open test of whether AI models read engineering drawings. The model saw a picture and the same text every time, with no numbers in the text. Its answers here were recorded earlier and I haven't edited them. The correct ones are computed from equilibrium.</p>
       <p>The wrong options are the mistakes people make on paper: taking the other support, reading a chained dimension as a distance from A, leaving out a load.</p>
       <p><a href="/projects/engineering-ai-evals/">How the test works, and the full result →</a></p>
+      </div>
     </div>
   </article>
 </main>

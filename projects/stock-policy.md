@@ -49,7 +49,7 @@ The simulation goes day by day, with random demand that is never negative, rando
 <p class="eq-note">What the reorder point has to cover: the demand during the lead time L, and the undershoot, the part by which the stock has already dropped below s when someone looks.</p>
 </div>
 
-<figure>
+<figure class="wide">
   <img src="/assets/projects/stock-policy.png" alt="Left: half a year of stock for 3 mm steel sheet. Right: the fill rate promised by the textbook formula, by the corrected formula, and reached in simulation, for each reorder point" width="1320" height="480" loading="lazy">
   <figcaption>The dots are 1000 simulated years each. They follow the corrected formula, not the textbook one.</figcaption>
 </figure>
