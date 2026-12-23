@@ -548,6 +548,7 @@ h1, h2, h3 { text-wrap: balance; }
   .prose h2.fold button::after { content: "+"; font: 400 24px/1 var(--mono); color: var(--accent); }
   .prose h2.fold button[aria-expanded="true"]::after { content: "–"; }
   .fold-body { padding: 4px 0 18px; }
+  .fold-body[hidden] { padding: 0 !important; }
 }
 /* phones: number fields two by two, everything else full width */
 @media (max-width: 640px) {
@@ -555,4 +556,34 @@ h1, h2, h3 { text-wrap: balance; }
   .calc fieldset > * { grid-column: 1 / -1; min-width: 0; }
   .calc fieldset > .calc-field:not(:has(select)) { grid-column: auto; }
   .calc-label { font-size: 13.5px; line-height: 1.3; }
+}
+
+/* ---------- all answers as a map, and the beam to drag (assets/js/play.js) ---------- */
+.map { min-height: 0; }
+.map-name { font-size: 14.5px; color: var(--muted); margin: 0 0 6px !important; } .map-name b { color: var(--ink); font-weight: 600; }
+.map-row { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; margin: 0 0 16px; }
+.map-row button { appearance: none; border: 0; padding: 0; aspect-ratio: 1; min-width: 0; border-radius: 2px; background: #7fa88a; cursor: pointer; }
+.map-row button:hover { background: var(--ink); }
+.map-row button.bad { background: var(--accent); }
+.map-row button[aria-pressed] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.map-show { border-top: 1px solid var(--line); padding-top: 14px; } .map-show .play-ai { margin: 10px 0 0 !important; }
+.drag { min-height: 0; } .drag-view { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.b-push { fill: #2f6db5; } .b-pusht { font-size: 13px; font-weight: 600; fill: #2f6db5; }
+.drag-say { min-height: 3em; }
+.drag-in { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .drag-in label { display: grid; gap: 2px; font-size: 14px; color: var(--muted); }
+.drag-in input { width: 100%; height: 28px; accent-color: var(--accent); }
+@media (prefers-color-scheme: dark) { .map-row button { background: #4f7a5b; } .b-push, .b-pusht { fill: #6aa5e8; } }
+@media (max-width: 640px) {
+  .map-row { grid-template-columns: repeat(20, 1fr); gap: 3px; }
+  .posts a { padding: 14px 0; } .posts p { font-size: 14.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .about { gap: 20px; } .about img { max-width: 200px; }
+  .fold button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; }
+  .fold button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fold button::after { content: "+"; font: 400 24px/1 var(--mono); color: var(--accent); }
+  .fold button[aria-expanded="true"]::after { content: "–"; }
+  section.folded { padding: 0; } section.folded .sec-head { gap: 0; }
+  section.folded .sec-label { padding: 0; font-size: 14px; color: var(--ink); } section.folded .sec-label button { padding: 17px 0; }
+  .services { gap: 10px; } .service { padding: 0 18px; gap: 0; } .service h3.fold { font-size: 17px; } .service h3.fold button { padding: 14px 0; }
+  .service .fold-body { padding: 0 0 16px; } .service .fold-body > * + * { margin-top: 10px; }
+  .errata h2.fold time { margin-top: 3px; }
 }

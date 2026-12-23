@@ -25,11 +25,11 @@ def main(repo, run, name):
         raise SystemExit(f"read these replies and add them to SLIPS: {sorted(missing)}")
     beams = []
     for i, t in r.tasks.items():
-        if t.variant == "distractor" and i not in wrong:
-            continue                                   # the same beam as its original
         b = {"id": i, "span": t.span, "loads": [[l.p, l.x] for l in t.loads], "ai": r.rows[i]["parsed"]}
         if i in wrong:
-            b |= {"slip": SLIPS[i]} | ({"note": t.note} if t.note else {})
+            b |= {"slip": SLIPS[i]}
+        if t.note:
+            b["note"] = t.note
         beams.append(b)
     out = pathlib.Path(__file__).resolve().parents[1] / "assets/play/beams.json"
     data = {"model": name, "date": r.meta["finished"][:10], "right": sum(r.right.values()), "total": len(r.rows), "beams": beams}

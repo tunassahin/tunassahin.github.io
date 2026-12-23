@@ -67,7 +67,7 @@
       arrow(X(x), up ? 28 : 46, top - 4, "load");
       put("text", { x: X(x) + (left ? 5 : right ? -5 : 0), y: up ? 22 : 40, "text-anchor": left ? "end" : right ? "start" : "middle", class: "b-load" }, p + " kN");
     });
-    if (b.note) b.note.split("\n").forEach((t, i) => put("text", { x: 4, y: 12 + 14 * i, class: "b-note" }, t));
+    if (b.note) put("text", { x: 2, y: 9, class: "b-note" }, b.note.replace(/\n/g, " · "));
     const yd = top + 48, st = [0, ...b.loads.map((l) => l[1]), b.span];
     for (const x of st) put("line", { x1: X(x), x2: X(x), y1: yd - 6, y2: yd + 6, class: "b-dim" });
     put("line", { x1: X(0), x2: X(b.span), y1: yd, y2: yd, class: "b-dim" });
@@ -94,8 +94,8 @@
     let hard = false, first = true, seen = new Set(), round, k, mine, ai, view, last = null;
 
     const pick = (f) => {
-      let c = data.beams.filter((b) => f(b) && !seen.has(b.id));
-      if (!c.length) { seen = new Set(); c = data.beams.filter(f); }
+      let c = data.beams.filter((b) => f(b) && !seen.has(b.id) && (b.slip || !b.note));      // a noted drawing repeats its original
+      if (!c.length) { seen = new Set(); c = data.beams.filter((b) => f(b) && (b.slip || !b.note)); }
       const b = c[Math.floor(Math.random() * c.length)]; seen.add(b.id); return b;
     };
     function start(focus) {
@@ -178,9 +178,70 @@
     start(false);
   }
 
-  const go = () => document.querySelectorAll("[data-play]").forEach((box) => {
-    fetch("/assets/play/beams.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => mount(box, d))
-      .catch(() => { box.textContent = "The beams could not be loaded. Please reload the page."; });
-  });
-  go();
+  /* ---- all 300 answers as squares; a tap shows the drawing and what the model said ---- */
+  function map(box, data) {
+    const KINDS = [["Original", ""], ["One load changed", "-p"], ["With a note that doesn't matter", "-d"]];
+    const byId = Object.fromEntries(data.beams.map((b) => [b.id, b]));
+    const bases = data.beams.map((b) => b.id).filter((i) => !/-[pd]$/.test(i));
+    const show = el("div", { class: "map-show" });
+    let on = null;
+    function pick(id, cell) {
+      const b = byId[id], s = solve(b), right = near(b.ai[0], s.RB) && near(b.ai[1], s.Mmax);
+      if (on) on.removeAttribute("aria-pressed"); on = cell; cell.setAttribute("aria-pressed", "true");
+      show.replaceChildren(draw(b, s, box.clientWidth - 40, false),
+        el("p", { class: "play-ai", text: `${data.model}: ${num(b.ai[0])} kN and ${num(b.ai[1])} kN·m, ${right ? "both right." : `wrong. Correct: ${num(s.RB)} kN and ${num(s.Mmax)} kN·m. ${b.slip}`}` }));
+    }
+    box.textContent = "";
+    let firstWrong;
+    for (const [name, end] of KINDS) {
+      const row = el("div", { class: "map-row", role: "group", "aria-label": name });
+      let n = 0;
+      bases.forEach((base, i) => {
+        const b = byId[base + end], bad = !!b.slip; if (!bad) n++;
+        const c = el("button", { type: "button", class: bad ? "bad" : null, "aria-label": `Beam ${i + 1}, ${bad ? "wrong" : "right"}`, tabindex: bad || i === 0 ? null : "-1" });
+        c.addEventListener("click", () => pick(b.id, c)); row.append(c);
+        if (bad && !firstWrong) firstWrong = [b.id, c];
+      });
+      row.addEventListener("keydown", (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = d && (d > 0 ? document.activeElement.nextElementSibling : document.activeElement.previousElementSibling);
+        if (t) { e.preventDefault(); t.focus(); }
+      });
+      box.append(el("p", { class: "map-name" }, el("b", { text: name }), document.createTextNode(` ${n} of ${bases.length}`)), row);
+    }
+    box.append(show); if (firstWrong) pick(...firstWrong);
+  }
+
+  /* ---- a beam to drag: the load follows the pointer, everything else follows the load ---- */
+  function drag(box) {
+    const b = { span: 6, loads: [[10, 2]] };
+    const view = el("div", { class: "drag-view" }), say = el("p", { class: "drag-say" });
+    const size = el("input", { type: "range", min: 2, max: 20, step: 1, value: 10, "aria-label": "Load in kN" });
+    const pos = el("input", { type: "range", min: 0.1, max: 5.9, step: 0.1, value: 2, "aria-label": "Distance from A in m" });
+    const width = () => Math.max(280, Math.min(box.clientWidth - 40, 680));
+    function paint() {
+      const s = solve(b), x = b.loads[0][1];
+      const g = draw(b, s, width(), true), w = width(), X = (v) => 34 + v / b.span * (w - 68);
+      for (const [v, at, name] of [[s.RA, 0, "A"], [s.RB, b.span, "B"]]) {       // the supports push back in proportion
+        const h = 6 + 34 * v / 20, e = svg("rect", { x: X(at) - 5, y: 92 - h - 3, width: 10, height: h, class: "b-push" }); g.append(e);
+        const t = svg("text", { x: X(at), y: 92 - h - 9, "text-anchor": "middle", class: "b-pusht" }); t.textContent = num(v); g.append(t);
+      }
+      view.replaceChildren(g);
+      say.textContent = `A carries ${num(s.RA)} kN, B carries ${num(s.RB)} kN. ` + (Math.abs(x - 3) < 0.05 ? "In the middle they share it equally, and the bending is at its worst." : x < 3 ? "The load is nearer to A, so A carries more." : "The load is nearer to B, so B carries more.");
+    }
+    const set = (x) => { b.loads[0][1] = Math.min(5.9, Math.max(0.1, Math.round(x * 10) / 10)); pos.value = b.loads[0][1]; paint(); };
+    const move = (e) => { const r = view.getBoundingClientRect(), w = width(), shown = Math.min(r.width, 680), left = r.left + (r.width - shown) / 2; set(((e.clientX - left) / shown * w - 34) / (w - 68) * b.span); };
+    view.addEventListener("pointerdown", (e) => { view.setPointerCapture(e.pointerId); move(e); });
+    view.addEventListener("pointermove", (e) => { if (view.hasPointerCapture(e.pointerId)) move(e); });
+    pos.addEventListener("input", () => set(+pos.value));
+    size.addEventListener("input", () => { b.loads[0][0] = +size.value; paint(); });
+    box.textContent = "";
+    box.append(view, say, el("div", { class: "drag-in" }, el("label", {}, el("span", { text: "Where" }), pos), el("label", {}, el("span", { text: "How heavy" }), size)));
+    paint(); window.addEventListener("resize", paint);
+  }
+
+  document.querySelectorAll("[data-drag]").forEach(drag);
+  const boxes = [...document.querySelectorAll("[data-play], [data-map]")];
+  if (boxes.length) fetch("/assets/play/beams.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => boxes.forEach((box) => (box.hasAttribute("data-map") ? map : mount)(box, d)))
+    .catch(() => boxes.forEach((box) => { box.textContent = "The beams could not be loaded. Please reload the page."; }));
 })(typeof window !== "undefined" ? window : globalThis);

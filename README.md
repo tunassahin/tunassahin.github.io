@@ -57,4 +57,5 @@ The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/re
 - **What I got wrong** (`mistakes/`): add a correction here whenever a published number or tool turns out wrong.
 - The carousel on the home page holds six projects on purpose; all of them are in the grid below it.
 
+- **Answer map** (`data-map`) and **beam to drag** (`data-drag`) are in `play.js` too.
 - **Phones** (max 640 px): project cards are compact rows and the list starts with six; `assets/js/fold.js` closes the long technical sections of project pages until tapped. Desktop is unchanged.

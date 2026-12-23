@@ -90,11 +90,19 @@ On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a 
 It reads these drawings, and there is no sign that it answers from memory. The three mistakes are more interesting than the score:
 
 - **Twice it misread a 0.5 m dimension next to support B**, once by leaving it out and once by counting a step twice. Both times a 12 kN load ended up right on the support.
-- **Once it took a shortcut.** It called two loads "completely symmetrical" and split them equally. They were 1.5 m and 2 m from the ends.
+- **Once it took a shortcut.** In its own words: "This loading is completely symmetrical." The loads were 1.5 m and 2 m from the ends. Later in the same reply it wrote "Wait, let's re-verify the distances", read them correctly, and still kept the wrong reaction.
 
 It solved the same three beams in their other variants, so these are slips, not gaps in what it knows. And three errors are far too few to give a rate.
 
-**What this says about my benchmark: it is too easy.** A set that a small model solves to 99 % can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam. All [300 replies](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite) are in the repository.
+**What this says about my benchmark: it is too easy.** A set that a small model solves to 99 % can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam.
+
+### All 300 answers
+
+Every square is one drawing. Tap one to see it and what the model answered.
+
+<div class="play map" data-map><p>The map needs JavaScript.</p></div>
+
+Take the data and check me: [this page's file](/assets/play/beams.json) has every beam with the model's answer, and the [full replies](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite) are in the repository.
 
 Want to try the same beams? The three it got wrong are in there.
 

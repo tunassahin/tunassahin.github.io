@@ -1,25 +1,36 @@
-/* On phones, the longer technical sections of a project page start closed and open with a tap.
-   The first section and the ones with a calculator or a game stay open. Without JavaScript everything is open.
+/* On phones, long sections start closed and open with a tap. Without JavaScript everything is open.
+   - project pages: every section after the first, except the ones with something to try;
+   - sections marked data-fold (About) and the items of a data-fold-each list (Work with me).
    hidden="until-found" lets the browser's own page search still find the text, where it is supported. */
 (function () {
   "use strict";
   if (!window.matchMedia("(max-width: 640px)").matches) return;
-  const prose = document.querySelector(".project .prose");
-  if (!prose) return;
-  const live = !!prose.querySelector("[data-calc], [data-play]");
-  [...prose.querySelectorAll(":scope > h2")].forEach((h, i) => {
-    const body = document.createElement("div"); body.className = "fold-body";
-    let n = h.nextElementSibling; const parts = [];
-    while (n && n.tagName !== "H2") { parts.push(n); n = n.nextElementSibling; }
-    if (!parts.length) return;
-    const keep = i === 0 || parts.some((p) => p.matches("[data-calc], [data-play]") || p.querySelector("[data-calc], [data-play], .phone"));
-    if (keep || (!live && i === 1)) return;            // pages with nothing to try keep a second section open
-    h.after(body); body.append(...parts);
-    const b = document.createElement("button"); b.type = "button"; b.append(...h.childNodes);
-    h.append(b); h.classList.add("fold");
-    const set = (open) => { b.setAttribute("aria-expanded", open); if (open) body.removeAttribute("hidden"); else body.setAttribute("hidden", "until-found"); };
+
+  function fold(head, body, open) {
+    const b = document.createElement("button"); b.type = "button";
+    const text = document.createElement("span"); text.append(...head.childNodes); b.append(text);
+    head.append(b); head.classList.add("fold"); body.classList.add("fold-body");
+    const set = (on) => { b.setAttribute("aria-expanded", on); if (on) body.removeAttribute("hidden"); else body.setAttribute("hidden", "until-found"); };
     b.addEventListener("click", () => set(b.getAttribute("aria-expanded") !== "true"));
     body.addEventListener("beforematch", () => set(true));
-    set(!!location.hash && !!(h.matches(location.hash) || body.querySelector(location.hash)));
+    let here = null; try { here = location.hash && document.querySelector(location.hash); } catch (e) { /* not a selector */ }
+    set(!!open || !!(here && (here.contains(head) || body.contains(here))));
+  }
+
+  const TRY = "[data-calc], [data-play], [data-drag], [data-map], .phone";
+  const prose = document.querySelector(".project .prose");
+  if (prose) {
+    const live = !!document.querySelector(".project").querySelector("[data-calc], [data-play]");
+    [...prose.querySelectorAll(":scope > h2")].forEach((h, i) => {
+      const parts = []; let n = h.nextElementSibling;
+      while (n && n.tagName !== "H2" && !n.classList.contains("errata-end")) { parts.push(n); n = n.nextElementSibling; }
+      if (!parts.length || i === 0 || (!live && i === 1) || parts.some((p) => p.matches(TRY) || p.querySelector(TRY))) return;
+      const body = document.createElement("div"); h.after(body); body.append(...parts); fold(h, body);
+    });
+  }
+  document.querySelectorAll("section[data-fold]").forEach((s) => { s.classList.add("folded"); fold(s.querySelector(".sec-label"), s.querySelector(".sec-label").nextElementSibling); });
+  document.querySelectorAll("[data-fold-each] > *").forEach((x) => {
+    const h = x.querySelector("h3"), body = document.createElement("div");
+    body.append(...[...x.children].filter((c) => c !== h)); x.append(body); fold(h, body);
   });
 })();
