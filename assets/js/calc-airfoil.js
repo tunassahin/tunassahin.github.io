@@ -273,12 +273,13 @@
         if (!(alpha.get() >= -10 && alpha.get() <= 15)) throw new Error("Keep the angle between −10° and 15°.");
         r = analyse(...opts());
       } catch (err) { out.append(el("p", { class: "calc-error", text: err.message })); return; }
+      const z = (v) => (Math.abs(v) < 1e-9 ? 0 : v);   // round-off, e.g. the lift of a symmetric section at 0°
       const xt = (v) => (Number.isNaN(v) ? "laminar to the end" : `x/c = ${fmt(v)}`);
       out.append(results([
-        ["Lift coefficient Cl", fmt(r.cl, 4), "", true],
+        ["Lift coefficient Cl", fmt(z(r.cl), 4), "", true],
         ["Drag coefficient Cd", fmt(r.cd, 3), "", true],
-        ["Lift-to-drag ratio", fmt(r.cl / r.cd), "", false],
-        ["Moment Cm about c/4", fmt(r.cm, 3), "", false],
+        ["Lift-to-drag ratio", fmt(z(r.cl / r.cd)), "", false],
+        ["Moment Cm about c/4", fmt(z(r.cm), 3), "", false],
         ["Transition, upper", xt(r.upper.xTransition), "", false],
         ["Transition, lower", xt(r.lower.xTransition), "", false],
       ]));

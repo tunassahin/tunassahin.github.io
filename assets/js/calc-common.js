@@ -114,7 +114,9 @@
   }
 
   const registry = {};
-  function mount(name, fn) { registry[name] = fn; }
+  /* Deferred scripts run while readyState is already "interactive", and on a first visit the calculator
+     itself can arrive well after this file. So every mount asks for a start of its own. */
+  function mount(name, fn) { registry[name] = fn; setTimeout(start); }
   function start() {
     document.querySelectorAll("[data-calc]").forEach((box) => {
       const fn = registry[box.dataset.calc];
@@ -122,5 +124,4 @@
     });
   }
   window.Calc = { el, svg, fmt, numberField, selectField, results, plot, legend, mount, start };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else setTimeout(start);
 })();
