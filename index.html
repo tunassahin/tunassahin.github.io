@@ -271,6 +271,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="chips"><span class="live">try it</span><span>EOQ</span><span>(s, S)</span><span>134 tests</span></div>
           </a>
         </div>
+        <button type="button" class="more-btn" hidden></button>
       </div>
     </div>
   </section>
@@ -363,9 +364,15 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
     var cards = Array.prototype.slice.call(document.querySelectorAll(".projects .card"));
     var status = document.querySelector(".filter-status");
     bar.hidden = false;
+    // on phones the list starts with six projects; the button and any filter show the rest
+    var list = document.querySelector(".projects"), more = document.querySelector(".more-btn");
+    list.classList.add("short"); more.hidden = false; more.textContent = "Show all " + cards.length + " projects";
+    more.addEventListener("click", function () { expand(); cards[6].focus({ preventScroll: true }); });
+    function expand() { list.classList.remove("short"); more.hidden = true; }
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-filter]");
       if (!b) return;
+      expand();
       var f = b.getAttribute("data-filter"), n = 0;
       Array.prototype.forEach.call(bar.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       cards.forEach(function (c) {
