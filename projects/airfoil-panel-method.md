@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/airfoil-panel-method/
 title: airfoil-panel-method
 tag: Aerodynamics · Python
-description: "A small, readable cousin of XFOIL, written from scratch: a vortex panel method for lift and an integral boundary layer for drag, each checked against an exact or experimental reference."
+description: "A small cousin of XFOIL, short enough to read. A vortex panel method gives the lift, a boundary layer gives the drag, and both are checked against exact or measured values."
 image: /assets/covers/airfoil-panel-method.jpg
 repo: airfoil-panel-method
 calc: airfoil
@@ -25,18 +25,13 @@ guess:
 
 ## The problem
 
-Tools like XFOIL give the lift and drag of a wing section in a second, but it's easy to use them as a black box. I wanted to know what such a tool does inside, so I built a compact version myself, where every step can be checked against something independent.
+Tools like XFOIL give the lift and drag of a wing section in a second, and it's easy to use them without knowing what they do. I wanted to know, so I built a small version where I could check every step against something independent.
 
 ## Method
 
-**Lift: a linear-strength vortex panel method.** The airfoil surface is split into *N* straight panels. Each one carries a vortex sheet whose strength varies linearly along the panel and stays continuous at the nodes. The flow must be tangent to the surface at each panel midpoint. The **Kutta condition** (γ₁ + γ<sub>N+1</sub> = 0) closes the linear system. Lift comes from the total circulation, and integrating the surface pressure gives the same number as a cross-check.
+The lift comes from a vortex panel method. The airfoil surface is split into *N* straight panels. Each one carries a vortex sheet whose strength varies linearly along the panel and stays continuous at the nodes. The flow must be tangent to the surface at each panel midpoint. The Kutta condition (γ₁ + γ<sub>N+1</sub> = 0) closes the linear system. The total circulation gives the lift, and integrating the surface pressure has to give the same number.
 
-**Drag: an integral boundary layer.** Starting from the stagnation point, each surface is marched separately along the inviscid edge velocity:
-
-- **Laminar part:** Thwaites' method with the Cebeci–Bradshaw closures.
-- **Transition:** Michel's criterion, a laminar separation bubble, or a user-imposed trip.
-- **Turbulent part:** Head's entrainment method with the Ludwieg–Tillmann skin-friction law, integrated with RK4.
-- **Drag:** the Squire–Young formula, applied at the trailing edge of each surface.
+The drag comes from the boundary layer. Starting from the stagnation point, the code follows each surface along the inviscid edge velocity. The laminar part uses Thwaites' method with the Cebeci–Bradshaw closures. The layer turns turbulent by Michel's criterion, at a laminar separation bubble, or where you trip it yourself. After that comes Head's entrainment method with the Ludwieg–Tillmann skin-friction law, integrated with RK4. The Squire–Young formula at the trailing edge of each surface gives the drag.
 
 <div class="eqs">
 <div class="eq" data-tex="\theta^2 U_e^6 = 0.45\,\nu \int_0^s U_e^5 \,\mathrm{d}s"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>θ</mi><mn>2</mn></msup><msubsup><mi>U</mi><mi>e</mi><mn>6</mn></msubsup><mo>=</mo><mn>0.45</mn><mtext> </mtext><mi>ν</mi><msubsup><mo>∫</mo><mn>0</mn><mi>s</mi></msubsup><msubsup><mi>U</mi><mi>e</mi><mn>5</mn></msubsup><mtext> </mtext><mi mathvariant="normal">d</mi><mi>s</mi></mrow></semantics></math></div><!--/eq-->
@@ -54,7 +49,7 @@ Tools like XFOIL give the lift and drag of a wing section in a second, but it's 
 
 ## Results
 
-The inviscid part is validated against the **exact conformal-map solution of a Kármán–Trefftz airfoil**, which has a closed-form pressure distribution. The boundary layer is validated against flat-plate theory and wind-tunnel data.
+For the inviscid part I used a Kármán–Trefftz airfoil, whose pressure distribution is known exactly from a conformal map. The boundary layer is compared with flat-plate theory and wind-tunnel data.
 
 | Check | Reference | This code |
 |---|---|---|
@@ -76,8 +71,8 @@ The whole solver, panels and boundary layer, runs in your browser. Pick a NACA s
 
 <div class="calc" data-calc="airfoil"><p>The calculator needs JavaScript. The same numbers come out of <code>python airfoil.py</code> in the repository.</p></div>
 
-## Limits, stated up front
+## Limits
 
-The boundary layer doesn't feed back into the potential flow (one-way coupling). So lift is the inviscid value, typically a few percent above experiment, and the code can't predict maximum lift or stall. When the trailing edge separates, the code flags it, and those points are dropped from the polar. The flow is also incompressible only, and Michel's criterion assumes a quiet free stream.
+The boundary layer doesn't feed back into the potential flow. So lift is the inviscid value, typically a few percent above experiment, and the code can't predict maximum lift or stall. When the trailing edge separates, the code flags it, and those points are dropped from the polar. The flow is also incompressible only, and Michel's criterion assumes a quiet free stream.
 
-The next step is **viscous–inviscid interaction**: feeding the displacement thickness back into the panel method as a transpiration velocity, so the code can capture lift loss and the onset of stall.
+Next I want to feed the displacement thickness back into the panel method as a transpiration velocity. Then the code could show the lift loss and the start of stall.

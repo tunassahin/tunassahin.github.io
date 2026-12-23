@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/column-buckling/
 title: column-buckling
 tag: Structures · FEM · Python
-description: "When does a column stop being a column? A tested library for buckling the way it is designed in practice (Euler, Johnson's parabola and the secant formula), checked by a finite-element eigenvalue solver."
+description: "At what load does a column bow out sideways? Euler, Johnson's parabola and the secant formula for loads that are off centre, checked by a finite-element eigenvalue solver."
 image: /assets/covers/column-buckling.jpg
 repo: column-buckling
 calc: buckling
@@ -24,14 +24,13 @@ guess:
 
 ## The problem
 
-A slender column under compression doesn't fail by crushing: at a certain load it suddenly bows sideways. Euler's formula gives that load for a perfect column, but it has two blind spots. Short columns yield before they buckle, and real loads are never perfectly centred. Design needs all three regimes, and a way to check them.
+A slender column under compression doesn't fail by crushing: at a certain load it suddenly bows sideways. Euler's formula gives that load for a perfect column. But short columns yield before they buckle, and real loads are never perfectly centred. So there are three formulas here, and a separate way to check them.
 
 ## Method
 
-- **Euler** for slender columns, with the effective-length factor K for four end conditions.
-- **Johnson's parabola** for intermediate columns. It meets Euler's curve with the same value and slope at the transition slenderness S₁ = √(2π²E/S<sub>y</sub>), which is 105 for AISI 1018 steel.
-- **The secant formula** for an eccentric load. The load at which the most-stressed fibre reaches yield has no closed form, so it is found with a root finder.
-- **A finite-element check:** Euler–Bernoulli beam elements with an elastic and a geometric stiffness matrix. Buckling loads are the eigenvalues of (K<sub>e</sub> − P K<sub>g</sub>) φ = 0. Because the bending stiffness can vary along the length, stepped and tapered columns, which have no closed form, cost nothing extra.
+Euler's formula is for slender columns, with the effective-length factor K for four end conditions. Johnson's parabola is for shorter ones. It meets Euler's curve with the same value and slope at the transition slenderness S₁ = √(2π²E/S<sub>y</sub>), which is 105 for AISI 1018 steel. The secant formula is for a load that is off centre. The load at which the most-stressed fibre reaches yield has no closed form, so a root finder looks for it.
+
+The check uses finite elements: Euler–Bernoulli beam elements with an elastic and a geometric stiffness matrix. The buckling loads are the eigenvalues of (K<sub>e</sub> − P K<sub>g</sub>) φ = 0. The bending stiffness can change along the length, so it also works for stepped and tapered columns, which have no simple formula.
 
 <div class="eqs">
 <div class="eq" data-tex="P_{cr} = \frac{\pi^2 E I}{(K L)^2}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>E</mi><mi>I</mi></mrow><mrow><mo stretchy="false">(</mo><mi>K</mi><mi>L</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></semantics></math></div><!--/eq-->
@@ -64,7 +63,7 @@ Then the load is applied slightly off-centre:
 | 2 mm | 47.3 kN | 2.36 |
 | 4 mm | 43.0 kN | 2.15 |
 
-**A 2 mm offset, 6 % of the diameter, takes 11 % of the capacity and drops the rod below its required design factor.** This is why real columns are designed with the secant formula or an assumed imperfection, not with Euler alone.
+A 2 mm offset is 6 % of the diameter. It takes 11 % of the capacity and drops the rod below its required design factor. This is why real columns are designed with the secant formula or an assumed imperfection.
 
 ## Try it
 
@@ -80,7 +79,4 @@ Change the rod and watch where it lands on the column curve. The numbers come fr
 - Johnson and Euler have the same value (S<sub>y</sub>/2) and slope at S₁.
 - The secant load tends to the Euler load as the eccentricity vanishes and puts the extreme fibre exactly at yield.
 
-## What's next
-
-- An imperfection sweep with a geometrically nonlinear solve
-- An experiment with 3D-printed columns, like the printed-beam test rig
+I would like to print some columns and buckle them, on a rig like the one planned for the printed beams.

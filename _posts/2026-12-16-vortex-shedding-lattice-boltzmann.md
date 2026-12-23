@@ -5,27 +5,25 @@ description: "Flow past a cylinder at Re = 100 is the standard test for unsteady
 tags: [CFD, lattice Boltzmann]
 ---
 
-Flow past a cylinder at Re = 100 is the first thing you run when you want to know whether an unsteady CFD code can be trusted. The wake becomes unstable and starts shedding vortices alternately from the top and bottom — the von Kármán vortex street — and the **Schäfer & Turek (1996)** "2D-2" benchmark gives tight reference ranges for what you should measure.
+If you want to know whether an unsteady CFD code can be trusted, you run flow past a cylinder at Re = 100. The wake becomes unstable and vortices leave from the top and the bottom in turn. This is the von Kármán vortex street. The "2D-2" benchmark of Schäfer & Turek (1996) gives narrow reference ranges for what you should measure.
 
-So I wrote a Lattice Boltzmann solver from scratch and held it to those numbers: [cylinder-vortex-shedding](https://github.com/tunassahin/cylinder-vortex-shedding).
+I wrote a Lattice Boltzmann solver and compared it with those ranges: [cylinder-vortex-shedding](https://github.com/tunassahin/cylinder-vortex-shedding).
 
 ![vorticity](https://raw.githubusercontent.com/tunassahin/cylinder-vortex-shedding/main/docs/vorticity.png)
 
 ## The setup
 
-- **D2Q9 lattice, BGK collision**, with the hot loop compiled by numba
-- the benchmark geometry: a channel 22 D long and 4.1 D high, with the cylinder slightly off-centre — that small asymmetry is what triggers the shedding
-- parabolic inflow, Re = U·D/ν = 100
-- forces on the cylinder from the **momentum-exchange method**, summed over every link that crosses the wall
+The lattice is D2Q9 with BGK collision, and numba compiles the slow loop. The geometry is the benchmark's: a channel 22 D long and 4.1 D high, with a parabolic inflow and Re = U·D/ν = 100. The cylinder sits slightly off the centre line, and that small asymmetry is what starts the shedding. I get the forces with the momentum-exchange method, summed over every link that crosses the wall.
 
-## What came out right immediately — and what didn't
+## The frequency was right at once, the forces were not
 
-The **Strouhal number** — the dimensionless shedding frequency — landed at **0.303**, inside the reference range of 0.295–0.305, on the very first version. Frequency is forgiving: get the physics roughly right and the wake oscillates at the right rate.
+The Strouhal number, which is the shedding frequency without units, came out at **0.303** in the first version. The reference range is 0.295–0.305. The frequency is easy to get: if the physics is roughly right, the wake swings at the right rate.
 
-Forces are not forgiving. The first version had drag and lift **12–20 % too high**. Two changes fixed most of it:
+The forces are harder. In the first version drag and lift were **12–20 % too high**. Two changes fixed most of it.
 
-1. **Curved walls.** Plain bounce-back turns the cylinder into a staircase of square cells. Switching to *interpolated* bounce-back, which uses the exact distance from each fluid node to the real circular surface, brought the peak lift coefficient from 1.21 down to 0.98 at the same resolution — against a reference of 0.99–1.01.
-2. **The outlet.** A simple zero-gradient outlet let mass slowly accumulate in the channel, so the drag drifted over long runs. A fixed-pressure outlet stopped it.
+The first was the cylinder wall. Plain bounce-back turns the circle into a staircase of square cells. *Interpolated* bounce-back uses the exact distance from each fluid node to the real surface. At the same resolution it brought the peak lift coefficient from 1.21 down to 0.98, and the reference is 0.99–1.01.
+
+The second was the outlet. With a simple zero-gradient outlet, mass slowly built up in the channel and the drag drifted over long runs. A fixed-pressure outlet stopped that.
 
 | Quantity | D = 20 | D = 40 | Schäfer & Turek |
 |---|---|---|---|
@@ -35,10 +33,8 @@ Forces are not forgiving. The first version had drag and lift **12–20 % too hi
 
 ## What is still off
 
-Peak drag is about **5 % high**. The drag signal carries pressure waves bouncing between inlet and outlet — a known weakness of simple open boundaries in LBM — and those waves inflate the peaks. The honest fix is a better collision model (MRT or regularised) and a non-reflecting outlet. Both are on the roadmap, and I would rather publish the 5 % than hide it.
+Peak drag is about **5 % high**. Pressure waves bounce between the inlet and the outlet, which is a known weakness of simple open boundaries in LBM, and they push the peaks up. A better collision model (MRT or regularised) and a non-reflecting outlet should fix it. I haven't done either yet.
 
-## The lesson
+The right frequency told me almost nothing about the forces. If I had stopped at the Strouhal number, I would have published a solver with 20 % too much lift. Check every quantity a benchmark gives you.
 
-The frequency being right told me almost nothing about whether the forces were right. If I had stopped at the Strouhal number, I would have shipped a solver that over-predicts lift by 20 %. A benchmark is only useful if you check *every* quantity it gives you.
-
-The code, tests and figures are on [GitHub](https://github.com/tunassahin/cylinder-vortex-shedding) — the figures are regenerated by CI on every change to the solver.
+The code, the tests and the figures are on [GitHub](https://github.com/tunassahin/cylinder-vortex-shedding). CI draws the figures again on every change to the solver.

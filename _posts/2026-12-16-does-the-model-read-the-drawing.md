@@ -1,23 +1,19 @@
 ---
 image: /assets/covers/engineering-ai-evals.jpg
 title: "Does the model actually read the drawing?"
-description: "A small experiment in testing AI on engineering figures: same prompt, same layout, one load moved — and a single number that shows whether the model is looking at the image."
+description: "A small test for AI on engineering figures. Same prompt, same layout, one load moved, and one number that shows whether the model is looking at the image."
 tags: [AI evaluation, statics]
 ---
 
-A lot of my work in AI training is multimodal: a model gets an engineering figure and a question, and has to solve it from what is drawn. The uncomfortable question behind all of it is simple:
+A lot of my work in AI training is multimodal. A model gets an engineering figure and a question, and has to solve it from what is drawn. Behind all of it there is one question:
 
 > Is the model reading the figure, or recognising a familiar-looking problem and answering from memory?
 
 A single correct answer can't tell you. A textbook-style beam with a load near mid-span "looks like" a hundred problems the model has seen, so a plausible number is easy to produce without looking closely.
 
-## The trick: a twin that is almost the same
+## A twin that is almost the same
 
-So I built a small open benchmark, [engineering-ai-evals](https://github.com/tunassahin/engineering-ai-evals), around one idea. Every beam diagram has a **perturbed twin**:
-
-- the prompt is word-for-word identical, and contains **no numbers at all** — every value lives only in the image;
-- the layout is the same: pin at A, roller at B, chained dimensions underneath;
-- **one load changes value and position**, and the generator rejects any change that moves either answer by less than 10 %.
+So I built a small open benchmark, [engineering-ai-evals](https://github.com/tunassahin/engineering-ai-evals). In it, every beam diagram has a **perturbed twin**. The prompt is the same word for word and has no numbers in it, so every value has to come from the image. The layout is the same too: pin at A, roller at B, chained dimensions underneath. Only one load changes, in value and position. If the change moves either answer by less than 10 %, the generator throws it away and tries again.
 
 | Original | Perturbed |
 |---|---|
@@ -26,7 +22,7 @@ So I built a small open benchmark, [engineering-ai-evals](https://github.com/tun
 
 A model that reads the drawing should do equally well on both. A model that anchors on the "typical" version of the problem will do well on originals and fall apart on twins.
 
-## One number: the perturbation gap
+## The perturbation gap
 
 The grader reports
 
@@ -34,20 +30,14 @@ The grader reports
 perturbation gap = accuracy(originals) − accuracy(perturbed twins)
 ```
 
-Close to zero means the model is genuinely using the figure. A large gap means it is guessing from the shape of the problem. In the repo's tests I simulate the worst case — a "model" that answers every twin with the original's answer — and the gap comes out at exactly 1.0, which is what you want a metric to do: make the failure obvious.
+Close to zero means the model is using the figure. A large gap means it is guessing from the shape of the problem. In the repo's tests I also run the worst case, a fake model that answers every twin with the original's answer. Its gap comes out at exactly 1.0, as it should.
 
-## Why the ground truth lives in code
+## Where the right answers come from
 
-Every reference answer is computed from statics in Python, not typed by hand. That sounds like a detail, but it is the part that makes the benchmark trustworthy:
+Python computes every reference answer from statics, so anyone can derive it again and check me. The tests also check equilibrium for every task (ΣF = 0 and M(L) = 0). Without that, a typo in the generator could give a wrong "correct" answer and nobody would see it. The twins come from the same generator, so there are no copy-paste mistakes between the two versions.
 
-- anyone can re-derive any answer, so a reviewer can audit it;
-- the tests check equilibrium for every task (ΣF = 0 and M(L) = 0), so a typo in the generator can't silently produce a wrong "correct" answer;
-- perturbed twins are generated, not drawn by hand, so there are no copy-paste mistakes between versions.
+I use the same rule when I review other people's tasks: if the answer can't be verified, the task isn't ready.
 
-It is the same discipline I try to apply when I review other people's tasks: if the answer can't be verified, the task isn't ready.
+Beams are the easy case. I want to add figures that are harder to read, such as free-body diagrams, gear trains and piping sketches. I also want **distractors**, where a label changes that should *not* affect the answer. They would catch a model that reacts to every change in the picture.
 
-## What's next
-
-Beams are the easy case. Next I want to add figure types where reading the image is harder — free-body diagrams, gear trains, piping sketches — and **distractor perturbations**: changing a label that should *not* affect the answer, to catch models that react to every visual change instead of the right ones.
-
-The code, tasks and methodology are all on [GitHub](https://github.com/tunassahin/engineering-ai-evals).
+The code and the tasks are on [GitHub](https://github.com/tunassahin/engineering-ai-evals).

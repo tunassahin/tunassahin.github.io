@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/machine-design-calcs/
 title: machine-design-calcs
 tag: Machine design · Python
-description: "The hand calculations of everyday mechanical design (shafts, bolted joints, spur gears and beams) as small, documented and tested Python functions. They are also the reference that MechCalc's formulas are checked against."
+description: "The common hand calculations of mechanical design (shafts, bolted joints, spur gears and beams) as small, tested Python functions. MechCalc's formulas are checked against them."
 image: /assets/covers/machine-design-calcs.jpg
 repo: machine-design-calcs
 facts:
@@ -19,7 +19,7 @@ facts:
 
 ## The problem
 
-Design work keeps coming back to the same dozen formulas: the stress area of a bolt, the preload for its property class, the smallest shaft for a torque and a moment, the Lewis stress on a gear tooth. Each one is easy, and each one is easy to get slightly wrong: a pitch read off the wrong row, a missing factor of 0.9382, MPa mixed with N/m². I wanted them written down once, with the source in the docstring and a test that pins the result.
+In design you need the same dozen formulas again and again: the stress area of a bolt, the preload for its property class, the smallest shaft for a torque and a moment, the Lewis stress on a gear tooth. They are easy, and also easy to get slightly wrong: a pitch read off the wrong row, a missing factor of 0.9382, MPa mixed with N/m². I wanted them written down once, with the source in the docstring and a test that pins the result.
 
 ## What's in it
 
@@ -67,8 +67,4 @@ The tests compare results with reference values (the M10 stress area is 58.0 mm�
 
 The same numbers are the test vectors of [MechCalc](/projects/mechcalc/), the phone calculator: its JavaScript must reproduce them, or its CI fails.
 
-## What's next
-
-- Rolling-bearing life (L10)
-- AGMA bending and contact stress for gears
-- A small command-line interface for quick checks
+Bearing life (L10) and AGMA gear stresses are not in it yet.

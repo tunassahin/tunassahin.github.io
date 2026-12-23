@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/stl-print-cost/
 title: stl-print-cost
 tag: 3D printing · geometry · Python
-description: "How much filament, and how long? A fast estimate for an FDM print straight from the STL, before opening a slicer. Drop your own file on this page; it never leaves your browser."
+description: "How much filament, and how long? A quick estimate for an FDM print from the STL, before you open a slicer. You can drop your own file here; it never leaves your browser."
 image: /assets/covers/stl-print-cost.jpg
 repo: stl-print-cost
 calc: stl
@@ -20,15 +20,15 @@ facts:
 
 ## The problem
 
-A slicer gives an exact filament length and print time, but only after you set up the printer profile, orient the part and wait for it to slice. Most of the time I want a first answer sooner: is this part 20 g or 200 g, an hour or a night? That answer only needs the mesh and a short, honest model of how an FDM printer fills it.
+A slicer gives an exact filament length and print time, but only after you set up the printer profile, orient the part and wait for it to slice. Most of the time I want a first answer sooner: is this part 20 g or 200 g, an hour or a night? For that you only need the mesh and a rough model of how an FDM printer fills it.
 
 ## Method
 
-- **Reading the file.** Binary or ASCII STL, told apart by checking whether the file size matches the binary layout exactly.
-- **Volume.** Each triangle and the origin form a tetrahedron; their signed volumes add up to the enclosed volume, wherever the part sits in space. This is the divergence theorem applied to a closed mesh.
-- **Surface area and bounding box** from the triangle cross products and the vertex extremes.
-- **Filament.** The walls are approximated as the surface area times the wall thickness, capped at the part volume so thin parts don't come out heavier than solid ones. The interior is filled at the infill fraction.
-- **Time.** One effective volumetric rate turns filament volume into time. It is rough on purpose: slice one typical part, divide its filament volume by its print time, and the estimate is calibrated to your printer.
+It reads binary and ASCII STL files, and tells them apart by checking whether the file size matches the binary layout exactly. Each triangle and the origin form a tetrahedron. Their signed volumes add up to the volume of the part, wherever it sits in space. This is the divergence theorem on a closed mesh.
+
+For the filament, the walls are the surface area times the wall thickness, but never more than the part volume, so thin parts don't come out heavier than solid ones. The rest is filled at the infill fraction.
+
+One volumetric rate turns filament into time. It is rough on purpose. Slice one typical part, divide its filament volume by its print time, and you have the rate for your printer.
 
 <div class="eqs">
 <div class="eq" data-tex="V = \frac{1}{6}\left|\sum_{k} \mathbf{a}_k \cdot \left(\mathbf{b}_k \times \mathbf{c}_k\right)\right|"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><mrow><mo fence="true">∣</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi mathvariant="bold">a</mi><mi>k</mi></msub><mo>⋅</mo><mrow><mo fence="true">(</mo><msub><mi mathvariant="bold">b</mi><mi>k</mi></msub><mo>×</mo><msub><mi mathvariant="bold">c</mi><mi>k</mi></msub><mo fence="true">)</mo></mrow><mo fence="true">∣</mo></mrow></mrow></semantics></math></div><!--/eq-->
@@ -49,10 +49,4 @@ The tests check exact volumes and areas of boxes, that moving a part doesn't cha
 
 ## Limits
 
-It is an estimate, not a slicer. It doesn't see support material, bridges or travel moves, and one volumetric rate can't capture how a printer slows down on small layers. Calibrated once, it is usually close enough to decide whether a design change is worth a re-slice.
-
-## What's next
-
-- A support-material estimate from the overhang area
-- A warning for meshes that are not watertight, where the volume isn't meaningful
-- A batch mode that writes a whole folder to a CSV
+It doesn't see support material, bridges or travel moves, and one volumetric rate can't capture how a printer slows down on small layers. It also doesn't warn you when a mesh isn't watertight, and then the volume means nothing. Both are on my list.

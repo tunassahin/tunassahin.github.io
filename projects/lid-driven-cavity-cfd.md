@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/lid-driven-cavity-cfd/
 title: lid-driven-cavity-cfd
 tag: CFD · Navier–Stokes · Python
-description: "A 2D incompressible Navier–Stokes solver written from scratch and checked against Ghia, Ghia & Shin (1982), the benchmark every CFD code meets first."
+description: "My own 2D incompressible Navier–Stokes solver, compared with Ghia, Ghia & Shin (1982), the usual first benchmark for a CFD code."
 image: /assets/covers/lid-driven-cavity-cfd.jpg
 repo: lid-driven-cavity-cfd
 facts:
@@ -19,7 +19,7 @@ facts:
 
 ## The problem
 
-A square box full of fluid, with its lid sliding sideways at constant speed. The geometry couldn't be simpler, yet the flow has a main vortex, small corner eddies and steep gradients near the lid. Ghia, Ghia & Shin published very accurate centreline velocities for it in 1982, and it has been the first test for a new Navier–Stokes solver ever since.
+A square box full of fluid, with its lid sliding sideways at constant speed. The geometry is as simple as it gets, but the flow has a main vortex, small eddies in the corners and steep gradients near the lid. Ghia, Ghia & Shin published very accurate centreline velocities for it in 1982, and people still test new solvers with them.
 
 <figure>
   <img src="/assets/projects/cavity-re100.png" alt="Lid-driven cavity at Re = 100: speed contours with streamlines around the primary vortex, and the vertical-centreline velocity profile on top of Ghia et al.'s points" width="1210" height="506" loading="lazy">
@@ -28,12 +28,9 @@ A square box full of fluid, with its lid sliding sideways at constant speed. The
 
 ## Method
 
-- **Equations:** incompressible Navier–Stokes at constant density, in a unit square with the top wall moving at speed U.
-- **Grid:** uniform, collocated, finite differences.
-- **Time stepping:** explicit Euler, marched in pseudo-time until the flow stops changing.
-- **Advection:** first-order upwind, robust and free of wiggles. **Diffusion:** second-order central differences.
-- **Pressure–velocity coupling:** Chorin's projection. A provisional velocity is computed without pressure, a Poisson equation gives the pressure that removes its divergence, and the velocity is corrected.
-- **Time step:** limited by both the diffusive and the convective stability conditions.
+The solver works on the incompressible Navier–Stokes equations at constant density, in a unit square with the top wall moving at speed U. The grid is uniform and collocated, with finite differences. Time steps are explicit Euler, repeated until the flow stops changing, and their size is limited by both diffusion and convection. Advection is first-order upwind, which is stable and doesn't wiggle. Diffusion uses second-order central differences.
+
+The pressure comes from Chorin's projection. A first velocity is computed without pressure, a Poisson equation gives the pressure that removes its divergence, and then the velocity is corrected.
 
 <div class="eqs">
 <div class="eq" data-tex="\nabla^2 p = \frac{\rho}{\Delta t}\,\nabla\cdot\mathbf{u}^*, \qquad \mathbf{u}^{n+1} = \mathbf{u}^* - \frac{\Delta t}{\rho}\,\nabla p"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi mathvariant="normal">∇</mi><mn>2</mn></msup><mi>p</mi><mo>=</mo><mfrac><mi>ρ</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac><mtext> </mtext><mi mathvariant="normal">∇</mi><mo>⋅</mo><msup><mi mathvariant="bold">u</mi><mo>∗</mo></msup><mo separator="true">,</mo><mspace width="2em"/><msup><mi mathvariant="bold">u</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi mathvariant="bold">u</mi><mo>∗</mo></msup><mo>−</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mi>ρ</mi></mfrac><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>p</mi></mrow></semantics></math></div><!--/eq-->
@@ -46,9 +43,9 @@ A square box full of fluid, with its lid sliding sideways at constant speed. The
 
 | Quantity | This solver | Ghia et al. (1982) |
 |---|---|---|
-| Largest deviation of the centreline u | **0.017 U** | — |
 | Primary vortex centre | ≈ (0.62, 0.74) | (0.6172, 0.7344) |
-| Steps to steady state (residual below 10⁻⁶) | 13 232 | — |
+| Largest deviation of the centreline u | 0.017 U | |
+| Steps to steady state (residual below 10⁻⁶) | 13 232 | |
 
 The remaining deviation, about 2 %, comes mostly from the first-order upwind scheme. It shrinks as the grid is refined: 0.040 U on 33 × 33, 0.017 U on 65 × 65.
 
@@ -56,8 +53,6 @@ The remaining deviation, about 2 %, comes mostly from the first-order upwind sch
 
 The tests check the boundary conditions, the position of the primary vortex and the agreement with Ghia's centreline data on a coarse grid. They run on every push.
 
-## What's next
+## What I would change
 
-- Second-order advection (QUICK, or central differences with deferred correction)
-- A staggered grid, to remove the checkerboard risk of the collocated one
-- A conjugate-gradient or multigrid pressure solver for finer grids and Re = 400 and 1000
+Second-order advection would remove most of the error above. A staggered grid is safer than a collocated one, which can produce checkerboard pressure. Finer grids, or Re = 400 and 1000, need a faster pressure solver, such as conjugate gradients or multigrid. My [natural-convection solver](/projects/natural-convection-cavity/) already has the first two.

@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/stock-policy/
 title: stock-policy
 tag: Operations management · inventory · Python
-description: "When to reorder, and how much? The classic formulas for order quantities and reorder points, an exact optimum to compare with, and a simulation that shows where the textbook misses its own target. Enter an item, or paste its past demand."
+description: "When to reorder, and how much? The textbook formulas, an exact optimum to compare with, and a simulation that shows where the textbook misses its own target. Enter an item, or paste its past demand."
 image: /assets/covers/stock-policy.jpg
 repo: stock-policy
 post: /blog/2026/12/reorder-point-misses-its-target/
@@ -24,7 +24,7 @@ guess:
 
 ## The problem
 
-Every shelf asks the same two questions. Order too much and the money sits there; order too late and a job waits for a box of screws. The formulas for both are a century old and in every operations management textbook. I wanted to know whether they do what they promise, so I put them next to a simulation.
+Order too much and the money sits on the shelf. Order too late and a job waits for a box of screws. Every operations management textbook has formulas for how much to order and when, and I wanted to know whether they do what they promise. So I put them next to a simulation.
 
 ## Try it
 
@@ -34,10 +34,9 @@ One item, a target share of the demand that should be served straight from the s
 
 ## Method
 
-- **How much:** the economic order quantity, plus quantity discounts, production batches and one-off orders (the newsvendor).
-- **When:** a reorder point for a target fill rate, from the demand during a lead time that can itself vary.
-- **Simulation:** day by day, with demand that is random and never negative, random lead times, and shortages that are delivered later.
-- **Exact optimum:** Zheng and Federgruen's algorithm finds the cheapest (s, S) policy for Poisson demand, as a yardstick for the rules of thumb.
+How much to order comes from the economic order quantity. There are also versions for quantity discounts, production batches and one-off orders (the newsvendor). When to order comes from a target fill rate and the demand during the lead time, which can itself vary.
+
+The simulation goes day by day, with random demand that is never negative, random lead times, and shortages that are delivered later. To have something exact to compare with, Zheng and Federgruen's algorithm finds the cheapest (s, S) policy for Poisson demand.
 
 <div class="eqs">
 <div class="eq" data-tex="Q^{*} = \sqrt{\frac{2DK}{h}}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>Q</mi><mo lspace="0em" rspace="0em">∗</mo></msup><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>D</mi><mi>K</mi></mrow><mi>h</mi></mfrac></msqrt></mrow></semantics></math></div><!--/eq-->
@@ -67,7 +66,7 @@ Ten items of a metal workshop, stock checked once a day:
 | Bearing 6204 | 99 % | 23 | 98.2 % | **27** | **98.9 %** |
 | Screw M8×30 | 99 % | 598 | 98.3 % | **716** | **99.0 %** |
 
-**The textbook reorder point misses its target on all ten items, with 17 to 85 % more shortages than the target allows.** It assumes the order goes out at the very moment the stock hits the reorder point. In practice someone looks at the end of the day, and by then the stock is already lower. Covering that undershoot as well closes the gap. The items and prices are invented, but the effect doesn't depend on them.
+The textbook reorder point misses its target on all ten items, with 17 to 85 % more shortages than the target allows. It assumes the order goes out at the very moment the stock hits the reorder point. In practice someone looks at the end of the day, and by then the stock is already lower. Covering that undershoot as well closes the gap. The items and prices are invented, but the effect doesn't depend on them.
 
 The order quantity forgives much more: 1.5 times the EOQ costs 8 % more, twice the EOQ 25 %.
 
@@ -77,10 +76,6 @@ The exact algorithm reproduces nine rows of the table in Zheng and Federgruen's 
 
 ## Limits
 
-Each item is planned alone, with steady demand: no trend, no seasons, no shared orders and no budget. Demand is treated as normal when the reorder point is computed, so for very irregular items or targets above 99 % the simulation is the better guide. The EOQ is only as good as the order and holding costs you put in.
+Each item is planned alone, with steady demand: no trend, no seasons, no shared orders and no budget. The reorder point treats demand as normal, so for very irregular items or targets above 99 % I would trust the simulation more. The EOQ is only as good as the order and holding costs you put in.
 
-## What's next
-
-- Seasonal demand and a simple forecast
-- Joint orders from one supplier
-- The best fill rates for a fixed budget across the whole shelf
+Seasonal demand comes next, then orders that several items share.

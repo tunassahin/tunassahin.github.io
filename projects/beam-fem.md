@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/beam-fem/
 title: beam-fem
 tag: Structures · FEM · Python
-description: "The whole finite-element pipeline in under 200 lines: Hermite beam elements, assembly, supports, consistent loads, reactions and moment diagrams, each checked against a closed-form result. You can run it on this page."
+description: "A finite-element beam solver in under 200 lines, from the element matrix to the moment diagram, checked against seven textbook cases. You can run it on this page."
 image: /assets/covers/beam-fem.jpg
 repo: beam-fem
 calc: beam
@@ -24,15 +24,15 @@ guess:
 
 ## The problem
 
-Commercial FEM packages hide every step behind a mesh and a colour plot. I wanted to write the full pipeline once, by hand, for the simplest structure where it still means something: a beam. Element stiffness, assembly, supports, loads, solve, and the reactions and moments that a designer actually needs, each step small enough to check by hand.
+In a commercial FEM package you see a mesh and a colour plot, and not what happens in between. I wanted to write all of it once myself, for a structure simple enough to check by hand: a beam.
 
 ## Method
 
-- **Elements.** Two-node Euler–Bernoulli elements with a deflection and a rotation at each node. Their Hermite cubic shape functions also give the deflection between nodes.
-- **Assembly.** The 4 × 4 element matrices are added into one global stiffness matrix. Springs add straight onto its diagonal.
-- **Loads.** Point forces and moments go on the nodes. A distributed load is turned into *consistent* nodal loads, the forces and moments that do the same work as the real load.
-- **Supports.** Pinned, roller, fixed or spring. The prescribed degrees of freedom are partitioned out, the rest is solved, and the reactions come back as R = K u − F.
-- **Results.** Deflections, rotations, reactions, element end forces and the bending-moment diagram. A structure with too few supports is reported as a mechanism instead of returning nonsense.
+The beam is cut into two-node Euler–Bernoulli elements with a deflection and a rotation at each node. Their Hermite cubic shape functions also give the deflection between nodes. The 4 × 4 element matrices are added into one global stiffness matrix, and springs go straight onto its diagonal.
+
+Point forces and moments go on the nodes. A distributed load is turned into *consistent* nodal loads, the forces and moments that do the same work as the real load.
+
+Supports can be pinned, roller, fixed or spring. The fixed degrees of freedom are taken out, the rest is solved, and the reactions come back as R = K u − F. If there are too few supports, the solver says the structure is a mechanism.
 
 <div class="eqs">
 <div class="eq" data-tex="\mathbf{K}_e = \frac{EI}{L^3}\begin{bmatrix} 12 &amp; 6L &amp; -12 &amp; 6L \\ 6L &amp; 4L^2 &amp; -6L &amp; 2L^2 \\ -12 &amp; -6L &amp; 12 &amp; -6L \\ 6L &amp; 2L^2 &amp; -6L &amp; 4L^2 \end{bmatrix}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="bold">K</mi><mi>e</mi></msub><mo>=</mo><mfrac><mrow><mi>E</mi><mi>I</mi></mrow><msup><mi>L</mi><mn>3</mn></msup></mfrac><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>12</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>12</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>6</mn><mi>L</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>4</mn><msup><mi>L</mi><mn>2</mn></msup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>2</mn><msup><mi>L</mi><mn>2</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>12</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>12</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>6</mn><mi>L</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>2</mn><msup><mi>L</mi><mn>2</mn></msup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>6</mn><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>4</mn><msup><mi>L</mi><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></semantics></math></div><!--/eq-->
@@ -63,8 +63,6 @@ Every supported case is checked against a closed form:
 
 Hermite elements reproduce a cubic deflection exactly, so for point loads the FEM matches theory to machine precision even with a handful of elements. Under a distributed load the true deflection is a quartic, but with consistent loads the nodal values are still exact. In the propped-cantilever example the largest nodal deflection is 1.0444 mm against 1.0445 mm for the true maximum, which falls between two nodes.
 
-## What's next
+## Still missing
 
-- Timoshenko elements, for deep beams where shear deformation matters
-- Linearly varying distributed loads
-- 2D frame elements, with axial as well as bending stiffness
+Deep beams, where shear deformation matters, need Timoshenko elements. Distributed loads have to be uniform for now. 2D frames would need elements with axial stiffness as well.

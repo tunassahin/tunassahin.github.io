@@ -1,13 +1,13 @@
 ---
 layout: null
-seo_title: "Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation"
-description: "Mechanical engineering student at Politecnico di Torino. CFD and FEM from first principles, CAD to CNC and 3D printing, and engineering evaluation tasks for frontier AI models."
+seo_title: "Tuna Şahin · Mechanical engineering, simulation, AI evaluation"
+description: "Mechanical engineering student at Politecnico di Torino. I write my own simulations, take parts from CAD to CNC and 3D print, and test whether AI models can do engineering."
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
 {% include head.html %}
-<title>Tuna Şahin — Mechanical Engineering · Simulation · AI Evaluation</title>
+<title>Tuna Şahin · Mechanical engineering, simulation, AI evaluation</title>
 </head>
 <body>
 
@@ -17,8 +17,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
   <header class="wrap hero">
     <div>
       <p class="eyebrow">Mechanical engineering · AI evaluation · Turin&nbsp;⇄&nbsp;Antalya</p>
-      <h1>I turn engineering problems into <em>things that work.</em></h1>
-      <p class="lede">Mechanical engineering student at Politecnico di Torino, also studying Business Management at Università di Torino. I build simulations from first principles, take designs from CAD to CNC and 3D print, and write and review the engineering tasks used to train and evaluate frontier AI models.</p>
+      <h1>I study mechanical engineering and <em>test whether AI can do it.</em></h1>
+      <p class="lede">I'm at Politecnico di Torino and also study business management at Università di Torino. I write my own simulations, take parts from CAD to CNC and 3D print, and write and review the engineering problems that AI models are trained and tested on.</p>
       <div class="cta">
         <a class="btn primary" href="#work">See projects →</a>
         <a class="btn" href="#play">Play against an AI</a>
@@ -55,7 +55,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">AI evaluation</span>
               <h3>engineering-ai-evals</h3>
-              <p>A verifiable mechanical engineering benchmark for AI models. Every beam diagram has a perturbed twin: a model that scores well on originals but fails the twins isn't really reading the figure.</p>
+              <p>A mechanical engineering benchmark for AI models. Every beam drawing has a twin with one load changed. A model that does well on the originals and badly on the twins isn't reading the figure.</p>
               <span class="metric">first model tested: 297 of 300 beams solved</span>
             </div>
           </a>
@@ -64,7 +64,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">Web service · AI evaluation</span>
               <h3>eval-board</h3>
-              <p>The benchmark, turned into a small multi-user service: sign up, create an API key, submit a model's answers and get a graded report in seconds. Teams keep private benchmarks that only their members see. Reference answers never leave the server.</p>
+              <p>The benchmark as a web service. Sign up, get an API key, send a model's answers and read the graded report a few seconds later. Teams can keep private benchmarks, and the reference answers stay on the server.</p>
               <span class="metric">88 tests · CI on SQLite and PostgreSQL · Docker</span>
             </div>
           </a>
@@ -73,7 +73,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">Robotics · control</span>
               <h3>robot-arm-control</h3>
-              <p>A robot arm from scratch: kinematics, dynamics and five controllers. Tap a point and the arm goes there; see what a controller gains from knowing the physics, and what it loses when the payload is not what it thinks.</p>
+              <p>A two-link robot arm and five ways to control it. Tap a point and the arm goes there. Then hide the payload from the controller and see how far from the target it stops.</p>
               <span class="metric">computed torque: 0.19 mm tip error, PID on the same move: 47 mm</span>
             </div>
           </a>
@@ -82,7 +82,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">Laser &amp; CNC · geometry</span>
               <h3>dxf-check</h3>
-              <p>Will this DXF cut? Finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow before the file reaches the laser, then orders the cuts and estimates the time. Try it with your own file.</p>
+              <p>Will this DXF cut? It finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow, then orders the cuts and estimates the time. It works with your own file too.</p>
               <span class="metric">a 0.2 mm gap: the slot cuts, but the slug never drops out</span>
             </div>
           </a>
@@ -91,7 +91,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">Machine design · fatigue</span>
               <h3>fatigue-life</h3>
-              <p>Why parts break under millions of small loads. Endurance limit, notch sensitivity, four mean-stress criteria, fatigue-based shaft sizing, then rainflow counting and Miner's rule for real, irregular load histories.</p>
+              <p>Why parts break under millions of small loads. It covers notches, four mean-stress criteria and shaft sizing, then rainflow counting and Miner's rule for loads that aren't regular.</p>
               <span class="metric">static check: 16.6 mm shaft · fatigue needs 25.9 mm</span>
             </div>
           </a>
@@ -100,7 +100,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
             <div class="txt">
               <span class="tag">CFD · heat transfer</span>
               <h3>natural-convection-cavity</h3>
-              <p>Buoyancy-driven air flow between a hot and a cold wall — the model behind passive electronics cooling. Navier–Stokes and energy equations solved from scratch, validated against de Vahl Davis (1983) and Le Quéré (1991) up to Ra = 10⁷.</p>
+              <p>Air between a hot wall and a cold one, with no fan. It is the model behind passive electronics cooling. My own solver, compared with de Vahl Davis (1983) and Le Quéré (1991) up to Ra = 10⁷.</p>
               <span class="metric">Nu = 8.827 vs 8.825 (Le Quéré) · second-order convergence</span>
             </div>
           </a>
@@ -132,8 +132,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
     <div class="wrap sec-head">
       <div class="sec-label"><b>01</b>All projects</div>
       <div>
-        <h2>Verified, not just written.</h2>
-        <p class="sec-intro">Every project is tested in CI and checked against a published benchmark or closed-form solution. The code is open, so every number can be reproduced. When one turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
+        <h2>Twenty-one projects, all with tests.</h2>
+        <p class="sec-intro">Each one is compared with a published benchmark or a formula that has an exact answer, and the tests run again on every change. The code is open. When one of my numbers turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
         <div class="filters" role="group" aria-label="Filter projects by field" hidden>
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="fluids" aria-pressed="false">Fluids &amp; heat</button>
@@ -147,13 +147,13 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="/projects/engineering-ai-evals/" data-cats="ai software">
             <div class="thumb"><img src="/assets/covers/engineering-ai-evals.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>engineering-ai-evals</h3><span class="tag">AI evaluation</span></div>
-            <p>Rubric-graded text tasks and beam sketches with perturbed and distractor variants, generated at any size; ground truth computed in code.</p>
+            <p>Engineering problems and beam drawings for testing AI models. Every drawing has altered versions, and the right answers are computed in code.</p>
             <div class="chips"><span>multimodal</span><span>SketchBench</span><span>model runner</span></div>
           </a>
           <a class="card" href="/projects/eval-board/" data-cats="ai software">
             <div class="thumb"><img src="/assets/covers/eval-board.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>eval-board</h3><span class="tag">Web service</span></div>
-            <p>Accounts, hashed API keys, a JSON API, leaderboards, team workspaces with private benchmarks and a review flow for new tasks, for grading AI models on engineering tasks.</p>
+            <p>Grades AI models on engineering tasks: accounts, a JSON API, a leaderboard, and private benchmarks that teams write and review themselves.</p>
             <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>88 tests</span></div>
           </a>
           <a class="card" href="/projects/airfoil-panel-method/" data-cats="fluids">
@@ -165,7 +165,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="/projects/fatigue-life/" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/fatigue-life.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>fatigue-life</h3><span class="tag">Fatigue</span></div>
-            <p>High-cycle fatigue the textbook way: Marin factors, Goodman/Gerber/ASME criteria, shaft sizing, rainflow counting and Miner's rule.</p>
+            <p>High-cycle fatigue as in Shigley: Marin factors, Goodman, Gerber and ASME criteria, shaft sizing, rainflow counting and Miner's rule.</p>
             <div class="chips"><span class="live">try it</span><span>Shigley</span><span>ASTM E1049</span><span>33 tests</span></div>
           </a>
           <a class="card" href="/projects/column-buckling/" data-cats="structures design">
@@ -183,7 +183,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="https://github.com/tunassahin/printed-beam-topology" data-cats="structures design">
             <div class="thumb"><img src="/assets/covers/printed-beam-topology.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>printed-beam-topology</h3><span class="tag">FEM · 3D printing</span></div>
-            <p>Predict, print, test: solid, Vierendeel, truss and topology-optimised beams of equal mass, and the plan for testing them on a household three-point bending rig.</p>
+            <p>Four beams of equal mass (solid, Vierendeel, truss, topology-optimised), a prediction for each, and a plan for testing them at home in three-point bending.</p>
             <div class="chips"><span>SIMP</span><span>Q4 elements</span><span>test to come</span></div>
           </a>
           <a class="card" href="/projects/cylinder-vortex-shedding/" data-cats="fluids">
@@ -201,7 +201,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="/projects/lid-driven-cavity-cfd/" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/lid-driven-cavity-cfd.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>lid-driven-cavity-cfd</h3><span class="tag">CFD</span></div>
-            <p>Navier–Stokes from scratch with the Chorin projection method, validated against Ghia et al. (1982).</p>
+            <p>My own Navier–Stokes solver with Chorin's projection method, compared with Ghia et al. (1982).</p>
             <div class="chips"><span>NumPy</span><span>finite difference</span></div>
           </a>
           <a class="card" href="/projects/beam-fem/" data-cats="structures software">
@@ -212,7 +212,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           </a>
           <a class="card" href="/projects/mechcalc/" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/mechcalc.jpg" alt="" width="1280" height="720" loading="lazy"></div>
-            <div class="top"><h3>MechCalc 📱</h3><span class="tag">iPhone app</span></div>
+            <div class="top"><h3>MechCalc</h3><span class="tag">iPhone app</span></div>
             <p>Native SwiftUI app with four machine-design calculators, plus a web version at tunasahin.com/mechcalc.</p>
             <div class="chips"><span>SwiftUI</span><span>offline</span><span>PWA</span>{% if site.appstore_url != "" %}<span class="live">on the App Store</span>{% endif %}</div>
           </a>
@@ -255,7 +255,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
           <a class="card" href="/projects/robot-arm-control/" data-cats="design software">
             <div class="thumb"><img src="/assets/covers/robot-arm-control.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>robot-arm-control</h3><span class="tag">Robotics</span></div>
-            <p>A two-link arm from scratch: dynamics, PID and computed-torque control. Tap a point and watch it move.</p>
+            <p>A simulated two-link arm with PID and computed-torque control. Tap a point and watch it move.</p>
             <div class="chips"><span class="live">try it</span><span>Lagrange</span><span>Runge–Kutta</span><span>28 tests</span></div>
           </a>
           <a class="card" href="/projects/sheet-nest/" data-cats="design software">
@@ -282,10 +282,10 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
       <div class="teaser">
         <img src="/images/tuna.jpg" alt="Tuna Şahin" width="120" height="120" loading="lazy">
         <div>
-          <h2>Hands-on first.</h2>
-          <p class="sec-intro" style="margin-bottom:14px">Antalya-raised, Turin-based. I learned engineering in robotics competitions and our family workshop, and now combine Politecnico studies with expert work for AI training.</p>
+          <h2>I started in a workshop.</h2>
+          <p class="sec-intro" style="margin-bottom:14px">I grew up in Antalya with robotics competitions and our family workshop. Now I study in Turin and work on engineering problems for AI training.</p>
           <a class="more" href="/about/">Experience, education and toolbox →</a><br>
-          <a class="more" href="/fun/" style="margin-top:8px">Off the clock: gold charts, a rolling Puma and a clarinet →</a>
+          <a class="more" href="/fun/" style="margin-top:8px">Off the clock: gold charts, a rolling car and a clarinet →</a>
         </div>
       </div>
     </div>
@@ -296,7 +296,7 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
       <div class="sec-label"><b>03</b>Writing</div>
       <div>
         <h2>Latest from the blog.</h2>
-        <p class="sec-intro">Short notes on engineering, simulation, manufacturing and AI evaluation.</p>
+        <p class="sec-intro">What I built, what came out right and what didn't.</p>
         <ul class="posts">
           {% for post in site.posts limit:3 %}
           <li><a href="{{ post.url }}">
@@ -314,8 +314,8 @@ description: "Mechanical engineering student at Politecnico di Torino. CFD and F
     <div class="wrap">
       <div class="contact">
         <div>
-          <h2>Let's build something.</h2>
-          <p>Open to freelance CAD and engineering work, simulation projects and AI-training roles. <a class="inline" href="/work-with-me/">What I can help with →</a></p>
+          <h2>Need a part, a calculation or a model tested?</h2>
+          <p>I take freelance CAD and engineering jobs, simulation work and AI-training roles. <a class="inline" href="/work-with-me/">What I can help with →</a></p>
         </div>
         <div class="cta">
           <a class="btn primary" href="#contact" data-mail><span>Email me</span> →</a>

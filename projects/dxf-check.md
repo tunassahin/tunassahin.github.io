@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/dxf-check/
 title: dxf-check
 tag: Laser & CNC · geometry · Python
-description: "Will this DXF cut? Open outlines, lines drawn twice, holes too small for the sheet and webs too narrow, found before the file reaches the laser, with a cutting order and a time estimate. Drop your own file on this page; it never leaves your browser."
+description: "Will this DXF cut? It finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow before the laser does, and estimates the cutting time. You can check your own file here; it never leaves your browser."
 image: /assets/covers/dxf-check.jpg
 repo: dxf-check
 calc: dxf
@@ -20,17 +20,19 @@ facts:
 
 ## The problem
 
-A DXF that opens fine in a viewer can still be wrong for the machine. A slot with a 0.2 mm gap cuts, but the slug never drops out. A line exported twice is cut twice and burns the edge. A 2.5 mm hole in 3 mm steel is unlikely to come out clean, and a 2 mm web next to it can warp. None of this shows until the sheet is on the bed, so the check belongs before the file is sent.
+A DXF that opens fine in a viewer can still be wrong for the machine. A slot with a 0.2 mm gap cuts, but the slug never drops out. A line exported twice is cut twice and burns the edge. A 2.5 mm hole in 3 mm steel is unlikely to come out clean, and a 2 mm web next to it can warp. You see none of this until the sheet is on the bed.
 
 ## Method
 
-- **Reading the file.** The reader is written from the DXF reference and has no dependencies: LINE, ARC, CIRCLE, LWPOLYLINE with bulges, the older 2D POLYLINE, ELLIPSE and SPLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. Text, hatches, dimensions and paper space are reported, not guessed.
-- **Blocks.** A block is a drawing inside the drawing, inserted as often as needed. Each insert is exploded with its turn, mirror and scale, in rows and columns, and inside other blocks. If the scale is different in x and y, circles turn into ellipses.
-- **Curves become arcs.** A cutting head follows lines and arcs, so splines and ellipses are cut into Bézier pieces and each piece is replaced by two arcs that share a tangent. Pieces are halved until the arcs are within 0.001 mm of the curve. The outline keeps no kinks, and a circle that was exported as a spline becomes one circle again.
-- **Contours.** Edge ends within 0.01 mm become one node. Zero-length edges and exact duplicates are set aside and reported, partial overlaps of lines and of arcs on one circle are measured, and contours are traced through nodes where exactly two edges meet.
-- **Parts and holes.** Closed contours are nested by a point-in-polygon test. Even depth is a part's outline, odd depth a hole, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
-- **Holes and webs.** A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb you can change.
-- **Time.** Holes are cut before the outline around them, then the head moves to the nearest pierce point. Time = cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
+The reader is written from the DXF reference and has no dependencies. It takes LINE, ARC, CIRCLE, LWPOLYLINE with bulges, the older 2D POLYLINE, ELLIPSE and SPLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. Text, hatches, dimensions and paper space are listed in the report and left out. A block is a drawing inside the drawing. Each insert is exploded with its turn, mirror and scale, in rows and columns, and inside other blocks. If the scale is different in x and y, circles turn into ellipses.
+
+A cutting head follows lines and arcs, so splines and ellipses have to become arcs. They are cut into Bézier pieces, and each piece is replaced by two arcs that share a tangent. Pieces are halved until the arcs are within 0.001 mm of the curve. The outline has no kinks, and a circle that was exported as a spline becomes one circle again.
+
+Edge ends within 0.01 mm become one node, and contours are traced through nodes where exactly two edges meet. Zero-length edges and exact duplicates are set aside and reported, and partial overlaps are measured. Closed contours are then sorted into parts and holes by how deep they are nested, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
+
+A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb and you can change them.
+
+Holes are cut before the outline around them, then the head moves to the nearest pierce point. The time is cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
 
 Lengths, areas and bounding boxes are exact for lines and arcs, and within that 0.001 mm for curves. Arcs become polygons, within 0.01 mm, only for the nesting and the web widths.
 
@@ -49,7 +51,7 @@ Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first
 
 ## Cutting speeds
 
-The material presets are example speeds for a 1.5 kW fibre laser, from the low end of published vendor cut charts: mild steel with oxygen, stainless and aluminium with nitrogen, interpolated as a power law between the listed thicknesses. They give a sense of scale, not your machine's time. Type the speed from your own cut chart into the cutting-speed field and the estimate follows it.
+The material presets are example speeds for a 1.5 kW fibre laser, from the low end of published vendor cut charts: mild steel with oxygen, stainless and aluminium with nitrogen, interpolated as a power law between the listed thicknesses. Your machine will be different, so type the speed from your own cut chart into the cutting-speed field.
 
 ## Verification
 
@@ -59,7 +61,4 @@ The test drawings are written with ezdxf, an independent DXF library, so the rea
 
 It doesn't find an outline that crosses itself, and a line that ends in the middle of another isn't joined to it. A spline saved with fit points only is reported, because the curve between the points is up to the CAD program; so is anything that leaves the XY plane. Two different curves on top of each other are only found when they are copies. The time leaves out acceleration in corners, so parts with many short segments take longer than the estimate; [gcode-check](/projects/gcode-check/) plans the motion of the finished program, corners included.
 
-## What's next
-
-- Kerf compensation for parts that must fit together
-- A batch mode that checks a whole folder before it goes to the machine
+It also can't check a whole folder at once yet, and it doesn't compensate for the kerf when two parts must fit together.

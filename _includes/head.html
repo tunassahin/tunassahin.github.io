@@ -6,10 +6,10 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="icon" href="/images/avatar.png">
 <link rel="apple-touch-icon" href="/images/avatar.png">
-<link rel="alternate" type="application/atom+xml" title="Tuna Şahin — Blog" href="/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="Tuna Şahin · Blog" href="/feed.xml">
 {%- comment -%} Social previews: every page sets title/description in its front matter; image is optional. {%- endcomment -%}
 {%- assign seo_title = page.seo_title | default: page.title | default: site.title -%}
-{%- if page.title and page.seo_title == nil and page.url != "/" -%}{%- assign seo_title = page.title | append: " — Tuna Şahin" -%}{%- endif -%}
+{%- if page.title and page.seo_title == nil and page.url != "/" -%}{%- assign seo_title = page.title | append: " · Tuna Şahin" -%}{%- endif -%}
 {%- assign seo_desc = page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 200 -%}
 {%- assign seo_image = page.image | default: "/assets/og-default.jpg" | absolute_url -%}
 <meta name="description" content="{{ seo_desc | escape }}">

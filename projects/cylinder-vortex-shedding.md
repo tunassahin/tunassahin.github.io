@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/cylinder-vortex-shedding/
 title: cylinder-vortex-shedding
 tag: CFD · Lattice Boltzmann · Python
-description: "Flow past a cylinder at Re = 100, from scratch: a lattice Boltzmann solver checked against the Schäfer & Turek benchmark, the standard test for unsteady incompressible CFD."
+description: "Flow past a cylinder at Re = 100 with my own lattice Boltzmann solver, compared with the Schäfer & Turek benchmark, the standard test for unsteady incompressible CFD."
 image: /assets/covers/cylinder-vortex-shedding.jpg
 repo: cylinder-vortex-shedding
 facts:
@@ -19,7 +19,7 @@ facts:
 
 ## The problem
 
-Behind a cylinder at Re = 100 the wake doesn't stay still: vortices peel off one side and then the other, the von Kármán street. The cylinder feels it as a lift force that swings back and forth and a drag that pulses at twice that rate. Getting the frequency, the lift amplitude and the drag right at the same time is a demanding test, which is why Schäfer & Turek (1996) made it a benchmark.
+Behind a cylinder at Re = 100 the wake doesn't stay still: vortices peel off one side and then the other, the von Kármán street. The cylinder feels it as a lift force that swings back and forth and a drag that pulses at twice that rate. It is hard to get the frequency, the lift and the drag right at the same time, and Schäfer & Turek (1996) made a benchmark out of it.
 
 <figure>
   <img src="/assets/projects/vortex-vorticity.png" alt="Vorticity field behind a cylinder in a channel, showing the alternating vortex street" width="1210" height="286" loading="lazy">
@@ -28,16 +28,11 @@ Behind a cylinder at Re = 100 the wake doesn't stay still: vortices peel off one
 
 ## Method
 
-Instead of discretising the Navier–Stokes equations directly, the lattice Boltzmann method moves populations of fluid particles on a grid and lets them collide; density and velocity come out as moments of those populations.
+The lattice Boltzmann method doesn't solve the Navier–Stokes equations directly. It moves groups of fluid particles on a grid and lets them collide, and density and velocity come out as sums over those groups. I use the D2Q9 lattice with the BGK collision model, with collision and streaming in one pass. The loop is compiled with numba and runs in parallel over grid columns.
 
-- **Lattice and collision:** D2Q9 with the single-relaxation-time BGK model, collision and streaming fused in one pass.
-- **The cylinder wall:** Bouzidi's interpolated bounce-back, which uses the exact distance from each fluid node to the curved wall.
-- **Channel walls:** half-way bounce-back. **Inlet:** a parabolic velocity profile. **Outlet:** fixed pressure.
-- **Forces:** the momentum-exchange method on every link that crosses the cylinder surface.
-- **Post-processing:** the Strouhal number from lift zero-crossings, drag peaks after a low-pass filter at three times the shedding frequency.
-- **Speed:** the hot loop is compiled with numba and runs in parallel over grid columns.
+At the cylinder, Bouzidi's interpolated bounce-back uses the exact distance from each fluid node to the curved wall. The channel walls use half-way bounce-back, the inlet has a parabolic velocity profile and the outlet a fixed pressure. The forces come from the momentum-exchange method on every link that crosses the cylinder surface. The Strouhal number is counted from the zero-crossings of the lift, and the drag peaks are read after a low-pass filter at three times the shedding frequency.
 
-The geometry is the benchmark's: a channel 22 D long and 4.1 D high, with the cylinder 2 D from the inlet and slightly off the centreline, which is what starts the shedding.
+The geometry is the benchmark's: a channel 22 D long and 4.1 D high, with the cylinder 2 D from the inlet and slightly off the centreline. That offset is what starts the shedding.
 
 ## Results
 
@@ -63,8 +58,6 @@ The first version used plain staircase bounce-back on the cylinder. The Strouhal
 
 The tests check the lattice symmetry and isotropy, the benchmark geometry and Reynolds number, the curved-wall link distances and the inflow profile. On a full coarse-grid run they also require the Strouhal number to lie inside the published range, the peak lift to be within 8 % and the mean drag within 5 % of the reference.
 
-## What's next
+## Still open
 
-- An MRT or regularised collision model to damp the pressure-wave noise in the drag
-- A non-reflecting outlet
-- A D = 80 run and a formal grid-convergence study
+The noise in the drag needs a better collision model (MRT or regularised) and an outlet that doesn't reflect. There is no run with D = 80 yet, so I can't show grid convergence properly.

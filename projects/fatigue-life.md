@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/fatigue-life/
 title: fatigue-life
 tag: Machine design · Python
-description: "Most machine parts that break in service fail from millions of small loads, not one big one. A tested library for the classic high-cycle fatigue method, from the endurance limit to rainflow counting and Miner's rule."
+description: "Most machine parts that break in service fail after millions of small loads. This library follows the classic high-cycle fatigue method, from the endurance limit to rainflow counting and Miner's rule."
 image: /assets/covers/fatigue-life.jpg
 repo: fatigue-life
 calc: fatigue
@@ -25,18 +25,17 @@ guess:
 
 ## The problem
 
-A static strength check compares the largest stress with the yield strength. A rotating shaft is different: every turn takes its surface from tension to compression and back, millions of times. Cracks start at notches such as shoulder fillets, and they grow at stresses well below yield. A static check simply can't see this.
+A static strength check compares the largest stress with the yield strength. A rotating shaft is different: every turn takes its surface from tension to compression and back, millions of times. Cracks start at notches such as shoulder fillets, and they grow at stresses well below yield. A static check can't see this.
 
-**The worked example:** a rotating shaft with a shoulder fillet carries 140 N·m of bending and 120 N·m of steady torque. With a design factor of 1.5, a static yield check says **16.6 mm** is enough. The fatigue check with the same factor needs **25.9 mm**, a 56 % larger shaft.
+In the example on this page, a rotating shaft with a shoulder fillet carries 140 N·m of bending and 120 N·m of steady torque. With a design factor of 1.5, a static yield check says **16.6 mm** is enough. The fatigue check with the same factor needs **25.9 mm**, a 56 % larger shaft.
 
 ## Method
 
-The library follows Shigley's high-cycle method in four modules:
+The library follows Shigley's high-cycle method. It starts from the endurance limit Se′ and applies the Marin factors (surface, size, load, temperature, reliability). Neuber's notch sensitivity then turns the geometric K<sub>t</sub> into the fatigue factor K<sub>f</sub>.
 
-- **Endurance limit and stress concentration.** It starts from the endurance limit Se′ and applies the Marin factors (surface, size, load, temperature, reliability). Neuber's notch sensitivity then turns the geometric K<sub>t</sub> into the fatigue factor K<sub>f</sub>.
-- **Mean-stress criteria.** Safety factors from Goodman, Gerber, ASME-elliptic and Soderberg, plus a first-cycle yield check (Langer) and a Basquin S-N curve.
-- **Shaft sizing.** The minimum diameter from distortion energy plus Goodman or ASME-elliptic. The diameter changes the size factor and the fillet radius changes the notch sensitivity, so the solver iterates (6 steps in the example).
-- **Variable loads.** Rainflow counting (ASTM E1049-85) splits an irregular load history into cycles, and Palmgren–Miner adds up the damage with a Goodman mean-stress correction.
+The safety factor comes from Goodman, Gerber, ASME-elliptic or Soderberg, with a yield check for the first cycle (Langer) and a Basquin S-N curve. To size a shaft, it combines distortion energy with Goodman or ASME-elliptic. The diameter changes the size factor and the fillet radius changes the notch sensitivity, so the solver iterates, 6 steps in the example.
+
+For loads that aren't regular, rainflow counting (ASTM E1049-85) splits the history into cycles, and Palmgren–Miner adds up the damage with a Goodman mean-stress correction.
 
 <div class="eqs">
 <div class="eq" data-tex="S_e = k_a\,k_b\,k_c\,k_d\,k_e\,S_e&#x27;, \qquad S_e&#x27; = 0.5\,S_{ut}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mi>e</mi></msub><mo>=</mo><msub><mi>k</mi><mi>a</mi></msub><mtext> </mtext><msub><mi>k</mi><mi>b</mi></msub><mtext> </mtext><msub><mi>k</mi><mi>c</mi></msub><mtext> </mtext><msub><mi>k</mi><mi>d</mi></msub><mtext> </mtext><msub><mi>k</mi><mi>e</mi></msub><mtext> </mtext><msubsup><mi>S</mi><mi>e</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo separator="true">,</mo><mspace width="2em"/><msubsup><mi>S</mi><mi>e</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mn>0.5</mn><mtext> </mtext><msub><mi>S</mi><mrow><mi>u</mi><mi>t</mi></mrow></msub></mrow></semantics></math></div><!--/eq-->
@@ -62,7 +61,7 @@ Size a shaft at a shoulder fillet. Kf and the size factor both depend on the dia
 
 ## How it is checked
 
-The 33 tests compare the code with references it doesn't control, not with itself:
+The 33 tests compare the code with references from outside it:
 
 | Check | Reference |
 |---|---|
@@ -75,4 +74,4 @@ The 33 tests compare the code with references it doesn't control, not with itsel
 
 ## Limits
 
-These are textbook correlations for **steels in high-cycle fatigue**. They don't replace material test data or a design code. K<sub>t</sub> is an input: you read it from Peterson-type charts or get it from FEM. Aluminium and other alloys without a true endurance limit are out of scope. Miner's rule also ignores load sequence, and in practice the damage at failure scatters widely around 1.
+These are textbook correlations for steels in high-cycle fatigue. They don't replace material test data or a design code. K<sub>t</sub> is an input: you read it from Peterson-type charts or get it from FEM. Aluminium and other alloys without a true endurance limit are out of scope. Miner's rule also ignores load sequence, and in practice the damage at failure scatters widely around 1.

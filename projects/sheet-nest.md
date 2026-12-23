@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/sheet-nest/
 title: sheet-nest
 tag: Laser & CNC · optimisation · Python
-description: "How many parts fit on the sheet? Nests DXF parts by their true shape, so brackets interlock and small parts go into the openings of large ones, keeps the gap your machine needs, and gives the nested sheet back as a DXF. Drop your own files on this page; they never leave your browser."
+description: "How many parts fit on the sheet? It nests DXF parts by their real shape, so brackets interlock and small parts go into the openings of large ones, and gives the sheet back as a DXF. You can use your own files here; they never leave your browser."
 image: /assets/covers/sheet-nest.jpg
 repo: sheet-nest
 post: /blog/2026/12/nesting-with-big-integers/
@@ -32,10 +32,11 @@ The example is a batch of 103 parts for a 3 mm steel sheet. Change the quantitie
 
 ## Method
 
-- **A grid that can't lie.** Each part is put on a grid of cells, and a cell counts as occupied if any point of the part, grown by half the gap, touches it. If the cells of two parts don't overlap, the parts are at least one gap apart. The grid can waste up to a cell per contact, but it can never let two parts touch.
-- **A row is a number.** Each row of the sheet is one long integer, one bit per cell. Shifting and combining whole rows answers "at which positions would this part hit something?" for all positions at once, instead of one by one.
-- **Lowest, then leftmost.** Every part goes to the lowest free place, in the rotation that ends lowest. Openings need no special case: they are free cells like any other.
-- **Search.** Four sorted orders first, then a hill climb that moves parts in the order or forces a rotation, and keeps what isn't worse.
+Each part is put on a grid of cells, and a cell counts as occupied if any point of the part, grown by half the gap, touches it. If the cells of two parts don't overlap, the parts are at least one gap apart. The grid can waste up to a cell per contact, but it never lets two parts touch.
+
+Each row of the sheet is one long integer, one bit per cell. Shifting and combining whole rows shows where a part would hit something, for all positions at once.
+
+Every part goes to the lowest free place, then the leftmost, in the rotation that ends lowest. Openings need no special case, because they are free cells like any other. The order of the parts matters a lot, so the program tries four sorted orders first. Then it keeps moving parts in the order or forcing a rotation, and keeps what isn't worse.
 
 <div class="eqs">
 <div class="eq" data-tex="B_x = \bigvee_{r}\ \bigvee_{s=f_r}^{f_r+n_r-1} \left(R_{y+r} \gg s\right)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>B</mi><mi>x</mi></msub><mo>=</mo><munder><mo>⋁</mo><mi>r</mi></munder><mtext> </mtext><munderover><mo>⋁</mo><mrow><mi>s</mi><mo>=</mo><msub><mi>f</mi><mi>r</mi></msub></mrow><mrow><msub><mi>f</mi><mi>r</mi></msub><mo>+</mo><msub><mi>n</mi><mi>r</mi></msub><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo fence="true">(</mo><msub><mi>R</mi><mrow><mi>y</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>≫</mo><mi>s</mi><mo fence="true">)</mo></mrow></mrow></semantics></math></div><!--/eq-->
@@ -55,11 +56,11 @@ The example is a batch of 103 parts for a 3 mm steel sheet. Change the quantitie
 | Outlines only, openings not used | 1690 mm | 62.7 % | 39.8 kg |
 | **True shapes** | **1588 mm** | **66.8 %** | **37.4 kg** |
 
-**Nesting by shape saves a quarter of the steel on this batch.** Most of it comes from parts interlocking; the openings of the frames and flanges give another 6 %.
+Nesting by shape saves a quarter of the steel on this batch. Most of it comes from parts interlocking; the openings of the frames and flanges give another 6 %.
 
 ## Against published benchmarks
 
-On ten sets from the ESICUP collection used in research on this problem, the result is 7 to 13 % longer than the best length known for seven of them and 20 % for one, after 6 to 40 seconds of plain Python. The records come from [sparrow](https://github.com/JeroenGar/sparrow), a state-of-the-art solver written in Rust. The last two sets are jigsaws, where every piece has exactly one right place; there it is 30 to 36 % off, because a lowest-leftmost search is the wrong tool for a jigsaw. The full table is in the [README](https://github.com/tunassahin/sheet-nest#against-published-benchmarks).
+On ten sets from the ESICUP collection used in research on this problem, the result is 7 to 13 % longer than the best length known for seven of them and 20 % for one, after 6 to 40 seconds of plain Python. The records come from [sparrow](https://github.com/JeroenGar/sparrow), a specialised solver written in Rust. The last two sets are jigsaws, where every piece has exactly one right place; there it is 30 to 36 % off, because a lowest-leftmost search is the wrong tool for a jigsaw. The full table is in the [README](https://github.com/tunassahin/sheet-nest#against-published-benchmarks).
 
 ## Verification
 
@@ -69,8 +70,4 @@ The finished nest is checked by a separate function that knows nothing about the
 
 The grid is 1/400 of the sheet, 2.5 mm on a 1000 mm sheet, and rotations come in steps. It minimises sheet and nothing else: no common-line cutting, no lead-ins, no rules against heat or tipping parts. A part nested in an opening has to be cut before the part around it. For production volumes, use a dedicated nesting program.
 
-## What's next
-
-- Pushing the parts together at the end, to win back the grid's rounding
-- Remnants: starting from a sheet that has already been cut into
-- Free rotation for odd shapes
+Two things would help most: pushing the parts together at the end, to win back what the grid wastes, and starting from a sheet that has already been cut into.

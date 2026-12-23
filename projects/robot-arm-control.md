@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/robot-arm-control/
 title: robot-arm-control
 tag: Robotics · control · Python
-description: "A two-link robot arm from scratch: kinematics, dynamics and five controllers. Tap a point, watch the arm go there, and see how much a controller gains from knowing the physics, and what it loses when the payload is not what it thinks."
+description: "A simulated two-link robot arm with five controllers. Tap a point and the arm goes there. Knowing the physics makes the error 250 times smaller, until the arm picks up something the controller doesn't know about."
 image: /assets/covers/robot-arm-control.jpg
 repo: robot-arm-control
 post: /blog/2026/12/robot-arm-wrong-payload/
@@ -24,7 +24,7 @@ guess:
 
 ## The problem
 
-A robot arm is hard to control for a reason that doesn't show in its drawings: its joints push each other around. When the shoulder accelerates, the elbow feels it. The inertia changes with the pose, gravity changes with the angle, and whatever the gripper picks up changes both. A PID loop on each joint treats all of that as a disturbance. A controller that carries a model of the arm can cancel it before it causes an error, if the model is right.
+A robot arm is hard to control because its joints push each other around. When the shoulder accelerates, the elbow feels it. The inertia changes with the pose, gravity changes with the angle, and whatever the gripper picks up changes both. A PID loop on each joint treats all of that as a disturbance. A controller that carries a model of the arm can cancel it before it causes an error, if the model is right.
 
 ## Try it
 
@@ -34,10 +34,11 @@ Tap inside the ring and the tip goes there. Change the controller and its gains,
 
 ## Method
 
-- **Kinematics:** closed-form forward and inverse, both elbow configurations, the Jacobian, and straight-line moves of the tip with exact joint speeds and accelerations.
-- **Dynamics:** the full equations of motion with a payload at the tip, viscous and Coulomb friction, integrated with a fourth-order Runge–Kutta scheme.
-- **Controllers:** PD and PID on each joint, PD with gravity compensation, computed torque, and computed torque with an integral term. They run at a fixed rate with limited torque, like a real drive, and each one gets its own model of the arm, which may be wrong.
-- **Fastest move:** inverse dynamics along the path gives the torque each joint needs, and a bisection finds the shortest duration that stays within the limits.
+Forward and inverse kinematics have closed forms, with both elbow positions. The tip moves in a straight line, with exact joint speeds and accelerations from the Jacobian. The dynamics are the full equations of motion with a payload at the tip and viscous and Coulomb friction, integrated with fourth-order Runge–Kutta.
+
+The five controllers are PD and PID on each joint, PD with gravity compensation, computed torque, and computed torque with an integral term. They run at a fixed rate with limited torque, like a real drive. Each one gets its own model of the arm, and that model may be wrong.
+
+It can also find the fastest move. Inverse dynamics along the path gives the torque each joint needs, and a bisection finds the shortest duration that stays within the limits.
 
 <div class="eqs">
 <div class="eq" data-tex="M(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q) + f(\dot q) = \tau"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mtext> </mtext><mover accent="true"><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mtext> </mtext><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></mrow></semantics></math></div><!--/eq-->
@@ -65,7 +66,7 @@ The arm (0.40 + 0.30 m, 5 kg) carries 1.5 kg along a straight line of 0.6 m in 0
 | Computed torque | not known | 95 mm | **84 mm** |
 | Computed torque + integral | not known | 72 mm | 0.99 mm |
 
-**The model makes the tracking error 250 times smaller, as long as it is right.** With a payload it doesn't know about, the same controller stops 84 mm from its target and stays there. An integral term removes that error, but slowly, because it can only correct what it has already seen.
+The model makes the tracking error 250 times smaller, as long as it is right. With a payload it doesn't know about, the same controller stops 84 mm from its target and stays there. An integral term removes that error, but slowly, because it can only correct what it has already seen.
 
 ## Verification
 
@@ -75,8 +76,4 @@ The equations of motion match Lagrange's equation differentiated numerically for
 
 Rigid links and ideal torque sources: no gearbox backlash, elasticity or rotor inertia, and the controller reads exact angles and speeds. On an arm with high gear ratios the rotor inertia dominates, and simple joint PID works much better than it does here. It is a simulation and has not been compared with a real arm.
 
-## What's next
-
-- Quantised encoders and an estimated speed
-- Identifying the payload from the torques of the first move
-- A third joint, so the arm leaves the plane
+The obvious next step is to let the arm find out the payload by itself, from the torques of the first move.

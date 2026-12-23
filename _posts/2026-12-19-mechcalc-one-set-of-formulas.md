@@ -6,11 +6,11 @@ description: "How a tested Python library became an offline web app and then a n
 tags: [machine design, iOS, testing]
 ---
 
-There are four machine-design checks I keep redoing by hand: the tightening torque for a bolt, the minimum diameter of a shaft, how far a beam bends, and how far apart heat-sink fins should be. None of them is hard, but each one sends me to a table or a formula sheet. So I put them in my pocket: [MechCalc](https://github.com/tunassahin/mechcalc), a small calculator that runs offline on a phone.
+There are four machine-design checks I keep redoing by hand: the tightening torque for a bolt, the minimum diameter of a shaft, how far a beam bends, and how far apart heat-sink fins should be. None of them is hard, but each one sends me to a table or a formula sheet. So I made [MechCalc](https://github.com/tunassahin/mechcalc), a small calculator that runs offline on a phone.
 
-The interesting part wasn't the interface. It was keeping **one set of formulas** correct in three different places.
+The part that needed care was keeping one set of formulas correct in three different places.
 
-## Step 1: the formulas live in a tested library
+## Step 1: a tested library
 
 The maths started in Python, in [machine-design-calcs](https://github.com/tunassahin/machine-design-calcs). That library is tested against worked examples from Shigley and the values in ISO 898-1. That is where I decide *which* formula to trust and check that I typed it correctly.
 
@@ -18,7 +18,7 @@ The maths started in Python, in [machine-design-calcs](https://github.com/tunass
 
 The first app was a Progressive Web App: one HTML page, a web manifest, and a service worker that caches everything, so it keeps working with no signal. You open [tunasahin.com/mechcalc](https://tunasahin.com/mechcalc/) and choose *Add to Home Screen*.
 
-The key decision was to put all the maths in a single file, `calc.js`, made only of pure functions with no page code in it. Because of that, the same file runs under Node's built-in test runner in CI. Here is the bolt function, more or less in full:
+All the maths is in a single file, `calc.js`, with only pure functions and no page code. That way the same file also runs under Node's test runner in CI. This is the bolt function, more or less in full:
 
 ```js
 export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, reusable = true }) {
@@ -29,7 +29,7 @@ export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, r
 }
 ```
 
-The tests don't check the formula against itself. They check it against **numbers that came from the Python library**:
+The tests compare it with numbers that came from the Python library:
 
 | Reference case | Result |
 |---|---|
@@ -47,20 +47,18 @@ Then I wrote the native SwiftUI version and ported the same functions to Swift. 
 
 ## What the numbers assume
 
-A calculator that hides its assumptions is dangerous, so here they are:
+You should know these before you use a number from it.
 
-- **Bolt torque** uses a nut factor of K = 0.2, the usual textbook value when the thread condition isn't specified. Lubrication or coatings lower it, and then the same torque gives a higher preload. The preload target is 75 % of proof load for a reusable joint and 90 % for a permanent one, as in Shigley.
-- **Shaft size** is a *static* distortion-energy check. A rotating shaft under bending is loaded in fatigue, which usually governs. Treat the result as a lower bound, not a final design.
-- **Beam deflection** is small-deflection Euler–Bernoulli theory for a rectangular section.
-- **Fin spacing** starts from the Bejan & Sciubba (1992) scaling law. My [heat-sink-cfd](/blog/2026/12/heat-sink-fin-spacing/) study is what the app uses to refine it.
+The bolt torque uses a nut factor of K = 0.2, the usual textbook value when the thread condition isn't specified. Lubrication or coatings lower it, and then the same torque gives a higher preload. The preload is 75 % of proof load for a reusable joint and 90 % for a permanent one, as in Shigley.
+
+The shaft size is a *static* distortion-energy check. A rotating shaft under bending is loaded in fatigue, and that usually needs a thicker one. Take the result as a lower bound.
+
+The beam uses small-deflection Euler–Bernoulli theory for a rectangular section. The fin spacing starts from the Bejan & Sciubba (1992) scaling law, and the app refines it with my [heat-sink-cfd](/blog/2026/12/heat-sink-fin-spacing/) study.
 
 ## What App Review asked for
 
-My first submission came back from App Review asking for more information. Apple wanted a screen recording from a real device, a short explanation of who the app is for, and clear answers on whether it uses accounts, external services or in-app purchases.
+My first submission came back with a request for more information. Apple wanted a screen recording from a real device, a short explanation of who the app is for, and answers on accounts, external services and in-app purchases.
 
-Two lessons if you are submitting your first app:
-
-1. **Answer those questions up front** in the App Review notes, even for a simple offline app. It costs ten minutes and can save days.
-2. **If you upload a new build after a rejection, replying to the message is not enough.** You also have to press *Resubmit to App Review*, or the app just sits there.
+If you are submitting your first app, put those answers in the App Review notes from the start, even for a simple offline app. It takes ten minutes and can save days. And if you upload a new build after a rejection, replying to the message is not enough. You also have to press *Resubmit to App Review*, or the app just sits there.
 
 {% if site.appstore_url != "" %}MechCalc is now [on the App Store]({{ site.appstore_url }}).{% else %}As I write this, MechCalc is waiting for App Review.{% endif %} The web version works today, and every formula is on [GitHub](https://github.com/tunassahin/mechcalc) if you'd like to check my numbers.

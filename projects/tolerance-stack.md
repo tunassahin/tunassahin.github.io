@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/tolerance-stack/
 title: tolerance-stack
 tag: Machine design · tolerances · Python
-description: "Will the parts fit, and how loose can they be? Worst case, RSS, a statistical method with process capability and mean shifts, a seeded Monte Carlo, and tolerance allocation by ISO 286 grades. Try it with your own stack."
+description: "Will the parts fit, and how loose can the tolerances be? Worst case, RSS, a statistical method and Monte Carlo, and a way to share the tolerance among the parts by ISO 286 grades. Try it with your own stack."
 image: /assets/covers/tolerance-stack.jpg
 repo: tolerance-stack
 calc: tolerance
@@ -20,15 +20,15 @@ facts:
 
 ## The problem
 
-Every assembly has a gap somewhere that must stay inside a band: the axial play of a shaft, the clearance of a lid, the stand-off of a sensor. The gap is a sum of part dimensions, each with its own tolerance. Adding the worst cases is safe but expensive, because it assumes every part comes out at its limit at once. Adding them statistically is cheaper, but it only holds if the processes behave. A designer needs both, and a way to see which part is actually responsible.
+Most assemblies have a gap that must stay inside a band, for example the axial play of a shaft or the clearance of a lid. The gap is a sum of part dimensions, each with its own tolerance. Adding the worst cases is safe but expensive, because it assumes every part comes out at its limit at once. Adding them statistically is cheaper, but it only works if the production does what you assumed. You need both, and you want to see which part causes the trouble.
 
 ## Method
 
-- **Worst case:** the extreme assembly, built from the extreme parts.
-- **RSS:** the root sum of squares of the tolerances, which equals ±3σ when every part is a centred normal process with C<sub>p</sub> = 1.
-- **Statistical:** each part gets a distribution (normal with its own C<sub>p</sub>, uniform for sorted parts, triangular) and an optional mean shift; the gap's mean and σ follow from them, and so do the yield and C<sub>pk</sub>.
-- **Monte Carlo:** random parts, built into assemblies one by one with a seeded generator. It needs no normal assumption and handles non-linear stacks by running the parts through the function itself.
-- **Allocation:** given the band the gap must stay in, share it among the parts you can change, in proportion to their current tolerances or to their ISO 286 tolerance units, so every part lands in about the same IT grade. Bought parts keep their tolerances.
+The worst case is the extreme assembly, built from the extreme parts. RSS is the root sum of squares of the tolerances, which equals ±3σ when every part is a centred normal process with C<sub>p</sub> = 1.
+
+In the statistical method each part gets a distribution (normal with its own C<sub>p</sub>, uniform for sorted parts, or triangular), and its mean can be shifted. The mean and σ of the gap follow from them, and so do the yield and C<sub>pk</sub>. Monte Carlo builds random parts into assemblies one by one. It doesn't assume a normal gap, and it also works for non-linear stacks.
+
+It also works the other way round. Give it the band the gap must stay in, and it shares that among the parts you can change, in proportion to their current tolerances or to their ISO 286 tolerance units, so every part gets about the same IT grade. Bought parts keep their tolerances.
 
 <div class="eqs">
 <div class="eq" data-tex="T_{wc} = \sum_i |a_i|\, t_i \qquad T_{RSS} = \sqrt{\sum_i (a_i t_i)^2}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mrow><mi>w</mi><mi>c</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi mathvariant="normal">∣</mi><msub><mi>a</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mtext> </mtext><msub><mi>t</mi><mi>i</mi></msub><mspace width="2em"/><msub><mi>T</mi><mrow><mi>R</mi><mi>S</mi><mi>S</mi></mrow></msub><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></semantics></math></div><!--/eq-->
@@ -55,7 +55,7 @@ A shaft sits between two bearings. The axial play is the housing bore depth (57.
 | Spacers sorted from a wider batch | 0.200 – 0.700 | 0.315 – 0.585 | 160 ppm (normal model: 412) | 1.11 |
 | Housing depth re-centred to 56.875 | 0.075 – 0.575 | 0.211 – 0.439 | 0 ppm | 2.40 |
 
-**The drawing fails because the band is off-centre, not because the tolerances are wide.** Moving one nominal by 0.125 mm puts even the worst case inside. With the bearings and ring treated as bought parts, a worst-case design lets the housing and the spacer loosen from ±0.05 to about ±0.06; a statistical one lets them go to about ±0.18, three to four times looser.
+The tolerances are not the problem here. The band is off-centre, and moving one nominal by 0.125 mm puts even the worst case inside. With the bearings and ring treated as bought parts, a worst-case design lets the housing and the spacer loosen from ±0.05 to about ±0.06; a statistical one lets them go to about ±0.18, three to four times looser.
 
 ## Try it
 
@@ -69,10 +69,4 @@ The worst case equals the extreme assembly built by hand, and RSS equals ±3σ f
 
 ## Limits
 
-One-dimensional loops only: a 2D stack has to be written as a function of the dimensions, and there are no geometric tolerances (position, flatness) as such. The statistical method treats the gap as normal; with few parts and non-normal distributions, the Monte Carlo is the one to trust.
-
-## What's next
-
-- Geometric tolerances (position and profile) as contributors
-- Reading a stack from a CSV in the browser
-- Cost-weighted allocation: tighten the parts that are cheapest to tighten
+One-dimensional loops only: a 2D stack has to be written as a function of the dimensions, and there are no geometric tolerances (position, flatness) as such. The statistical method treats the gap as normal; with few parts and non-normal distributions, trust the Monte Carlo.

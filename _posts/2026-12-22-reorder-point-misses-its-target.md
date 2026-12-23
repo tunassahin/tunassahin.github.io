@@ -2,11 +2,11 @@
 date: 2026-12-22 20:20:00 +0100
 image: /assets/covers/stock-policy.jpg
 title: "Why the textbook reorder point misses its own target"
-description: "The formula promises that 98 % of the demand is served from the shelf. Simulated for 1000 years, it delivers 96.5 %. The missing part is a detail the formula never mentions: someone has to look at the shelf."
+description: "The formula promises that 98 % of the demand is served from the shelf. Simulated for 1000 years, it gives 96.5 %. The formula forgets that someone has to look at the shelf."
 tags: [operations, inventory, simulation]
 ---
 
-Every operations management book has a formula for when to reorder. You choose a service level, put in the average demand, how much it varies and how long the supplier takes, and out comes a number: order when the stock falls to this level. I study business next to engineering, and an engineer's first question about a formula is whether it does what it says. So I built [stock-policy](/projects/stock-policy/), which runs the formulas and then simulates what happens.
+Every operations management book has a formula for when to reorder. You choose a service level, put in the average demand, how much it varies and how long the supplier takes, and out comes a number: order when the stock falls to this level. I study business next to engineering, so I wanted to know whether the formula does what it says. I built [stock-policy](/projects/stock-policy/), which runs the formulas and then simulates what happens.
 
 ## The shelf
 
@@ -26,15 +26,15 @@ The target is a **fill rate of 98 %**: out of 100 sheets that are needed, 98 sho
 
 It misses on all ten items, always in the same direction. 96.5 % instead of 98 % sounds harmless until you look at it from the other side: the shortages are 3.5 % instead of 2 %, about **70 % more** than planned.
 
-A shortfall on every item, and never a surplus, isn't bad luck. Something systematic is missing, and it is not in the code: it is in what the formula assumes.
+If it were luck, some items would end up above their target. None does, so something is missing from the formula itself.
 
 ## The hidden assumption
 
 The formula assumes that the order goes out **at the exact moment** the stock reaches 23. That would be true if someone stood next to the shelf and watched every sheet leave.
 
-In the simulation, as in most workshops, the stock is checked once a day. In the morning there are 25 sheets and everything is fine. During the day 6 are used. In the evening someone counts 19 and places the order, 4 sheets too late. The stock never waits at the reorder point. It jumps over it.
+In the simulation, as in most workshops, the stock is checked once a day. In the morning there are 25 sheets and everything is fine. During the day 6 are used. In the evening someone counts 19 and places the order, 4 sheets too late. The stock jumps over the reorder point.
 
-This jump is called the **undershoot**, and its average has a neat formula:
+This jump is called the **undershoot**, and there is a formula for its average:
 
 average undershoot ≈ E[D²] / (2 · E[D])
 
@@ -54,18 +54,14 @@ The reorder point has to cover the demand while waiting for the supplier **and**
 
 ![Left: half a year of stock. Right: the fill rate promised by each formula and reached in simulation](/assets/projects/stock-policy.png)
 
-I didn't discover the undershoot. It is well known in inventory theory, and more advanced books treat it properly. But the version most students learn leaves it out, usually without saying so.
+I didn't discover the undershoot. It is well known in inventory theory, and more advanced books include it. The version most students learn leaves it out, usually without saying so.
 
 ## The other formula is much kinder
 
-The same books give a formula for *how much* to order, the economic order quantity. It has a reputation for being unrealistic, because nobody knows the exact cost of placing an order. It hardly matters: ordering 1.5 times the ideal quantity costs only 8 % more, and twice the ideal quantity 25 % more. The cost curve is flat around its minimum, so a rough guess is good enough.
+The same books give a formula for *how much* to order, the economic order quantity. The usual complaint is that nobody knows the exact cost of placing an order. It hardly matters: ordering 1.5 times the ideal quantity costs only 8 % more, and twice the ideal quantity 25 % more. The cost curve is flat around its minimum, so a rough guess is good enough.
 
-It is a useful contrast. One formula looks rough and is very forgiving. The other looks precise and is off by the thing it doesn't mention.
+## Where the simulation stops
 
-## What I take from it
-
-A formula is a promise with conditions, and the conditions are often not printed next to it. A simulation doesn't share them, and that is why the two disagreeing was the most useful result of the project.
-
-It has its own limits. Demand here has no season and no trend, and every item is planned alone. For very irregular items even the corrected formula is a bit optimistic, and then I would trust the simulation.
+Demand here has no season and no trend, and every item is planned alone. For very irregular items even the corrected formula is a bit optimistic, and then I would trust the simulation.
 
 You can [try it with your own item](/projects/stock-policy/), or paste the past demand of something you really keep on a shelf.

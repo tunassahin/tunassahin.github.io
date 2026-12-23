@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/gcode-check/
 title: gcode-check
 tag: CNC · lasers · 3D printing · Python
-description: "Read a G-code program before the machine does: the mistakes that waste stock or crash a tool, and a run time that includes acceleration and cornering. Drop your own file on this page; it never leaves your browser."
+description: "Reads a G-code program before the machine does. It finds mistakes that waste stock or crash a tool, and gives a run time that includes acceleration and corners. You can drop your own file here; it never leaves your browser."
 image: /assets/covers/gcode-check.jpg
 repo: gcode-check
 calc: gcode
@@ -23,13 +23,15 @@ guess:
 
 ## The problem
 
-A G-code file is a list of instructions, and a controller follows it literally. A cutting move before any feed rate, an arc whose end isn't on its circle, a rapid move sideways while the tool is still in the material: each is one line in thousands, and each shows up only on the machine. The run time has the same problem. Most estimates divide length by feed, but a machine has to accelerate, and it slows down for every corner, so files full of short segments take far longer than that.
+A controller does exactly what the G-code file says. A cutting move before any feed rate, an arc whose end isn't on its circle, a rapid move sideways while the tool is still in the material: each is one line in thousands, and you only see it on the machine. The run time is often wrong too. Most estimates divide length by feed, but a machine has to accelerate and it slows down for every corner, so a file full of short segments takes far longer than that.
 
 ## Method
 
-- **Interpreter:** reads the file the way a controller does, with modal motion and feed, absolute and relative coordinates, inches and millimetres, G92 offsets, homing, I/J and R arcs (helices included), dwells, and absolute or relative extrusion for printers. Printer settings such as `M201 X500` are not mistaken for moves.
-- **Checks:** missing feed, arc radius mismatch, rapids below the stock top, moves outside the machine's travel (arc extremes included), feeds above the maximum, arcs in other planes, mixed units, and every code it does not interpret.
-- **Planner:** Grbl's model. Arcs become chords with at most 0.002 mm sagitta; the speed through each junction comes from the junction deviation; a backward and a forward pass make every speed reachable; each segment is a trapezoid or a triangle.
+The interpreter reads the file the way a controller does, with modal motion and feed, absolute and relative coordinates, inches and millimetres, G92 offsets, homing, I/J and R arcs (helices included), dwells, and absolute or relative extrusion for printers. Printer settings such as `M201 X500` are not mistaken for moves.
+
+It looks for a missing feed, arcs whose radius doesn't match, rapids below the stock top, moves outside the machine's travel (arc extremes included), feeds above the maximum, arcs in other planes and mixed units. It also lists every code it does not interpret.
+
+The run time comes from Grbl's planner model. Arcs become chords with at most 0.002 mm sagitta; the speed through each junction comes from the junction deviation; a backward and a forward pass make every speed reachable; each segment is a trapezoid or a triangle.
 
 <div class="eqs">
 <div class="eq" data-tex="v_{j}^{2} = a\,\delta\,\frac{\sin(\theta/2)}{1 - \sin(\theta/2)}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>v</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><mi>a</mi><mtext> </mtext><mi>δ</mi><mtext> </mtext><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></semantics></math></div><!--/eq-->
@@ -52,7 +54,7 @@ A G-code file is a list of instructions, and a controller follows it literally. 
 | 20 mm cube, 100 layers | printer, a = 500 mm/s² | 9:40 | 8:46 (+10 %) |
 | 160 × 90 mm plate, 3 passes, holes, pocket | router, a = 500 mm/s² | 2:16 | 2:14 (+1 %) |
 
-**Long straight cuts barely notice acceleration; short segments and corners are where the time goes.** The second example on this page is the same plate with four mistakes in it.
+Acceleration hardly matters for long straight cuts. The time goes into short segments and corners. The second example on this page is the same plate with four mistakes in it.
 
 ## Try it
 
@@ -66,10 +68,6 @@ A long line takes exactly L/v + v/a and a short one 2√(L/a). Ten collinear pie
 
 ## Limits
 
-One acceleration for all axes; real machines have one per axis and printers add jerk or input shaping, and the estimate has not yet been compared with a real machine's clock. Canned cycles are visited hole by hole without the drilling strokes, and cutter compensation, probing and macros are reported, not simulated. It checks the program, not the cut: there is no collision model of the holder, clamps or stock.
+One acceleration for all axes; real machines have one per axis and printers add jerk or input shaping, and the estimate has not yet been compared with a real machine's clock. Canned cycles are visited hole by hole without the drilling strokes, and cutter compensation, probing and macros are only reported. There is no collision model of the holder, clamps or stock, so a program with no issues can still hit something.
 
-## What's next
-
-- Per-axis acceleration and a slow Z
-- Canned drilling cycles (G81–G83)
-- A timing comparison against a real machine
+I want to add acceleration per axis and the canned drilling cycles (G81–G83), and then time a real machine.

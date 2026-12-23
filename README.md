@@ -56,7 +56,6 @@ The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/re
 - **Guess first** (`assets/js/guess.js`): questions under a calculator, in the page's front matter (`guess:`). The result is read from the calculator, never typed. After a change, `python tools/check_guess.py <url> <pages>` plays them all; compare the marked answer with the printed result.
 - **What I got wrong** (`mistakes/`): add a correction here whenever a published number or tool turns out wrong.
 - The carousel on the home page holds six projects on purpose; all of them are in the grid below it.
-
 - **Answer map** (`data-map`) and **beam to drag** (`data-drag`) are in `play.js` too.
 - **Phones** (max 640 px): project cards are compact rows and the list starts with six; `assets/js/fold.js` closes the long technical sections of project pages until tapped. Desktop is unchanged.
 - **Things I measure for fun** (`fun/`, `assets/js/fun.js`): gold chart game, coasting car, clarinet as a pipe. `node tools/check_fun.mjs` tests the maths; `tools/gold_data.py` refreshes the prices (World Bank, CC BY 4.0). Change a label from "Model, not measured yet" only when there is a real measurement.

@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/engineering-ai-evals/
 title: engineering-ai-evals
 tag: AI evaluation · Python
-description: "An open benchmark of mechanical engineering problems for AI models, built around one question: does the model actually read the drawing, or recognise a familiar problem and answer from memory?"
+description: "An open benchmark of mechanical engineering problems for AI models. It asks one question: does the model read the drawing, or does it recognise a familiar problem and answer from memory?"
 image: /assets/covers/engineering-ai-evals.jpg
 repo: engineering-ai-evals
 post: /blog/2026/12/does-the-model-read-the-drawing/
@@ -22,16 +22,13 @@ facts:
 
 ## The problem
 
-A lot of AI evaluation in engineering is multimodal: the model gets a figure and a question, and has to solve it from what is drawn. One correct answer can't tell you whether it really read the figure. A beam with a load near mid-span "looks like" a hundred textbook problems, so a plausible number is easy to produce without looking closely.
+A model gets a figure and a question, and has to solve it from what is drawn. One correct answer can't tell you whether it read the figure. A beam with a load near mid-span "looks like" a hundred textbook problems, so a plausible number is easy to produce without looking closely.
 
 ## Method
 
-**Every reference answer is computed from first principles in code**, so each one can be audited and reproduced. The benchmark has two parts:
+Every reference answer is computed in code, so anyone can check it. There are five text tasks and twelve beam sketches. The text tasks cover bolted joints, shaft design, heat transfer, pressure vessels and vibrations. Each has a computed answer, a tolerance and a three-point rubric for the reasoning. In the beam sketches every value appears **only in the image**. The text prompt has no numbers and is the same for every sketch.
 
-- **Five text tasks** cover bolted joints, shaft design, heat transfer, pressure vessels and vibrations. Each has a computed answer, a tolerance and a three-point rubric for grading the reasoning, not just the number.
-- **Twelve beam sketches**, where every value appears **only in the image**. The text prompt contains no numbers and is the same for every sketch.
-
-The key idea is the **perturbed twin**. Every original sketch has a twin with the same layout, in which one load changes in value and position. The generator rejects any change that would move either answer by less than 10 %, so the original's answer can never pass on the twin.
+Every original sketch has a **perturbed twin** with the same layout, in which one load changes in value and position. The generator rejects any change that would move either answer by less than 10 %, so the original's answer can never pass on the twin.
 
 <div class="pair">
 <figure>
@@ -44,33 +41,24 @@ The key idea is the **perturbed twin**. Every original sketch has a twin with th
 </figure>
 </div>
 
-## The result: one number
+## The perturbation gap
 
-The grader reports the **perturbation gap**, the accuracy on originals minus the accuracy on twins. A model that reads the drawing scores the same on both, so its gap is about zero. A model that anchors on a familiar version of the problem does well on originals and badly on twins, so the gap is large. In the test suite, a simulated image-ignoring model gets a gap of exactly 1.0, which is what the grader should report.
+The grader reports the perturbation gap, the accuracy on originals minus the accuracy on twins. A model that reads the drawing scores the same on both, so its gap is about zero. A model that anchors on a familiar version of the problem does well on originals and badly on twins, so the gap is large. In the test suite, a fake model that ignores the image gets a gap of exactly 1.0, as it should.
 
-The tests also enforce the writing rules, not just the code:
+The tests also check the tasks themselves. Every text answer has to match a separate hand calculation, no prompt may contain its own answer, every beam has to be in equilibrium, and every twin has to change the answer.
 
-- Every text answer matches an independent hand calculation.
-- No prompt leaks its own answer.
-- Every beam satisfies equilibrium.
-- Generation is deterministic, and every twin really changes the answer.
+## SketchBench: hundreds of beams
 
-## SketchBench: the same idea at scale
-
-Twelve sketches show the idea, but a benchmark needs hundreds of tasks. **SketchBench** generates the beam tasks at any size from a seed, and gives every task **three variants** with the same text prompt:
-
-- **Original**, as generated.
-- **Perturbed**, with one load moved and re-valued so that both answers shift by more than 10 %.
-- **Distractor**, the original plus a note with the section, the material and Young's modulus. The beam is statically determinate, so none of these can change its reactions or bending moments. A model that uses them anyway is being pulled off course by irrelevant data.
+Twelve sketches are enough to show the idea and too few for a benchmark. **SketchBench** generates as many beams as you want from a seed. Each one comes in three variants with the same text prompt. The original is as generated. In the perturbed one, a load is moved and changed so that both answers shift by more than 10 %. The distractor is the original plus a note with the section, the material and Young's modulus. The beam is statically determinate, so none of these can change its reactions or bending moments. A model that uses them anyway has been distracted.
 
 <figure>
   <img src="/assets/projects/sketchbench-variants.png" alt="The same beam task in three variants: original, perturbed with one load changed, and with a distractor note listing section, material and modulus" width="704" height="1236" loading="lazy" style="max-width:520px">
   <figcaption>One SketchBench task in its three variants. The distractor has the same answers as the original.</figcaption>
 </figure>
 
-That gives a second number next to the perturbation gap: the **distractor drop**, the accuracy on originals minus the accuracy on distractors. A set is fully determined by its size and seed, so anyone can regenerate the public dev set with the same beams and answers. A held-out set uses a seed that is never published, which makes fresh, uncontaminated test sets possible on demand.
+That gives a second number next to the perturbation gap: the distractor drop, the accuracy on originals minus the accuracy on distractors. The size and the seed determine the whole set, so anyone can generate the public one again with the same beams and answers. For a held-out set I use a seed that I don't publish.
 
-A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply, so each score can be audited. A reply only counts if it ends with an explicit `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again instead of being counted as wrong. The report gives 95 % intervals that respect the design (three variants of a beam are not three independent observations) and sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. Only real runs are published.
+A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model with the user's own API key, says what a run will cost before it starts, and keeps every raw reply. A reply only counts if it ends with an `ANSWER:` line, so nothing is guessed from free text. A reply cut off by the token limit is asked again. The report gives 95 % intervals that take into account that three variants of a beam are not three independent observations. It also sorts the errors by kind: the answer of the original figure, the two supports swapped, only the moment wrong. I only publish real runs.
 
 ## The first model: 297 of 300
 
@@ -87,14 +75,15 @@ On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a 
 | Perturbed | 100 of 100 | 96–100 % |
 | With a distractor note | 98 of 100 | 93–99 % |
 
-It reads these drawings, and there is no sign that it answers from memory. The three mistakes are more interesting than the score:
+It reads these drawings, and there is no sign that it answers from memory. The three mistakes say more than the score.
 
-- **Twice it misread a 0.5 m dimension next to support B**, once by leaving it out and once by counting a step twice. Both times a 12 kN load ended up right on the support.
-- **Once it took a shortcut.** In its own words: "This loading is completely symmetrical." The loads were 1.5 m and 2 m from the ends. Later in the same reply it wrote "Wait, let's re-verify the distances", read them correctly, and still kept the wrong reaction.
+Twice it misread a 0.5 m dimension next to support B, once by leaving it out and once by counting a step twice. Both times a 12 kN load ended up right on the support.
 
-It solved the same three beams in their other variants, so these are slips, not gaps in what it knows. And three errors are far too few to give a rate.
+The third time it took a shortcut. In its own words: "This loading is completely symmetrical." The loads were 1.5 m and 2 m from the ends. Later in the same reply it wrote "Wait, let's re-verify the distances", read them correctly, and still kept the wrong reaction.
 
-**What this says about my benchmark: it is too easy.** A set that a small model solves to 99 % can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam.
+It solved the same three beams in their other variants, so it can do them. And three errors are far too few to give a rate.
+
+**So my benchmark is too easy.** If a small model solves 99 % of it, it can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam.
 
 ### All 300 answers
 
@@ -110,11 +99,8 @@ Want to try the same beams? The three it got wrong are in there.
 
 ## From a folder to a service
 
-[**eval-board**](https://github.com/tunassahin/eval-board) turns this benchmark into a small multi-user web service. You sign up, create an API key and submit a model's answers, and you get a graded report and a leaderboard place in seconds. Reports say pass or fail only, so the answer key never leaks. Teams can upload their own benchmarks, which stay visible to their members only, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 88 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
+[eval-board](https://github.com/tunassahin/eval-board) is this benchmark as a small web service. You sign up, create an API key and submit a model's answers, and a few seconds later there is a graded report and a place on the leaderboard. Reports only say pass or fail, so nobody can copy the answer key from them. Teams can upload their own benchmarks, which only their members see, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 88 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
-## What's next
+## Harder figures next
 
-- Harder figures, starting from the three mistakes above
-- More models on the same set
-- More figure types: shafts, bolted joints, free-body diagrams, gear trains
-- Held-out SketchBench sets served through eval-board team benchmarks
+I start from the three mistakes above. Then more models on the same set, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
