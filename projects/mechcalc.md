@@ -16,7 +16,7 @@ facts:
   - label: Data collected
     value: "none"
   - label: Tests
-    value: "9, against the Python library"
+    value: "11, against the Python library"
 ---
 
 ## The problem
