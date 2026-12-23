@@ -24,7 +24,7 @@ description: "Notes on mechanical engineering, simulation, manufacturing and eva
       {% for post in site.posts %}
       <li><a href="{{ post.url }}">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-        <div><h3>{{ post.title }}</h3><p>{{ post.description | default: post.excerpt | strip_html | truncate: 180 }}</p></div>
+        <div><h3>{{ post.title }}</h3><p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 32 }}</p></div>
       </a></li>
       {% endfor %}
     </ul>

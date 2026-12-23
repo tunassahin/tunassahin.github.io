@@ -632,7 +632,7 @@ h1, h2, h3 { text-wrap: balance; }
   .ps.half { grid-column: auto; }
   .prose .ps > h2 { margin: 0 0 16px; }
   .ps.cols { columns: 2; column-gap: var(--gap); }
-  .ps.cols > h2, .ps.cols > h3, .ps.cols > .wide, .ps.cols > .pair, .ps.cols > .play, .ps.cols > .eqs { column-span: all; }
+  .ps.cols > h2, .ps.cols > h3, .ps.cols > .wide, .ps.cols > .pair, .ps.cols > .play, .ps.cols > .eqs, .ps.cols > .highlighter-rouge, .ps.cols > pre { column-span: all; }
   .ps.cols > .wide, .ps.cols > .pair, .ps.cols > .play, .ps.cols > .eqs { margin: 20px 0 28px; }
   .ps.cols > figure, .ps .eqs, .ps table, .ps pre, .ps blockquote, .ps li { break-inside: avoid; }
   .ps.cols > h3 { margin: 10px 0 10px; }

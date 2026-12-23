@@ -301,7 +301,7 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
           {% for post in site.posts limit:3 %}
           <li><a href="{{ post.url }}">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-            <div><h3>{{ post.title }}</h3><p>{{ post.description | default: post.excerpt | strip_html | truncate: 160 }}</p></div>
+            <div><h3>{{ post.title }}</h3><p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 26 }}</p></div>
           </a></li>
           {% endfor %}
         </ul>
