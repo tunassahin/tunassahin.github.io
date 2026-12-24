@@ -64,7 +64,7 @@ It can be installed and used on its own, or as a scorer in [Inspect AI](https://
 
 ```bash
 pip install git+https://github.com/tunassahin/grader-check
-inspect score logs/my-run.eval --scorer gradercheck/quantity --action append
+inspect score logs/my-run.eval --scorer gradercheck/quantity
 ```
 
 I wrote the list and the grader, so doing well on it proves little. So I also gave it 548 sentences that Gemini 3.5 Flash-Lite wrote in my [beam benchmark](/projects/engineering-ai-evals/), where I know the result. It read 545 correctly. In two of the other three the model gives two different values, and one has no result in it.
