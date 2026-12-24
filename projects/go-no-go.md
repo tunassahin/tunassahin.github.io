@@ -5,7 +5,7 @@ title: go-no-go
 tag: AI evaluation · benchmarks · Python
 description: "How close to the right answer is close enough? A question for an AI model needs a tolerance. This tool works out whether the tolerance lets right answers in and keeps wrong ones out. It found a mistake in my own published score."
 image: /assets/covers/go-no-go.jpg
-repo: gauge-rr
+repo: go-no-go
 calc: gonogo
 calc_needs: gonogo-questions
 facts:

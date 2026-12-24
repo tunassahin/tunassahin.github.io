@@ -121,7 +121,7 @@ None of the 40 almost symmetrical beams is symmetrical. One load is 25 or 50 cm 
 
 One reply shows it best. The model takes moments and gets 20.667 kN at B, which is right. Then it writes "Wait, let's check the positions", lists 0.5, 1, 4.5 and 5.5 m on a 6 m beam, calls that completely symmetric and answers 22.
 
-Nine times it kept the right number for B and gave A the same. Then the two supports no longer carry the load. In one beam they carry 36.8 kN of 40, and the largest moment comes out at 10 kN·m instead of 19.6. Adding up the two reactions would have caught it. In 11 of the 17 the moment is too low, and that is the dangerous direction for a beam.
+Nine times it kept the right number for B and gave A the same. Then the two supports no longer carry the load. In one beam they carry 36.8 kN of 40, and the largest moment comes out at 10 kN·m instead of 19.6. Adding up the two reactions would have caught it. In 11 of the 17 the moment is too low, and that is the dangerous direction for a beam. I wrote [a post](/blog/2026/12/almost-symmetrical/) about it.
 
 ### What I had expected
 
