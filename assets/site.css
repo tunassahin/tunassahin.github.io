@@ -609,6 +609,18 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-color-scheme: dark) { .state.real { color: #5cbf72; border-color: #5cbf72; } .p-wave { stroke: #6aa5e8; } }
 @media (max-width: 640px) { .gold-pair { grid-template-columns: 1fr; } .fun-in label:last-child { grid-column: 1 / -1; } }
 
+/* ---------- go/no-go and grader calculators ---------- */
+.g-pick { max-width: 420px; } .calc .g-text { margin: 16px 0 18px; max-width: 86ch; color: var(--ink); }
+.gauge .g-tol { fill: var(--line); opacity: .75; } .gauge .g-go { fill: var(--c4); } .gauge .g-edge { stroke: var(--ink); stroke-width: 2; }
+.gauge .g-pass { stroke: var(--accent); stroke-width: 5; } .gauge .g-out { stroke: var(--muted); stroke-width: 2; opacity: .6; } .gauge .g-lead { stroke: var(--muted); stroke-dasharray: 3 3; }
+.gauge .mlabel { fill: var(--ink); font-size: 14px; font-weight: 500; } .gauge .mlabel.g-bad { fill: var(--accent); }
+.calc-legend .g-go { border-color: var(--c4); border-top-width: 8px; } .calc-legend .g-pass { border-color: var(--accent); border-top-width: 5px; } .calc-legend .g-out { border-color: var(--muted); }
+.g-fix { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; } .g-fix .calc-note { flex: 1 1 100%; margin: 0; } .g-fix .calc-btn { font-family: var(--mono); font-size: 13.5px; padding: 7px 11px; }
+.calc-text.g-reply { white-space: pre-wrap; font-size: 15px; } .g-steps { font-family: var(--mono); font-size: 13px; line-height: 1.7; margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 6px; overflow-x: auto; white-space: pre; border: 0; }
+.g-label { display: block; margin: 18px 0 6px; } .calc-table .g-verdict { white-space: nowrap; font-weight: 600; }
+
+@media (max-width: 640px) { [data-calc="gonogo"] > .calc-grid:not(.g-pick), [data-calc="grader"] > .calc-grid { grid-template-columns: 1fr 1fr; } }
+
 /* ---------- wide screens: use the width (Dec 2026) ----------
    Text is set in two columns, calculators have the inputs left and the result right, lists sit side by side.
    The boxes come from _includes/sections.html. Below 1100px the page is one column, as before. */
@@ -687,6 +699,13 @@ h1, h2, h3 { text-wrap: balance; }
   .ps [data-calc="schedule"] > div:not([class]) > .table-wrap { grid-column: 2; grid-row: 1 / span 4; }
   .ps [data-calc="nest"] > div:not([class]) { grid-column: 1; grid-row: 2; } .ps [data-calc="nest"] > .nest-view { grid-row: 1 / span 2; }
   .ps [data-calc="nest"] > .calc-note ~ div:not([class]) { grid-column: 2; grid-row: 3 / span 7; }
+  .ps [data-calc="gonogo"] > *, .ps [data-calc="grader"] > .calc-grid { grid-column: 1 / -1; }
+  .ps [data-calc="gonogo"] > .calc-grid:not(.g-pick) { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .ps .calc[data-calc="gonogo"] > .calc-figure { grid-column: 1 / -1; grid-row: auto; margin-top: 14px; }
+  .ps [data-calc="gonogo"] > .calc-out { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 36px; align-items: start; grid-template-rows: auto auto 1fr; }
+  .ps [data-calc="gonogo"] > .calc-out > * { grid-column: 1; } .ps [data-calc="gonogo"] > .calc-out > .g-side { grid-column: 2; grid-row: 1 / span 3; } .ps [data-calc="gonogo"] > .calc-out > :is(.calc-ok, .calc-warn) { margin-top: 16px; }
+  .ps [data-calc="gonogo"] .calc-results { grid-template-columns: 1fr; }
+  .ps [data-calc="grader"] > .calc-out { grid-column: 2; grid-row: 2 / span 5; margin-top: 18px; }
   .ps [data-calc="arm"] > .calc-note { grid-column: 1 / -1; }
   .ps [data-calc="arm"] > .arm-layout { display: contents; }
   .ps [data-calc="arm"] .arm-view { grid-column: 1; grid-row: 2 / span 3; } .ps [data-calc="arm"] .arm-side { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; align-items: start; }

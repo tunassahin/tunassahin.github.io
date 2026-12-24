@@ -15,7 +15,7 @@ facts:
   - label: Ground truth
     value: "computed in code"
   - label: First result
-    value: "297 of 300 solved"
+    value: "296 of 300 solved"
   - label: Service
     value: "eval-board"
 ---
@@ -26,7 +26,7 @@ A model gets a figure and a question, and has to solve it from what is drawn. On
 
 ## Method
 
-Every reference answer is computed in code, so anyone can check it. There are five text tasks and twelve beam sketches. The text tasks cover bolted joints, shaft design, heat transfer, pressure vessels and vibrations. Each has a computed answer, a tolerance and a three-point rubric for the reasoning. In the beam sketches every value appears **only in the image**. The text prompt has no numbers and is the same for every sketch.
+Every reference answer is computed in code, so anyone can check it. There are five text tasks and twelve beam sketches. The text tasks cover bolted joints, shaft design, heat transfer, pressure vessels and vibrations. Each has a computed answer, a tolerance checked with [go-no-go](/projects/go-no-go/) and a three-point rubric for the reasoning. In the beam sketches every value appears **only in the image**. The text prompt has no numbers and is the same for every sketch.
 
 Every original sketch has a **perturbed twin** with the same layout, in which one load changes in value and position. The generator rejects any change that would move either answer by less than 10 %, so the original's answer can never pass on the twin.
 
@@ -60,12 +60,12 @@ A small runner sends the tasks to Anthropic, OpenAI, Gemini or any OpenAI-compat
   <figcaption>One SketchBench task in its three variants. The distractor has the same answers as the original.</figcaption>
 </figure>
 
-## The first model: 297 of 300
+## The first model: 296 of 300
 
 On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a small, fast model, on its free tier.
 
 <figure class="wide">
-  <img src="/assets/projects/sketchbench-results.png" alt="Accuracy of Gemini 3.5 Flash-Lite: 99 % on originals, 100 % on perturbed figures, 98 % with a distractor note, with 95 % intervals" width="1650" height="435" loading="lazy">
+  <img src="/assets/projects/sketchbench-results.png" alt="Accuracy of Gemini 3.5 Flash-Lite: 99 % on originals, 100 % on perturbed figures, 97 % with a distractor note, with 95 % intervals" width="1650" height="427" loading="lazy">
   <figcaption>Both numbers within 2 %. Bars are 95 % intervals over the 100 beams.</figcaption>
 </figure>
 
@@ -73,15 +73,17 @@ On 23 December 2026 I ran the whole public set through Gemini 3.5 Flash-Lite, a 
 |---|---|---|
 | Original | 99 of 100 | 95–100 % |
 | Perturbed | 100 of 100 | 96–100 % |
-| With a distractor note | 98 of 100 | 93–99 % |
+| With a distractor note | 97 of 100 | 92–99 % |
 
-It reads these drawings, and there is no sign that it answers from memory. The three mistakes say more than the score.
+It reads these drawings, and there is no sign that it answers from memory. The four mistakes say more than the score.
 
 Twice it misread a 0.5 m dimension next to support B, once by leaving it out and once by counting a step twice. Both times a 12 kN load ended up right on the support.
 
 The third time it took a shortcut. In its own words: "This loading is completely symmetrical." The loads were 1.5 m and 2 m from the ends. Later in the same reply it wrote "Wait, let's re-verify the distances", read them correctly, and still kept the wrong reaction.
 
-It solved the same three beams in their other variants, so it can do them. And three errors are far too few to give a rate.
+The fourth one I had counted as right. The model worked out moments of 22.75 and 23 kN·m and then named 22.75 as the largest. That is 1.1 % off, and I accept ±2 %. I first published 297 of 300, until [go-no-go](/projects/go-no-go/) made me look again. Now a person has to read every accepted answer that is too far off for rounding.
+
+It solved the same four beams in their other variants, so it can do them. And four errors are far too few to give a rate.
 
 **So my benchmark is too easy.** If a small model solves 99 % of it, it can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam.
 
@@ -93,7 +95,7 @@ Every square is one drawing. Tap one to see it and what the model answered.
 
 Take the data and check me: [this page's file](/assets/play/beams.json) has every beam with the model's answer, and the [full replies](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite) are in the repository.
 
-Want to try the same beams? The three it got wrong are in there.
+Want to try the same beams? The ones it got wrong are in there.
 
 <div class="play" data-play><p>The game needs JavaScript.</p></div>
 
@@ -103,4 +105,4 @@ Want to try the same beams? The three it got wrong are in there.
 
 ## Harder figures next
 
-I start from the three mistakes above. Then more models on the same set, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
+I start from the mistakes above. Then more models on the same set, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.

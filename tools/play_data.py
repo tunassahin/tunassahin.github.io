@@ -10,6 +10,7 @@ import json, pathlib, sys
 SLIPS = {
     "sb2027-0018": "It left out the last 0.5 m, so it took the 12 kN load to sit right on support B.",
     "sb2027-0097-d": "It counted one 0.5 m step twice, which moved the 10 kN load to 7.5 m and put the 12 kN load on top of support B.",
+    "sb2027-0059-d": "It worked out 22.75 and 23 kN·m under two of the loads and then called 22.75 the largest. The grader let that pass, because it is only 1.1 % off.",
     "sb2027-0005-d": "It called the loads completely symmetrical and split them equally. They are 1.5 m and 2 m from the ends.",
 }
 

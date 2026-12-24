@@ -24,8 +24,18 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>297 was 296 <time datetime="2026-12-24">24 Dec 2026</time></h2>
+      <p>In one of the 297 beams I had counted as solved, the model worked out moments of 22.75 and 23 kN·m and then called 22.75 the largest. That is 1.1 % off, and my grader accepts ±2 %. Only the wrong answers had been read, not the right ones. <a href="/projects/go-no-go/">How it came out →</a></p>
+      </div>
+
+      <div class="ps half">
+      <h2>Two questions with the wrong tolerance <time datetime="2026-12-24">24 Dec 2026</time></h2>
+      <p>My benchmark has five text questions. The one about a shaft accepted the wrong failure theory, because the answers were only 0.47 % apart. The one about a pressure vessel refused the ASME formula, which is 1.5 % away from the textbook one. No model had been run on them. Both are changed.</p>
+      </div>
+
+      <div class="ps half">
       <h2>My benchmark is too easy <time datetime="2026-12-23">23 Dec 2026</time></h2>
-      <p>I built SketchBench to see whether models read a drawing or guess. The first model I ran, a small one, solved 297 of 300 beams. So the set works as a check that a model can read, but it can't tell a good model from a better one. <b>Still open:</b> harder figures. <a href="/projects/engineering-ai-evals/">The result and the three mistakes →</a></p>
+      <p>I built SketchBench to see whether models read a drawing or guess. The first model I ran, a small one, solved 296 of 300 beams. So the set works as a check that a model can read, but it can't tell a good model from a better one. <b>Still open:</b> harder figures. <a href="/projects/engineering-ai-evals/">The result and its mistakes →</a></p>
       </div>
 
       <div class="ps half">
@@ -40,7 +50,7 @@ description: "Mistakes I found in my own published work, what they changed and h
 
       <div class="ps half">
       <h2>The wrong strength for small bolts <time datetime="2026-12-22">22 Dec 2026</time></h2>
-      <p>Class 8.8 bolts have two proof strengths in ISO 898-1: 600 MPa above M16 and 580 MPa up to it. I used 600 for every size, so the torque for an M10 came out about 3 % too high. It was in the Python library, the web app and a blog post, because they share one formula. One mistake went to three places, but one fix was enough for all of them.</p>
+      <p>Class 8.8 bolts have two proof strengths in ISO 898-1: 600 MPa above M16 and 580 MPa up to it. I used 600 for every size, so the torque for an M10 came out about 3 % too high. It was in the Python library, the web app and a blog post, because they share one formula. One mistake went to three places. On 24 December I found it in a fourth, a question of my benchmark.</p>
       </div>
 
       <div class="ps half">

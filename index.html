@@ -40,7 +40,7 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>21</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>23</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>1.7 %</b><span>max. CFD error vs. the Ghia benchmark (% of lid speed)</span></div>
       <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
@@ -56,7 +56,16 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
               <span class="tag">AI evaluation</span>
               <h3>engineering-ai-evals</h3>
               <p>A mechanical engineering benchmark for AI models. Every beam drawing has a twin with one load changed. A model that does well on the originals and badly on the twins isn't reading the figure.</p>
-              <span class="metric">first model tested: 297 of 300 beams solved</span>
+              <span class="metric">first model tested: 296 of 300 beams solved</span>
+            </div>
+          </a>
+          <a class="slide" href="/projects/go-no-go/" aria-roledescription="slide">
+            <img src="/assets/covers/go-no-go.jpg" alt="A scale of relative errors: right answers up to 0.033 %, a wrong theory at 0.47 %, and the tolerance at 1 %" width="1280" height="720">
+            <div class="txt">
+              <span class="tag">AI evaluation</span>
+              <h3>go-no-go</h3>
+              <p>A question for an AI model needs a tolerance. This tool checks it like a go/no-go gauge in a workshop: every right answer has to fit, and no wrong one may.</p>
+              <span class="metric">it corrected my own published score from 297 to 296</span>
             </div>
           </a>
           <a class="slide" href="/projects/eval-board/" aria-roledescription="slide">
@@ -86,15 +95,6 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
               <span class="metric">a 0.2 mm gap: the slot cuts, but the slug never drops out</span>
             </div>
           </a>
-          <a class="slide" href="/projects/fatigue-life/" aria-roledescription="slide">
-            <img src="/assets/covers/fatigue-life.jpg" alt="Haigh diagram with Goodman, Gerber, ASME and Soderberg lines, and a rainflow count of a variable load" width="1280" height="720">
-            <div class="txt">
-              <span class="tag">Machine design · fatigue</span>
-              <h3>fatigue-life</h3>
-              <p>Why parts break under millions of small loads. It covers notches, four mean-stress criteria and shaft sizing, then rainflow counting and Miner's rule for loads that aren't regular.</p>
-              <span class="metric">static check: 16.6 mm shaft · fatigue needs 25.9 mm</span>
-            </div>
-          </a>
           <a class="slide" href="/projects/natural-convection-cavity/" aria-roledescription="slide">
             <img src="/assets/covers/natural-convection-cavity.jpg" alt="Temperature fields and streamlines in a heated cavity at four Rayleigh numbers" width="1280" height="720">
             <div class="txt">
@@ -122,7 +122,7 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
       <div class="sec-label">Try it</div>
       <div>
         <h2>Can you read a drawing better than an AI?</h2>
-        <p class="sec-intro">Gemini 3.5 Flash-Lite solved 297 of my 300 beam drawings. Here are five of them, one of the three it got wrong included.</p>
+        <p class="sec-intro">Gemini 3.5 Flash-Lite solved 296 of my 300 beam drawings. Here are five of them, one that it got wrong included.</p>
         <div class="play" data-play><p>The game needs JavaScript.</p></div>
       </div>
     </div>
@@ -132,7 +132,7 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
     <div class="wrap sec-head">
       <div class="sec-label"><b>01</b>All projects</div>
       <div>
-        <h2>Twenty-one projects, all with tests.</h2>
+        <h2>Twenty-three projects, all with tests.</h2>
         <p class="sec-intro">Each one is compared with a published benchmark or a formula that has an exact answer, and the tests run again on every change. The code is open. When one of my numbers turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
         <div class="filters" role="group" aria-label="Filter projects by field" hidden>
           <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -155,6 +155,18 @@ description: "Mechanical engineering student at Politecnico di Torino. I write m
             <div class="top"><h3>eval-board</h3><span class="tag">Web service</span></div>
             <p>Grades AI models on engineering tasks: accounts, a JSON API, a leaderboard, and private benchmarks that teams write and review themselves.</p>
             <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>88 tests</span></div>
+          </a>
+          <a class="card" href="/projects/go-no-go/" data-cats="ai design">
+            <div class="thumb"><img src="/assets/covers/go-no-go.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>go-no-go</h3><span class="tag">AI evaluation</span></div>
+            <p>Does the tolerance of a question let right answers in and keep wrong ones out? If not, it finds a number to change.</p>
+            <div class="chips"><span class="live">try it</span><span>tolerances</span><span>mutation testing</span><span>62 tests</span></div>
+          </a>
+          <a class="card" href="/projects/grader-check/" data-cats="ai software">
+            <div class="thumb"><img src="/assets/covers/grader-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+            <div class="top"><h3>grader-check</h3><span class="tag">AI evaluation</span></div>
+            <p>650 replies that test the program behind a benchmark score: right answers in unusual writing, wrong ones that look right.</p>
+            <div class="chips"><span class="live">try it</span><span>units</span><span>8 graders</span><span>93 tests</span></div>
           </a>
           <a class="card" href="/projects/airfoil-panel-method/" data-cats="fluids">
             <div class="thumb"><img src="/assets/covers/airfoil-panel-method.jpg" alt="" width="1280" height="720" loading="lazy"></div>

@@ -13,7 +13,7 @@
     for (const l of b.loads) if (M(l[1]) > M(at) + 1e-9) at = l[1];
     return { W, RA, RB, M, at, Mmax: M(at) };
   }
-  const near = (got, want) => Math.abs(got - want) <= TOL * Math.abs(want) + 1e-9;
+  const near = (got, want, tol = TOL) => Math.abs(got - want) <= tol * Math.abs(want) + 1e-9;
   const num = (v) => String(+v.toFixed(2));
 
   /* Wrong options are the mistakes people make, so that each one can say what went wrong. */
@@ -100,12 +100,12 @@
     };
     function start(focus) {
       const n = (i) => (b) => b.loads.length === i && !b.slip;
-      const slips = data.beams.filter((b) => b.slip);
+      const slips = data.beams.filter((b) => b.slip && !near(b.ai[0], solve(b).RB));      // the question is about support B
       round = [pick(n(1)), pick(n(2)), pick(n(2)), pick(n(3))];
       round.push(first && slips.length ? slips[Math.floor(Math.random() * slips.length)] : pick(n(3)));
       first = false; k = 0; mine = 0; ai = 0; ask(focus);
     }
-    const aiRight = (b, s) => !!b.ai && near(b.ai[0], s.RB) && near(b.ai[1], s.Mmax);
+    const aiRight = (b, s) => !!b.ai && !b.slip && near(b.ai[0], s.RB) && near(b.ai[1], s.Mmax);
 
     function frame(b, s, solved) {
       view = el("div", { class: "play-view" }); last = [b, s, solved];
@@ -128,8 +128,8 @@
         f.addEventListener("submit", (e) => {
           e.preventDefault();
           const v = [r, m].map((i) => parseFloat(i.value.replace(",", ".")));
-          const a = near(v[0], s.RB), c = near(v[1], s.Mmax);
-          reveal(b, s, a && c, a && c ? "" : a ? "The reaction is right, the moment is not." : c ? "The moment is right, the reaction is not." : "Neither is within 2 %.");
+          const a = near(v[0], s.RB, 0.005), c = near(v[1], s.Mmax, 0.005);
+          reveal(b, s, a && c, a && c ? "" : a ? "The reaction is right, the moment is not." : c ? "The moment is right, the reaction is not." : "Neither is within 0.5 %.");
         });
         box.append(f);
       } else {
@@ -186,7 +186,7 @@
     const show = el("div", { class: "map-show" });
     let on = null;
     function pick(id, cell) {
-      const b = byId[id], s = solve(b), right = near(b.ai[0], s.RB) && near(b.ai[1], s.Mmax);
+      const b = byId[id], s = solve(b), right = !b.slip;
       if (on) on.removeAttribute("aria-pressed"); on = cell; cell.setAttribute("aria-pressed", "true");
       show.replaceChildren(draw(b, s, box.clientWidth - 40, false),
         el("p", { class: "play-ai", text: `${data.model}: ${num(b.ai[0])} kN and ${num(b.ai[1])} kN·m, ${right ? "both right." : `wrong. Correct: ${num(s.RB)} kN and ${num(s.Mmax)} kN·m. ${b.slip}`}` }));

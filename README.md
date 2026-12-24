@@ -4,9 +4,9 @@ Source of [tunasahin.com](https://tunasahin.com): Jekyll on GitHub Pages.
 
 ## Calculators
 
-Twelve project pages run the project's own code in the browser: `column-buckling`, `fatigue-life`,
+Fourteen project pages run the project's own code in the browser: `column-buckling`, `fatigue-life`,
 `airfoil-panel-method`, `beam-fem`, `stl-print-cost`, `dxf-check`, `tolerance-stack`, `gcode-check`,
-`shop-scheduler`, `robot-arm-control`, `sheet-nest` and `stock-policy`. The JavaScript in `assets/js/calc-*.js` is a port of each Python
+`shop-scheduler`, `robot-arm-control`, `sheet-nest`, `stock-policy`, `go-no-go` and `grader-check`. The JavaScript in `assets/js/calc-*.js` is a port of each Python
 library; a page opts in with `calc: <name>` in its front matter and a `<div class="calc" data-calc="<name>">`.
 `calc_needs: <name>` loads another calculator first (sheet-nest reads DXF files with the one from dxf-check).
 
@@ -33,6 +33,14 @@ jobs, 500 random items with the same random demand; every nested part must land 
 python tools/check_new_calculators.py ../robot-arm-control ../sheet-nest ../stock-policy
 ```
 
+`tools/check_eval_calculators.py` covers go-no-go (its example questions and 400 with other numbers) and
+grader-check (all 650 replies in three layouts and 3,000 random ones). Labels and verdicts must be identical.
+The example questions on the page come from the library: `python tools/gonogo_questions.py ../go-no-go`.
+
+```bash
+python tools/check_eval_calculators.py ../go-no-go ../grader-check
+```
+
 ## Equations
 
 Display equations are written as `<div class="eq" data-tex="…"></div><!--/eq-->` in the Markdown and
@@ -52,7 +60,7 @@ The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/re
 
 ## Game, questions and corrections
 
-- **Read the beam** (`play/`, also on the home page and the engineering-ai-evals page): `assets/js/play.js`, data in `assets/play/beams.json`. After a new SketchBench run: `python tools/play_data.py ../engineering-ai-evals results/<model> "<name>"`. It stops until every wrong reply has been read and explained in `SLIPS`.
+- **Read the beam** (`play/`, also on the home page and the engineering-ai-evals page): `assets/js/play.js`, data in `assets/play/beams.json`. After a new SketchBench run: `python tools/play_data.py ../engineering-ai-evals results/<model> "<name>"`. It stops until every wrong reply has been read and explained in `SLIPS`; borderline ones are decided in the run's `review.json`.
 - **Guess first** (`assets/js/guess.js`): questions under a calculator, in the page's front matter (`guess:`). The result is read from the calculator, never typed. After a change, `python tools/check_guess.py <url> <pages>` plays them all; compare the marked answer with the printed result.
 - **What I got wrong** (`mistakes/`): add a correction here whenever a published number or tool turns out wrong.
 - The carousel on the home page holds six projects on purpose; all of them are in the grid below it.
