@@ -619,6 +619,8 @@ h1, h2, h3 { text-wrap: balance; }
 .calc-text.g-reply { white-space: pre-wrap; font-size: 15px; } .g-steps { font-family: var(--mono); font-size: 13px; line-height: 1.7; margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 6px; overflow-x: auto; white-space: pre; border: 0; }
 .g-label { display: block; margin: 18px 0 6px; } .calc-table .g-verdict { white-space: nowrap; font-weight: 600; }
 
+.g-side td:nth-child(3) { white-space: nowrap; }
+@media (min-width: 641px) and (max-width: 1099px) { .facts:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } .facts:has(> :nth-child(4):last-child) div:nth-child(even) { border-right: 0; } .facts:has(> :nth-child(4):last-child) div:nth-child(n+3) { border-top: 1px solid var(--line); } }
 @media (max-width: 640px) { [data-calc="gonogo"] > .calc-grid:not(.g-pick), [data-calc="grader"] > .calc-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- wide screens: use the width (Dec 2026) ----------

@@ -32,7 +32,7 @@ You are the model. The right answer is a tightening torque of 87.97 N·m. Write 
 
 I took 24 quantities from my other projects and from typical design questions, from the viscosity of water to the modulus of aluminium. A script writes each of them in up to 18 right ways: with a power of ten, in LaTeX, in words, rounded to three digits, with a decimal comma, converted to another unit. It also writes up to 11 wrong replies that look right: the number with the wrong unit, two answers at once, "less than 87.97", 5 % off.
 
-Any grader that is a Python function can be put through the list. I tried three simple ones and four that others have published. None of the published ones claims to handle units. I wanted to know what happens if somebody uses them for engineering anyway.
+Any grader that is a Python function can be put through the list. I tried three simple ones and four that others have published. The published ones were made for maths and science questions where the unit is agreed on beforehand. I wanted to know what happens if somebody uses them for engineering.
 
 ## What came out
 
