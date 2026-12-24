@@ -15,7 +15,7 @@ facts:
   - label: Ground truth
     value: "computed in code"
   - label: First result
-    value: "296 of 300 solved"
+    value: "296 of 300, then 122 of 160 on harder ones"
   - label: Service
     value: "eval-board"
 ---
@@ -85,7 +85,7 @@ The fourth one I had counted as right. The model worked out moments of 22.75 and
 
 It solved the same four beams in their other variants, so it can do them. And four errors are far too few to give a rate.
 
-**So my benchmark is too easy.** If a small model solves 99 % of it, it can't separate good models from very good ones. The next figures need what caught it here, short chained dimensions and layouts that are almost symmetrical, and then parts that are harder than a beam.
+**So this set is too easy.** If a small model solves 99 % of it, it can't separate good models from very good ones. The harder one is [below](#harder-drawings-122-of-160).
 
 ### All 300 answers
 
@@ -99,10 +99,46 @@ Want to try the same beams? The ones it got wrong are in there.
 
 <div class="play" data-play><p>The game needs JavaScript.</p></div>
 
+## Harder drawings: 122 of 160
+
+I built the second set from those mistakes. It has four kinds of drawing, 40 of each, with the same question and the same physics.
+
+<figure class="wide">
+  <img src="/assets/projects/sketchbench-hard.png" alt="Four beam drawings: six loads with many short steps, an almost symmetrical one, one with dimensions from both ends, and one with a dimension missing" width="2168" height="765" loading="lazy">
+  <figcaption>One drawing of each kind.</figcaption>
+</figure>
+
+| Drawings | Solved | 95 % interval |
+|---|---|---|
+| Almost symmetrical | 21 of 40 | 37–67 % |
+| One dimension missing | 30 of 40 | 60–86 % |
+| Six loads, many short steps | 32 of 40 | 65–90 % |
+| Dimensions from both ends | 39 of 40 | 87–100 % |
+
+### It read the drawing and then didn't use it
+
+None of the 40 almost symmetrical beams is symmetrical. One load is 25 or 50 cm away from where its mirror image would be. In 17 of the 19 it got wrong, the model called the beam symmetrical anyway, and in 15 of those it had just listed every distance correctly.
+
+One reply shows it best. The model takes moments and gets 20.667 kN at B, which is right. Then it writes "Wait, let's check the positions", lists 0.5, 1, 4.5 and 5.5 m on a 6 m beam, calls that completely symmetric and answers 22.
+
+Nine times it kept the right number for B and gave A the same. Then the two supports no longer carry the load. In one beam they carry 36.8 kN of 40, and the largest moment comes out at 10 kN·m instead of 19.6. Adding up the two reactions would have caught it. In 11 of the 17 the moment is too low, and that is the dangerous direction for a beam.
+
+### What I had expected
+
+I thought the short steps would be the trap, because two of them had caught it before. It misread one chain out of 40. The other seven mistakes there are arithmetic, with six loads to add up. Dimensions from both ends were hardly a problem at all.
+
+The missing dimension was. Six times the model used the number next to the gap for the gap itself, and the beam then ended up to 2 m before support B.
+
+### All 160 answers
+
+<div class="play map" data-map="hard" data-first="sh2028-almost-022"><p>The map needs JavaScript.</p></div>
+
+This is one model and one run, so it says nothing yet about other models. Every reply is in the [repository](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite-hard), with all 38 mistakes sorted one by one.
+
 ## From a folder to a service
 
 [eval-board](https://github.com/tunassahin/eval-board) is this benchmark as a small web service. You sign up, create an API key and submit a model's answers, and a few seconds later there is a graded report and a place on the leaderboard. Reports only say pass or fail, so nobody can copy the answer key from them. Teams can upload their own benchmarks, which only their members see, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 89 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
-## Harder figures next
+## Next
 
-I start from the mistakes above. Then more models on the same set, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
+More models on the same two sets, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.

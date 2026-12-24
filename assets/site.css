@@ -564,6 +564,8 @@ h1, h2, h3 { text-wrap: balance; }
 .map-row { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; margin: 0 0 16px; }
 .map-row button { appearance: none; border: 0; padding: 0; aspect-ratio: 1; min-width: 0; border-radius: 2px; background: #7fa88a; cursor: pointer; }
 .map-row button:hover { background: var(--ink); }
+.map-row.forty { grid-template-columns: repeat(40, 1fr); gap: 3px; }
+.map-fig { overflow-x: auto; overscroll-behavior-x: contain; } .b-dim.faint { opacity: .35; }
 .map-row button.bad { background: var(--accent); }
 .map-row button[aria-pressed] { outline: 2px solid var(--ink); outline-offset: 1px; }
 .map-show { border-top: 1px solid var(--line); padding-top: 14px; } .map-show .play-ai { margin: 10px 0 0 !important; }
@@ -574,7 +576,7 @@ h1, h2, h3 { text-wrap: balance; }
 .drag-in input { width: 100%; height: 28px; accent-color: var(--accent); }
 @media (prefers-color-scheme: dark) { .map-row button { background: #4f7a5b; } .b-push, .b-pusht { fill: #6aa5e8; } }
 @media (max-width: 640px) {
-  .map-row { grid-template-columns: repeat(20, 1fr); gap: 3px; }
+  .map-row, .map-row.forty { grid-template-columns: repeat(20, 1fr); gap: 3px; }
   .posts a { padding: 14px 0; } .posts p { font-size: 14.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .about { gap: 20px; } .about img { max-width: 200px; }
   .fold button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; }

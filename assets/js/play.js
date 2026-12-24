@@ -43,9 +43,7 @@
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---- drawing ---- */
-  function draw(b, s, width, solved) {
-    const w = Math.max(280, Math.min(width, 680)), m = 34, X = (x) => m + x / b.span * (w - 2 * m);
-    const top = 92, h = solved ? 312 : 176;
+  function canvas(b, w, h, X, top) {              // the sheet, the beam and its supports
     const g = svg("svg", { viewBox: `0 0 ${w} ${h}`, class: "beam-view", role: "img",
       "aria-label": `Beam of ${b.span} m, pin at A, roller at B. ` + b.loads.map((l) => `${l[0]} kN at ${l[1]} m from A`).join(", ") + "." });
     const put = (tag, a, text) => { const e = svg(tag, a); if (text !== undefined) e.textContent = text; g.append(e); return e; };
@@ -59,39 +57,93 @@
     put("circle", { cx: X(b.span), cy: top + 10, r: 7, class: "b-sup" });
     put("text", { x: X(0) - 15, y: top + 17, "text-anchor": "end", class: "b-name" }, "A");
     put("text", { x: X(b.span) + 15, y: top + 17, class: "b-name" }, "B");
+    return { g, put, arrow };
+  }
+  /* Six loads close together, or dimensions from both ends. Six loads need 520 px, so a phone scrolls that one sideways. */
+  function drawDense(b, width) {
+    const w = Math.max(b.kind === "crowded" ? 520 : 280, Math.min(width, 680)), m = 34, X = (x) => m + x / b.span * (w - 2 * m), top = 104;
+    const k = b.loads.length - (b.fromB || 0), rows = [];
+    if (b.fromB) {
+      const left = b.loads.slice(0, k).map((l) => [0, l[1]]), right = b.loads.slice(k).reverse().map((l) => [l[1], b.span]);
+      for (let i = 0; i < Math.max(left.length, right.length); i++) {
+        const p = left[i], q = right[i];
+        if (p && q && p[1] <= q[0]) rows.push([p, q]); else { if (p) rows.push([p]); if (q) rows.push([q]); }
+      }
+      rows.push([[0, b.span]]);
+    }
+    const h = b.fromB ? top + 36 + 27 * rows.length : top + 98, { g, put, arrow } = canvas(b, w, h, X, top);
+    if (w > width) { g.style.width = w + "px"; g.style.maxWidth = "none"; }
+    const level = (xs, gap) => { const last = []; return xs.map((x) => { let i = 0; while (last[i] !== undefined && x - last[i] < gap) i++; last[i] = x; return i; }); };
+    const up = level(b.loads.map((l) => X(l[1])), 46);
+    b.loads.forEach(([p, x], i) => { arrow(X(x), 58 - 18 * up[i], top - 4, "load"); put("text", { x: X(x), y: 52 - 18 * up[i], "text-anchor": "middle", class: "b-load" }, p + " kN"); });
+    if (b.fromB) {
+      rows.forEach((row, i) => row.forEach(([p, q]) => {
+        const y = top + 40 + 27 * i;
+        for (const x of [p, q]) put("line", { x1: X(x), x2: X(x), y1: top + 24, y2: y + 5, class: "b-dim faint" });
+        put("line", { x1: X(p), x2: X(q), y1: y, y2: y, class: "b-dim" });
+        for (const x of [p, q]) put("line", { x1: X(x) - 4, x2: X(x) + 4, y1: y + 4, y2: y - 4, class: "b-dim" });
+        put("text", { x: (X(p) + X(q)) / 2, y: y - 5, "text-anchor": "middle", class: "b-dimt" }, num(q - p));
+      }));
+    } else {
+      const yd = top + 34, st = [0, ...b.loads.map((l) => l[1]), b.span], mid = st.slice(1).map((x, i) => (X(x) + X(st[i])) / 2);
+      for (const x of st) put("line", { x1: X(x), x2: X(x), y1: yd - 6, y2: yd + 6, class: "b-dim" });
+      put("line", { x1: X(0), x2: X(b.span), y1: yd, y2: yd, class: "b-dim" });
+      level(mid, 29).forEach((v, i) => put("text", { x: mid[i], y: yd + 19 + 14 * v, "text-anchor": "middle", class: "b-dimt" }, num(st[i + 1] - st[i])));
+    }
+    put("text", { x: 2, y: h - 4, class: "b-unit" }, "distances in m");
+    return g;
+  }
+  function draw(b, s, width, solved) {
+    if (b.kind === "crowded" || b.kind === "baselines") return drawDense(b, width);
+    const w = Math.max(280, Math.min(width, 680)), m = 34, X = (x) => m + x / b.span * (w - 2 * m);
+    const top = 92, h = solved ? 312 : b.kind === "missing" ? 204 : 176;
+    const { g, put, arrow } = canvas(b, w, h, X, top);
     let up = false;
     b.loads.forEach(([p, x], i) => {        // neighbours closer than a label: every second one goes up, the low one steps aside
       const close = (j) => b.loads[j] && Math.abs(X(b.loads[j][1]) - X(x)) < 50;
       up = close(i - 1) ? !up : false;
-      const left = !up && close(i + 1), right = !up && !left && close(i - 1);
+      const taken = close(i - 1) && b.loads[i - 2] && X(x) - X(b.loads[i - 2][1]) < 72;      // the low label two places back
+      const left = !up && close(i + 1) && !taken, right = !up && !left && close(i - 1);
       arrow(X(x), up ? 28 : 46, top - 4, "load");
       put("text", { x: X(x) + (left ? 5 : right ? -5 : 0), y: up ? 22 : 40, "text-anchor": left ? "end" : right ? "start" : "middle", class: "b-load" }, p + " kN");
     });
-    if (b.note) put("text", { x: 2, y: 9, class: "b-note" }, b.note.replace(/\n/g, " · "));
+    if (b.note) put("text", { x: 2, y: 9, class: "b-note" }, (w < 360 ? b.note.replace(/Section: |Material: /g, "") : b.note).replace(/\n/g, " · "));
     const yd = top + 48, st = [0, ...b.loads.map((l) => l[1]), b.span];
     for (const x of st) put("line", { x1: X(x), x2: X(x), y1: yd - 6, y2: yd + 6, class: "b-dim" });
     put("line", { x1: X(0), x2: X(b.span), y1: yd, y2: yd, class: "b-dim" });
-    let low = false;
+    let low = false; const lows = [];
     for (let i = 1; i < st.length; i++) {
+      if (b.kind === "missing" && i - 1 === b.blank) { low = false; continue; }          // this step has no number on the drawing
       low = i > 1 && (X(st[i]) - X(st[i - 2])) / 2 < 26 ? !low : false;
+      if (low) lows.push((X(st[i - 1]) + X(st[i])) / 2);
       put("text", { x: (X(st[i - 1]) + X(st[i])) / 2, y: yd + (low ? 33 : 20), "text-anchor": "middle", class: "b-dimt" }, num(st[i] - st[i - 1]));
     }
-    put("text", { x: 2, y: yd + 34, class: "b-unit" }, "distances in m");
+    if (b.kind === "missing") {
+      for (const x of [0, b.span]) put("line", { x1: X(x), x2: X(x), y1: yd + 30, y2: yd + 42, class: "b-dim" });
+      put("line", { x1: X(0), x2: X(b.span), y1: yd + 36, y2: yd + 36, class: "b-dim" });
+      put("text", { x: (X(0) + X(b.span)) / 2, y: yd + 55, "text-anchor": "middle", class: "b-dimt" }, num(b.span));
+    }
+    const right = lows.some((x) => x < 100) && !lows.some((x) => x > w - 100);      // out of the way of a lowered number
+    const under = lows.length && !solved && b.kind !== "missing" ? 14 : 0;
+    if (under) g.setAttribute("viewBox", `0 0 ${w} ${h + under}`);
+    put("text", { x: right && !under ? w - 2 : 2, "text-anchor": right && !under ? "end" : "start", y: yd + (b.kind === "missing" ? 56 : 34) + under, class: "b-unit" }, "distances in m");
     if (solved) {
       const y0 = 206, H = 72, Y = (v) => y0 + v / s.Mmax * H;
       const pts = [0, ...b.loads.map((l) => l[1]), b.span];
       put("path", { d: pts.map((x, i) => (i ? "L" : "M") + X(x) + "," + Y(s.M(x))).join("") + "Z", class: "b-moment" });
       put("text", { x: X(0), y: y0 - 7, class: "b-unit" }, "bending moment");
-      const right = X(s.at) > w * 0.6;
+      const far = X(s.at) > w * 0.6;
       put("circle", { cx: X(s.at), cy: Y(s.Mmax), r: 4, class: "b-peak" });
-      put("text", { x: X(s.at), y: Y(s.Mmax) + 20, "text-anchor": right ? "end" : X(s.at) < w * 0.4 ? "start" : "middle", class: "b-peakt" }, num(s.Mmax) + " kN·m");
+      put("text", { x: X(s.at), y: Y(s.Mmax) + 20, "text-anchor": far ? "end" : X(s.at) < w * 0.4 ? "start" : "middle", class: "b-peakt" }, num(s.Mmax) + " kN·m");
     }
     return g;
   }
 
   /* ---- game ---- */
   function mount(box, data) {
-    let hard = false, first = true, seen = new Set(), round, k, mine, ai, view, last = null;
+    let hard = false, seen = new Set(), round, k, mine, ai, view, last = null;
+    // the question is about support B, so only beams where the model's B is wrong; both sets, plain drawings only
+    const slips = [...data.beams, ...data.hard.beams.filter((b) => b.kind === "almost")].filter((b) => b.slip && !near(b.ai[0], solve(b).RB));
 
     const pick = (f) => {
       let c = data.beams.filter((b) => f(b) && !seen.has(b.id) && (b.slip || !b.note));      // a noted drawing repeats its original
@@ -100,10 +152,10 @@
     };
     function start(focus) {
       const n = (i) => (b) => b.loads.length === i && !b.slip;
-      const slips = data.beams.filter((b) => b.slip && !near(b.ai[0], solve(b).RB));      // the question is about support B
       round = [pick(n(1)), pick(n(2)), pick(n(2)), pick(n(3))];
-      round.push(first && slips.length ? slips[Math.floor(Math.random() * slips.length)] : pick(n(3)));
-      first = false; k = 0; mine = 0; ai = 0; ask(focus);
+      let left = slips.filter((b) => !seen.has(b.id)); if (!left.length) left = slips;
+      const b = left[Math.floor(Math.random() * left.length)]; seen.add(b.id); round.push(b);
+      k = 0; mine = 0; ai = 0; ask(focus);
     }
     const aiRight = (b, s) => !!b.ai && !b.slip && near(b.ai[0], s.RB) && near(b.ai[1], s.Mmax);
 
@@ -118,7 +170,7 @@
       const q = el("p", { class: "play-q", tabindex: "-1", text: hard ? "What does support B carry, and what is the largest bending moment?" : "How much does support B carry?" });
       box.append(el("div", { class: "play-top" },
         el("span", { text: `Beam ${k + 1} of ${round.length}` }),
-        el("span", { text: b.slip ? "The model got this one wrong" : "" }),
+        el("span", { text: b.slip ? (b.kind ? "From the hard set. The model got this one wrong" : "The model got this one wrong") : "" }),
         el("span", { text: `You ${mine} · AI ${ai}` })), frame(b, s, false), q);
       if (hard) {
         const f = el("form", { class: "play-form" });
@@ -170,7 +222,7 @@
       box.append(h,
         el("p", { class: "play-work", text: hard ? "Same rule for both of you: two numbers, each within 2 %."
           : "You had four choices and one number to find. The model had no choices and had to give two. For the same test, switch to both numbers." }),
-        el("p", { class: "play-work", text: `Over the whole set, ${data.model} got ${data.right} of ${data.total} drawings right.` }),
+        el("p", { class: "play-work", text: `${data.model} got ${data.right} of ${data.total} drawings of this kind right, and ${data.hard.right} of ${data.hard.total} harder ones.` }),
         el("div", { class: "nest-buttons" }, again, el("a", { class: "calc-btn ghost", href: "/projects/engineering-ai-evals/", text: "How the test works" })));
       h.focus({ preventScroll: true });
     }
@@ -178,37 +230,39 @@
     start(false);
   }
 
-  /* ---- all 300 answers as squares; a tap shows the drawing and what the model said ---- */
+  /* ---- every answer as a square; a tap shows the drawing and what the model said ---- */
   function map(box, data) {
-    const KINDS = [["Original", ""], ["One load changed", "-p"], ["With a note that doesn't matter", "-d"]];
-    const byId = Object.fromEntries(data.beams.map((b) => [b.id, b]));
-    const bases = data.beams.map((b) => b.id).filter((i) => !/-[pd]$/.test(i));
+    const hard = box.dataset.map === "hard", set = hard ? data.hard : data;
+    const rows = hard
+      ? [["Almost symmetrical", "almost"], ["One dimension missing", "missing"], ["Six loads, many short steps", "crowded"], ["Dimensions from both ends", "baselines"]]
+        .map(([name, kind]) => [name, set.beams.filter((b) => b.kind === kind)])
+      : [["Original", /\d$/], ["One load changed", /-p$/], ["With a note that doesn't matter", /-d$/]].map(([name, re]) => [name, set.beams.filter((b) => re.test(b.id))]);
     const show = el("div", { class: "map-show" });
     let on = null;
-    function pick(id, cell) {
-      const b = byId[id], s = solve(b), right = !b.slip;
+    function pick(b, cell) {
+      const s = solve(b), right = !b.slip;
       if (on) on.removeAttribute("aria-pressed"); on = cell; cell.setAttribute("aria-pressed", "true");
-      show.replaceChildren(draw(b, s, box.clientWidth - 40, false),
+      const fig = el("div", { class: "map-fig" }, draw(b, s, box.clientWidth - 40, false));
+      show.replaceChildren(fig, ...(b.kind === "crowded" && box.clientWidth < 560 ? [el("p", { class: "map-name", text: "Slide the drawing sideways to see B." })] : []),
         el("p", { class: "play-ai", text: `${data.model}: ${num(b.ai[0])} kN and ${num(b.ai[1])} kN·m, ${right ? "both right." : `wrong. Correct: ${num(s.RB)} kN and ${num(s.Mmax)} kN·m. ${b.slip}`}` }));
     }
     box.textContent = "";
-    let firstWrong;
-    for (const [name, end] of KINDS) {
-      const row = el("div", { class: "map-row", role: "group", "aria-label": name });
-      let n = 0;
-      bases.forEach((base, i) => {
-        const b = byId[base + end], bad = !!b.slip; if (!bad) n++;
+    let first;
+    for (const [name, beams] of rows) {
+      const row = el("div", { class: "map-row" + (hard ? " forty" : ""), role: "group", "aria-label": name });
+      beams.forEach((b, i) => {
+        const bad = !!b.slip;
         const c = el("button", { type: "button", class: bad ? "bad" : null, "aria-label": `Beam ${i + 1}, ${bad ? "wrong" : "right"}`, tabindex: bad || i === 0 ? null : "-1" });
-        c.addEventListener("click", () => pick(b.id, c)); row.append(c);
-        if (bad && !firstWrong) firstWrong = [b.id, c];
+        c.addEventListener("click", () => pick(b, c)); row.append(c);
+        if (bad && (!first || b.id === box.dataset.first)) first = [b, c];
       });
       row.addEventListener("keydown", (e) => {
         const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = d && (d > 0 ? document.activeElement.nextElementSibling : document.activeElement.previousElementSibling);
         if (t) { e.preventDefault(); t.focus(); }
       });
-      box.append(el("p", { class: "map-name" }, el("b", { text: name }), document.createTextNode(` ${n} of ${bases.length}`)), row);
+      box.append(el("p", { class: "map-name" }, el("b", { text: name }), document.createTextNode(` ${beams.filter((b) => !b.slip).length} of ${beams.length}`)), row);
     }
-    box.append(show); if (firstWrong) pick(...firstWrong);
+    box.append(show); if (first) pick(...first);
   }
 
   /* ---- a beam to drag: the load follows the pointer, everything else follows the load ---- */
@@ -241,7 +295,7 @@
 
   document.querySelectorAll("[data-drag]").forEach(drag);
   const boxes = [...document.querySelectorAll("[data-play], [data-map]")];
-  if (boxes.length) fetch("/assets/play/beams.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  if (boxes.length) fetch("/assets/play/beams.json?v=2").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => boxes.forEach((box) => (box.hasAttribute("data-map") ? map : mount)(box, d)))
     .catch(() => boxes.forEach((box) => { box.textContent = "The beams could not be loaded. Please reload the page."; }));
 })(typeof window !== "undefined" ? window : globalThis);
