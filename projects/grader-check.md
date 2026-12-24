@@ -15,7 +15,7 @@ facts:
   - label: Wrong unit accepted
     value: "by all 7"
   - label: Tests
-    value: "93, in CI"
+    value: "96, in CI"
 ---
 
 ## The problem
@@ -59,6 +59,13 @@ The percentages are shares of my list, in which every way of writing counts the 
 ## A grader that reads units
 
 It takes the number together with its unit, converts both, and compares. It has three verdicts: right, wrong with a reason, and unclear. "42 or 85" and "less than 42" go to a person.
+
+It can be installed and used on its own, or as a scorer in [Inspect AI](https://inspect.aisi.org.uk), the evaluation tool of the UK's AI Security Institute. There it can also mark a finished run again without asking the model a second time.
+
+```bash
+pip install git+https://github.com/tunassahin/grader-check
+inspect score logs/my-run.eval --scorer gradercheck/quantity --action append
+```
 
 I wrote the list and the grader, so doing well on it proves little. So I also gave it 548 sentences that Gemini 3.5 Flash-Lite wrote in my [beam benchmark](/projects/engineering-ai-evals/), where I know the result. It read 545 correctly. In two of the other three the model gives two different values, and one has no result in it.
 
