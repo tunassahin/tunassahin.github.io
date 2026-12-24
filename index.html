@@ -29,11 +29,8 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
         {%- endif %}
       </div>
     </div>
-    <figure class="reel">
-      <video muted loop playsinline preload="none" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation, the MechCalc iPhone app, airfoil aerodynamics, column buckling, shaft fatigue, a tolerance stack-up, G-code timing and a machine-shop schedule">
-        <source data-src="/assets/reel.mp4" type="video/mp4">
-      </video>
-      <button type="button" class="reel-toggle" aria-label="Pause video" hidden><span aria-hidden="true">❚❚</span></button>
+    <figure class="portrait">
+      <img src="/images/tuna-cover.jpg" alt="Tuna Şahin leaning on the front of a blue car by the sea, with a mountain across the water" width="960" height="900" fetchpriority="high">
     </figure>
   </header>
 
@@ -132,15 +129,25 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
     <div class="wrap sec-head">
       <div class="sec-label"><b>01</b>All projects</div>
       <div>
-        <h2>Twenty-three projects, all with tests.</h2>
-        <p class="sec-intro">Each one is compared with a published benchmark or a formula that has an exact answer, and the tests run again on every change. The code is open. When one of my numbers turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
-        <div class="filters" role="group" aria-label="Filter projects by field" hidden>
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="fluids" aria-pressed="false">Fluids &amp; heat</button>
-          <button type="button" data-filter="structures" aria-pressed="false">Structures</button>
-          <button type="button" data-filter="design" aria-pressed="false">Design &amp; making</button>
-          <button type="button" data-filter="software" aria-pressed="false">Apps &amp; tools</button>
-          <button type="button" data-filter="ai" aria-pressed="false">AI evals</button>
+        <div class="work-head">
+          <div>
+            <h2>Twenty-three projects, all with tests.</h2>
+            <p class="sec-intro">Each one is compared with a published benchmark or a formula that has an exact answer, and the tests run again on every change. The code is open. When one of my numbers turns out wrong, it goes on <a href="/mistakes/">this list</a>.</p>
+          </div>
+          <figure class="reel">
+            <video muted loop playsinline preload="none" poster="/assets/reel-poster.jpg" aria-label="Project reel: vortex shedding and natural convection simulations, heat-sink design, cavity flow, AI evaluation, the MechCalc iPhone app, airfoil aerodynamics, column buckling, shaft fatigue, a tolerance stack-up, G-code timing and a machine-shop schedule">
+              <source data-src="/assets/reel.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="reel-toggle" aria-label="Pause video" hidden><span aria-hidden="true">❚❚</span></button>
+          </figure>
+          <div class="filters" role="group" aria-label="Filter projects by field" hidden>
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="fluids" aria-pressed="false">Fluids &amp; heat</button>
+            <button type="button" data-filter="structures" aria-pressed="false">Structures</button>
+            <button type="button" data-filter="design" aria-pressed="false">Design &amp; making</button>
+            <button type="button" data-filter="software" aria-pressed="false">Apps &amp; tools</button>
+            <button type="button" data-filter="ai" aria-pressed="false">AI evals</button>
+          </div>
         </div>
         <p class="filter-status" aria-live="polite"></p>
         <div class="projects">
@@ -291,8 +298,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
   <section id="about">
     <div class="wrap sec-head">
       <div class="sec-label"><b>02</b>About</div>
-      <div class="teaser">
-        <img src="/images/tuna.jpg" alt="Tuna Şahin" width="120" height="120" loading="lazy">
+      <div>
         <div>
           <h2>I started in a workshop.</h2>
           <p class="sec-intro" style="margin-bottom:14px">I grew up in Antalya with robotics competitions and our family workshop. Now I study in Turin and work on engineering problems for AI training.</p>
@@ -345,7 +351,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
 <script>
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Reel: the poster shows at once; the 1.8 MB video loads only after the page itself has finished.
+  // Reel: the poster shows at once; the video loads later, see below.
   var vid = document.querySelector(".reel video");
   var saveData = navigator.connection && navigator.connection.saveData;
   var toggle = document.querySelector(".reel-toggle");
@@ -367,8 +373,13 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
     vid.addEventListener("play", syncToggle);
     vid.addEventListener("pause", syncToggle);
     syncToggle();
-    if (reduce || saveData || document.readyState === "complete") startReel();
-    else window.addEventListener("load", startReel, { once: true });
+    // it sits beside the project list, so it loads only when the visitor gets near it
+    if ("IntersectionObserver" in window) {
+      var near = new IntersectionObserver(function (seen) {
+        if (seen[0].isIntersecting) { near.disconnect(); startReel(); }
+      }, { rootMargin: "300px" });
+      near.observe(vid);
+    } else startReel();
   }
 
   // Project filters (hidden without JavaScript, so every card stays visible)

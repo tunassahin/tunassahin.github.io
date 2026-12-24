@@ -731,3 +731,18 @@ h1, h2, h3 { text-wrap: balance; }
   #play .sec-head > div:last-child > * { grid-column: 1; } #play .sec-head > div:last-child > .play { grid-column: 2; grid-row: 1 / span 2; }
   #education .timeline { grid-template-columns: repeat(3, 1fr); column-gap: 36px; } #education .timeline li { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ---------- home: photo at the top, the reel beside the project list ---------- */
+.portrait { margin: 0; }
+.portrait img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .45); }
+.work-head .reel { margin-bottom: 24px; }
+@media (min-width: 821px) {
+  .work-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 44px; align-items: end; margin-bottom: 6px; }
+  .work-head .reel { grid-column: 2; grid-row: 1 / span 2; margin-bottom: 0; }
+  .work-head .filters { margin-bottom: 0; }
+}
+@media (max-width: 820px) {
+  .portrait { order: -1; }
+  .work-head .filters { margin-top: 0; }
+  .portrait img { height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 88%; }
+}
