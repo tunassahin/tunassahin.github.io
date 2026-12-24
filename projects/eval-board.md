@@ -14,7 +14,7 @@ facts:
   - label: Databases
     value: "SQLite · PostgreSQL 16"
   - label: Tests
-    value: "88, in CI + Docker"
+    value: "89, in CI + Docker"
   - label: Answer leaks
     value: "none: pass/fail only"
 ---
@@ -66,7 +66,7 @@ Members see only their own tasks. Reviewers and owners see all of them with the 
 
 ## Engineering notes
 
-CI runs all 88 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
+CI runs all 89 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
 
 Teams and task review were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
 

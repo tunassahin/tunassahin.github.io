@@ -101,7 +101,7 @@ Want to try the same beams? The ones it got wrong are in there.
 
 ## From a folder to a service
 
-[eval-board](https://github.com/tunassahin/eval-board) is this benchmark as a small web service. You sign up, create an API key and submit a model's answers, and a few seconds later there is a graded report and a place on the leaderboard. Reports only say pass or fail, so nobody can copy the answer key from them. Teams can upload their own benchmarks, which only their members see, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 88 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
+[eval-board](https://github.com/tunassahin/eval-board) is this benchmark as a small web service. You sign up, create an API key and submit a model's answers, and a few seconds later there is a graded report and a place on the leaderboard. Reports only say pass or fail, so nobody can copy the answer key from them. Teams can upload their own benchmarks, which only their members see, and write and review new tasks in the browser. It's built with FastAPI, PostgreSQL and Docker, and its 89 tests run in CI on two databases. More on its [project page](/projects/eval-board/). The [live demo](https://eval-board.onrender.com) runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
 
 ## Harder figures next
 
