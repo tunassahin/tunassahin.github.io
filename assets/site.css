@@ -732,10 +732,21 @@ h1, h2, h3 { text-wrap: balance; }
   #education .timeline { grid-template-columns: repeat(3, 1fr); column-gap: 36px; } #education .timeline li { grid-template-columns: 1fr; gap: 4px; }
 }
 
-/* ---------- home: photo at the top, the reel beside the project list ---------- */
-.portrait { margin: 0; justify-self: end; width: 100%; max-width: 250px; }
-.portrait img { display: block; width: 100%; height: auto; border-radius: 12px; opacity: .6; filter: saturate(.75); }
-@media (min-width: 821px) { header.hero { grid-template-columns: minmax(0, 1fr) minmax(0, 250px); } }
+/* ---------- home: the photo flows behind the top of the page, the reel sits beside the project list ---------- */
+.stage { position: relative; isolation: isolate; overflow: hidden; }
+.backdrop { position: absolute; top: 0; right: 0; width: clamp(480px, 60vw, 800px); aspect-ratio: 960 / 930; margin: 0; z-index: -1; opacity: .52; }
+.backdrop img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: saturate(.85);
+  --side: linear-gradient(to right, transparent, rgba(0, 0, 0, .1) 9%, rgba(0, 0, 0, .35) 17%, rgba(0, 0, 0, .8) 27%, #000 37%);
+  --foot: linear-gradient(to top, transparent, rgba(0, 0, 0, .4) 9%, #000 20%);
+  -webkit-mask-image: var(--side), var(--foot); -webkit-mask-composite: source-in;
+  mask-image: var(--side), var(--foot); mask-composite: intersect;
+}
+@media (min-width: 821px) { header.hero { grid-template-columns: minmax(0, min(560px, 46vw)); } .hero .lede { max-width: 520px; } }
+@media (min-width: 1700px) {
+  .backdrop { right: calc((100vw - 1700px) / 2); }
+  .backdrop img { --side: linear-gradient(to right, transparent, rgba(0, 0, 0, .1) 9%, rgba(0, 0, 0, .35) 17%, rgba(0, 0, 0, .8) 27%, #000 37%, #000 78%, transparent); }
+}
 .work-head .reel { margin-bottom: 24px; }
 @media (min-width: 821px) {
   .work-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 44px; align-items: end; margin-bottom: 6px; }
@@ -743,7 +754,8 @@ h1, h2, h3 { text-wrap: balance; }
   .work-head .filters { margin-bottom: 0; }
 }
 @media (max-width: 820px) {
-  .portrait { order: -1; justify-self: start; max-width: 128px; margin-bottom: -10px; }
   .work-head .filters { margin-top: 0; }
-  .portrait img { height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 88%; }
+  .backdrop { left: 0; width: auto; height: 270px; aspect-ratio: auto; }
+  .backdrop img { object-position: 50% 69%; -webkit-mask-image: linear-gradient(to top, transparent 6%, #000 58%); mask-image: linear-gradient(to top, transparent 6%, #000 58%); }
+  .stage header.hero { padding-top: 232px; }
 }
