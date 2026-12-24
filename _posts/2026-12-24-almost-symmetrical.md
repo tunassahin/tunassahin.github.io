@@ -1,5 +1,5 @@
 ---
-date: 2026-12-24 10:30:00 +0100
+date: 2026-12-24 10:05:00 +0100
 image: /assets/covers/almost-symmetrical.jpg
 image_alt: "A 6 m beam with loads at 0.5, 1, 4.5 and 5.5 m. The model works out 20.667 kN at B, calls the beam symmetrical and answers 22."
 title: "It read the drawing right, then answered something else"
