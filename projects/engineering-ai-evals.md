@@ -141,4 +141,6 @@ This is one model and one run, so it says nothing yet about other models. Every 
 
 ## Next
 
-More models on the same two sets, and more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
+More models on the same two sets. The harder one now also exists in words, with the same loads and dimensions in a list and nothing drawn. If a model gets a beam wrong there too, the drawing wasn't the problem.
+
+The set also runs in [Inspect AI](https://inspect.aisi.org.uk) and on [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), so anyone can try a model I don't have. After that come more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
