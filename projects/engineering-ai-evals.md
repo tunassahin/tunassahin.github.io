@@ -152,11 +152,12 @@ Gemma got every one. It is a model you can download, and on Kaggle it was by far
 
 ### Is it the drawing?
 
-Five of the six have also solved the same beams in words: the same loads and dimensions as a list, no picture.
+All six have also solved the same beams in words: the same loads and dimensions as a list, no picture.
 
 | Model | Almost symmetrical, drawing → words | Missing dimension, drawing → words |
 |---|---|---|
 | Gemma 4 31B | 40 → 40 | 40 → 40 |
+| GPT-6.2 Sol | 39 → 40 | 40 → 40 |
 | Claude Sonnet 5.5 | 39 → 40 | 40 → 40 |
 | Claude Haiku 5.5 | 34 → 35 | 38 → 39 |
 | GPT-6 Luna | 35 → 37 | 31 → 37 |
