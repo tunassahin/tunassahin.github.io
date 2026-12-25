@@ -54,7 +54,7 @@ Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first
 Claude can also call this check itself. Give it a DXF and the sheet thickness, and it answers from the report instead of guessing from the drawing. In Claude Code it takes one command:
 
 ```bash
-claude mcp add dxf-check -- uvx \
+claude mcp add dxf-check -- uvx --python 3.12 \
   --from "dxfcheck[mcp] @ git+https://github.com/tunassahin/dxf-check" \
   dxfcheck-mcp
 ```
