@@ -150,7 +150,23 @@ On 25 December I gave the 160 drawings to six models through Kaggle, one run eac
 
 Gemma got every one. It is a model you can download, and on Kaggle it was by far the slowest of the six. The three at the top are too close to call, so for them the set is already too easy. The three small ones all fall for the almost symmetrical beams. Luna gave B exactly half the load in all five it got wrong there.
 
-Whether the drawing is to blame isn't settled. I'm running the same beams in words to find out, and that isn't finished. The replies and the six answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
+### Is it the drawing?
+
+Five of the six have also solved the same beams in words: the same loads and dimensions as a list, no picture.
+
+| Model | Almost symmetrical, drawing → words | Missing dimension, drawing → words |
+|---|---|---|
+| Gemma 4 31B | 40 → 40 | 40 → 40 |
+| Claude Sonnet 5.5 | 39 → 40 | 40 → 40 |
+| Claude Haiku 5.5 | 34 → 35 | 38 → 39 |
+| GPT-6 Luna | 35 → 37 | 31 → 37 |
+| Gemini 3.5 Flash-Lite | 20 → 22 | 32 → 39 |
+
+For symmetry it isn't. Flash-Lite got 12 of the same beams wrong both ways. It has the distances in a list in front of it and still calls the beam symmetrical.
+
+For the missing dimension it looks like it is. From the drawing, Flash-Lite put the next number into the gap eight times and pushed every load after it along the beam. In words it never did. There is a catch, though: the list says "not given", and the drawing just has no number there. A drawing with a question mark in the gap is the next test.
+
+The replies and the answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
 ## From a folder to a service
 
@@ -158,6 +174,6 @@ Whether the drawing is to blame isn't settled. I'm running the same beams in wor
 
 ## Next
 
-More models on the harder set. It now also exists in words, with the same loads and dimensions in a list and nothing drawn. If a model gets a beam wrong there too, the drawing wasn't the problem.
+The largest models on the harder set, from the drawing and in words, and the question mark in the gap.
 
 The set also runs in [Inspect AI](https://inspect.aisi.org.uk) and on [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), so anyone can try a model I don't have. After that come more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
