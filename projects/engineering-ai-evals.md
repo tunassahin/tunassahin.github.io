@@ -165,7 +165,15 @@ All six have also solved the same beams in words: the same loads and dimensions 
 
 For symmetry it isn't. Flash-Lite got 12 of the same beams wrong both ways. It has the distances in a list in front of it and still calls the beam symmetrical.
 
-For the missing dimension it looks like it is. From the drawing, Flash-Lite put the next number into the gap eight times and pushed every load after it along the beam. In words it never did. There is a catch, though: the list says "not given", and the drawing just has no number there. A drawing with a question mark in the gap is the next test.
+For the missing dimension it is, but not the way I expected. From the drawing, Flash-Lite put the next number into the gap eight times and pushed every load after it along the beam. In words it never did. The list says "not given" there, though, and the drawing just has no number. So I drew the same 40 beams once more with a question mark in the gap, for the three models that had stumbled.
+
+| Missing dimension, right of 40 | Drawing | With a question mark | In words |
+|---|---|---|---|
+| Claude Haiku 5.5 | 38 | 39 | 39 |
+| GPT-6 Luna | 31 | 37 | 37 |
+| Gemini 3.5 Flash-Lite | 32 | 37 | 39 |
+
+One question mark, and all eight of those beams came out right. The models can read the drawing and they can work out the missing length. They just don't notice that a number is missing.
 
 The replies and the answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
@@ -175,6 +183,6 @@ The replies and the answers that needed a closer look are in the [notes](https:/
 
 ## Next
 
-The largest models on the harder set, from the drawing and in words, and the question mark in the gap.
+The largest models on the harder set, from the drawing and in words.
 
 The set also runs in [Inspect AI](https://inspect.aisi.org.uk) and on [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), so anyone can try a model I don't have. After that come more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
