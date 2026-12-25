@@ -15,7 +15,7 @@ facts:
   - label: Ground truth
     value: "computed in code"
   - label: First result
-    value: "296 of 300, then 122 of 160 on harder ones"
+    value: "296 of 300, then 122 of 160 on harder ones; six models since, 125 to 160"
   - label: Service
     value: "eval-board"
 ---
@@ -133,7 +133,24 @@ The missing dimension was. Six times the model used the number next to the gap f
 
 <div class="play map" data-map="hard" data-first="sh2028-almost-022"><p>The map needs JavaScript.</p></div>
 
-This is one model and one run, so it says nothing yet about other models. Every reply is in the [repository](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite-hard), with all 38 mistakes sorted one by one. The 160 drawings and their answers are also a [Hugging Face dataset](https://huggingface.co/datasets/tunassahin/sketchbench).
+Every reply is in the [repository](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite-hard), with all 38 mistakes sorted one by one. The 160 drawings and their answers are also a [Hugging Face dataset](https://huggingface.co/datasets/tunassahin/sketchbench).
+
+### Six models on the same drawings
+
+On 25 December I gave the 160 drawings to six models through Kaggle, one run each.
+
+| Model | All 160 | Almost symmetrical, of 40 |
+|---|---|---|
+| Gemma 4 31B | 160 | 40 |
+| GPT-6.2 Sol | 159 | 39 |
+| Claude Sonnet 5.5 | 158 | 39 |
+| Claude Haiku 5.5 | 146 | 34 |
+| GPT-6 Luna | 144 | 35 |
+| Gemini 3.5 Flash-Lite | 125 | 20 |
+
+Gemma got every one. It is a model you can download, and on Kaggle it was by far the slowest of the six. The three at the top are too close to call, so for them the set is already too easy. The three small ones all fall for the almost symmetrical beams. Luna gave B exactly half the load in all five it got wrong there.
+
+Whether the drawing is to blame isn't settled. The same beams in words are running now. The replies and the six answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
 ## From a folder to a service
 
@@ -141,6 +158,6 @@ This is one model and one run, so it says nothing yet about other models. Every 
 
 ## Next
 
-More models on the same two sets. The harder one now also exists in words, with the same loads and dimensions in a list and nothing drawn. If a model gets a beam wrong there too, the drawing wasn't the problem.
+More models on the harder set. It now also exists in words, with the same loads and dimensions in a list and nothing drawn. If a model gets a beam wrong there too, the drawing wasn't the problem.
 
 The set also runs in [Inspect AI](https://inspect.aisi.org.uk) and on [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), so anyone can try a model I don't have. After that come more kinds of figure: shafts, bolted joints, free-body diagrams, gear trains.
