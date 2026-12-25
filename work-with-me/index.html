@@ -1,7 +1,7 @@
 ---
 layout: null
 title: Work with me
-description: "Freelance CAD models and drawings, files for CNC, laser and 3D printing, design calculations, simulations and engineering tasks for AI evaluation. Registered in Italy."
+description: "Freelance tests for AI tools that read engineering drawings, checks of engineering tasks and answer keys, CAD, files for manufacturing, design calculations and simulations. Registered in Italy."
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -16,8 +16,8 @@ description: "Freelance CAD models and drawings, files for CNC, laser and 3D pri
 <main>
   <header class="wrap page-head">
     <p class="eyebrow">Freelance · registered in Italy</p>
-    <h1>Small engineering jobs, <em>delivered as files.</em></h1>
-    <p class="lede">I'm a developer and a registered freelancer in Italy, and I study mechanical engineering at Politecnico di Torino. I draw parts, do design calculations, run simulations and write engineering tasks for AI evaluation. The files are yours.</p>
+    <h1>Engineering jobs and AI tests, <em>delivered as files.</em></h1>
+    <p class="lede">I'm a developer and a registered freelancer in Italy, and I study mechanical engineering at Politecnico di Torino. I test AI tools on engineering problems with known answers, and I draw parts, do design calculations and run simulations. The files are yours.</p>
     <div class="cta">
       <a class="btn primary" href="#contact" data-mail><span>Email me</span> →</a>
       <a class="btn" href="/#work">See my projects</a>
@@ -28,9 +28,28 @@ description: "Freelance CAD models and drawings, files for CNC, laser and 3D pri
     <div class="wrap sec-head">
       <div class="sec-label"><b>01</b>What I do</div>
       <div>
-        <h2>Six things I can help with.</h2>
+        <h2>Eight things I can help with.</h2>
         <p class="sec-intro">Under each one there is a link to open work, so you can see how I do it.</p>
         <div class="services" data-fold-each>
+          <div class="service">
+            <span class="tag">drawings · known answers</span>
+            <h3>Tests for AI that reads drawings</h3>
+            <p>You have a tool that reads or checks engineering drawings. I run it on drawings where I know every mistake, because I put them there: a missing dimension, a hole count that doesn't match, a side view that disagrees with the title block.</p>
+            <ul><li>What it catches, what it misses and what it flags for no reason</li><li>Each drawing run several times, because the answers change</li></ul>
+            <p class="proof">See: <a href="https://github.com/tunassahin/engineering-ai-evals">engineering-ai-evals</a> · <a href="/projects/go-no-go/">go-no-go</a></p>
+          </div>
+          <div class="service">
+            <span class="tag">tasks · rubrics · graders</span>
+            <h3>Engineering tasks and answer keys</h3>
+            <p>Mechanical engineering problems at expert level, with rubrics and automatic graders. I also check tasks you already have: I solve them again and list the wrong answers, the questions that need a missing figure and the graders that accept a wrong result. I've written and reviewed tasks on AI-training platforms since 2026.</p>
+            <p class="proof">See: <a href="/projects/grader-check/">grader-check</a> · <a href="https://github.com/tunassahin/engineering-ai-evals">engineering-ai-evals</a> · <a href="https://github.com/tunassahin/eval-board">eval-board</a></p>
+          </div>
+          <div class="service">
+            <span class="tag">MCP · Claude</span>
+            <h3>Your tool inside a Claude chat</h3>
+            <p>A small connector, so that someone can drop a file in a chat and get your price or your check back. The demo opens a window in the chat, reads a DXF and shows a price made with example rates.</p>
+            <p class="proof">See: <a href="/demo/dxf-price/">demo and screenshot</a> · <a href="/projects/dxf-check/">dxf-check</a></p>
+          </div>
           <div class="service">
             <span class="tag">SolidWorks · Fusion 360</span>
             <h3>CAD models &amp; drawings</h3>
@@ -58,12 +77,6 @@ description: "Freelance CAD models and drawings, files for CNC, laser and 3D pri
             <p>Flow, thermal and structural studies with my own Python solvers or OpenFOAM, checked against a benchmark or a closed-form case before any result is reported.</p>
             <ul><li>Grid-convergence and validation included</li><li>Short report with plots and limits</li></ul>
             <p class="proof">See: <a href="https://github.com/tunassahin/heat-sink-cfd">heat-sink-cfd</a> · <a href="https://github.com/tunassahin/beam-fem">beam-fem</a></p>
-          </div>
-          <div class="service">
-            <span class="tag">tasks · rubrics · graders</span>
-            <h3>Engineering tasks for AI evaluation</h3>
-            <p>Mechanical engineering problems at expert level, with rubrics and automatic graders, and reviews of tasks you already have. I've done this on AI-training platforms since 2026.</p>
-            <p class="proof">See: <a href="https://github.com/tunassahin/engineering-ai-evals">engineering-ai-evals</a> · <a href="https://github.com/tunassahin/eval-board">eval-board</a> · <a href="/projects/go-no-go/">go-no-go</a> · <a href="/projects/grader-check/">grader-check</a></p>
           </div>
           <div class="service">
             <span class="tag">Python · pytest · CI</span>
