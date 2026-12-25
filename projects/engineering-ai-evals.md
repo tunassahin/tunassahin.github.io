@@ -150,7 +150,7 @@ On 25 December I gave the 160 drawings to six models through Kaggle, one run eac
 
 Gemma got every one. It is a model you can download, and on Kaggle it was by far the slowest of the six. The three at the top are too close to call, so for them the set is already too easy. The three small ones all fall for the almost symmetrical beams. Luna gave B exactly half the load in all five it got wrong there.
 
-Whether the drawing is to blame isn't settled. The same beams in words are running now. The replies and the six answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
+Whether the drawing is to blame isn't settled. I'm running the same beams in words to find out, and that isn't finished. The replies and the six answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
 ## From a folder to a service
 
