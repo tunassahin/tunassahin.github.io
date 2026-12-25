@@ -28,6 +28,14 @@ sitemap: false
     {% include dxf-price.html %}
     <div class="prose" style="margin-top:36px">
       <div class="ps lead">
+      <h2>Inside Claude</h2>
+      <figure>
+        <img src="/assets/projects/dxf-price-in-claude.png" alt="The same window in a Claude chat: a 160 by 90 mm bracket in 3 mm mild steel, 10 parts, 29.37 euros in total" width="760" height="610" loading="lazy">
+        <figcaption>The window in a Claude chat on 25 December 2026, with the sample part. The demo's own server worked out the price, from the same made-up rates as this page.</figcaption>
+      </figure>
+      </div>
+
+      <div class="ps lead">
       <h2>How it would work for a shop</h2>
       <p>On this page everything runs in your browser. In a chat the same window sends the drawing to a server, which reads it, prices it and passes the result back, so the assistant can answer the next question too. A real one would ask the shop's quoting software for the price.</p>
       <p>The window is there because Claude doesn't pass a file attached to the chat on to every connector. As of December 2026 only connectors in its directory that support files get it, and one that you add by its address doesn't (<a href="https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them">Anthropic's help page</a>).</p>
