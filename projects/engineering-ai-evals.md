@@ -133,7 +133,7 @@ The missing dimension was. Six times the model used the number next to the gap f
 
 <div class="play map" data-map="hard" data-first="sh2028-almost-022"><p>The map needs JavaScript.</p></div>
 
-This is one model and one run, so it says nothing yet about other models. Every reply is in the [repository](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite-hard), with all 38 mistakes sorted one by one.
+This is one model and one run, so it says nothing yet about other models. Every reply is in the [repository](https://github.com/tunassahin/engineering-ai-evals/tree/main/results/gemini-3.5-flash-lite-hard), with all 38 mistakes sorted one by one. The 160 drawings and their answers are also a [Hugging Face dataset](https://huggingface.co/datasets/tunassahin/sketchbench).
 
 ## From a folder to a service
 
