@@ -15,7 +15,7 @@ facts:
   - label: Geometry
     value: "arcs exact, curves to 0.001 mm"
   - label: Tests
-    value: "63, in CI"
+    value: "64, in CI"
 ---
 
 ## The problem
@@ -47,19 +47,20 @@ Lengths, areas and bounding boxes are exact for lines and arcs, and within that 
 
 Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, or to a cover plate drawn with a spline, an ellipse and blocks, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 500 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, splines, ellipses, nested blocks, other units) and checks they agree on every length, area, issue and the cutting order.
 
-<div class="calc" data-calc="dxf"><p>The check needs JavaScript. <code>python -m dxfcheck part.dxf -t 3</code> gives the same report.</p></div>
+<div class="calc" data-calc="dxf"><p>The check needs JavaScript. <code>dxfcheck part.dxf -t 3</code> gives the same report.</p></div>
 
 ## Use it from Claude
 
 Claude can also call this check itself. Give it a DXF and the sheet thickness, and it answers from the report instead of guessing from the drawing. In Claude Code it takes one command:
 
 ```bash
-claude mcp add dxf-check -- uvx --python 3.12 \
-  --from "dxfcheck[mcp] @ git+https://github.com/tunassahin/dxf-check" \
-  dxfcheck-mcp
+claude mcp add dxf-check -- \
+  uvx --python 3.12 "dxfcheck[mcp]" mcp
 ```
 
 It runs on your own computer and only reads the file you name, but the report goes to Claude. The steps for Claude Desktop are in the [README](https://github.com/tunassahin/dxf-check#use-it-from-claude).
+
+The tool is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=dxf-check) as `io.github.tunassahin/dxf-check`, and the package is [on PyPI](https://pypi.org/project/dxfcheck/): `pip install dxfcheck` for the command line and Python, with no dependencies.
 
 ## Cutting speeds
 
