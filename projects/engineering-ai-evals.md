@@ -167,13 +167,13 @@ For symmetry it isn't. Flash-Lite got 12 of the same beams wrong both ways. It h
 
 For the missing dimension it is, but not the way I expected. From the drawing, Flash-Lite put the next number into the gap eight times and pushed every load after it along the beam. In words it never did. The list says "not given" there, though, and the drawing just has no number. So I drew the same 40 beams once more with a question mark in the gap, for the three models that had stumbled.
 
-| Missing dimension, right of 40 | Drawing | With a question mark | In words |
-|---|---|---|---|
-| Claude Haiku 5.5 | 38 | 39 | 39 |
-| GPT-6 Luna | 31 | 37 | 37 |
-| Gemini 3.5 Flash-Lite | 32 | 37 | 39 |
+| Missing dimension, right of 40 | Drawing, three runs | With a question mark |
+|---|---|---|
+| Claude Haiku 5.5 | 38, 36, 36 | 39, 40, 38 |
+| GPT-6 Luna | 31, 38, 33 | 37, 37, 39 |
+| Gemini 3.5 Flash-Lite | 32, 28, 33 | 37, 39 |
 
-One question mark, and all eight of those beams came out right. The models can read the drawing and they can work out the missing length. They just don't notice that a number is missing.
+One question mark, and all eight of those beams came out right. Over all runs, the gap put a load in the wrong place 46 times in 360 drawings, and once in 320 with the mark. The models can read the drawing and they can work out the missing length. They just don't notice that a number is missing.
 
 The replies and the answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
