@@ -1,0 +1,46 @@
+---
+layout: null
+title: Price a DXF from a chat
+description: "A demo of a connector for laser-cutting shops: choose a DXF, get a price from the shop's rates. The rates here are made up."
+image: /assets/covers/dxf-check.jpg
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>Price a DXF from a chat · Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <header class="art-head">
+    <div>
+    <p class="eyebrow" style="margin:0 0 10px">Connector demo</p>
+    <h1>Price a DXF from a chat</h1>
+    </div>
+    <p class="dek">A customer asks an AI assistant what a part would cost. This small window opens in the chat, they choose the drawing, and the price comes from the shop's own rates. Try it here with your own file.</p>
+    </header>
+    <script src="/assets/js/calc-dxf.js"></script>
+    {% include dxf-price.html %}
+    <div class="prose" style="margin-top:36px">
+      <div class="ps lead">
+      <h2>How it would work for a shop</h2>
+      <p>On this page everything runs in your browser. In a chat the same window sends the drawing to a server, which reads it, prices it and passes the result back, so the assistant can answer the next question too. A real one would ask the shop's quoting software for the price.</p>
+      <p>The window is there because Claude doesn't pass a file attached to the chat on to every connector. As of December 2026 only connectors in its directory that support files get it, and one that you add by its address doesn't (<a href="https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them">Anthropic's help page</a>).</p>
+      <p>Before pricing, <a href="/projects/dxf-check/">dxf-check</a> looks for mistakes. An outline that isn't closed gets no price, because the part wouldn't drop out of the sheet. The second sample shows this.</p>
+      </div>
+
+      <div class="ps lead">
+      <h2>What is left out</h2>
+      <p>The rates are made up. Material is a rectangle around the part, without nesting. The cutting time comes from example speeds for a 1.5 kW laser. There is no bending, no finishing and no order.</p>
+      <p>The connector's code is in the <a href="https://github.com/tunassahin/dxf-check/tree/main/demo">demo folder of dxf-check</a>. Questions: <a href="mailto:contact@tunasahin.com">contact@tunasahin.com</a>.</p>
+      </div>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+</body>
+</html>
