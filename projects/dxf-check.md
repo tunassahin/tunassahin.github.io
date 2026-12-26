@@ -6,6 +6,7 @@ tag: Laser & CNC · geometry · Python
 description: "Will this DXF cut? It finds open outlines, lines drawn twice, holes too small for the sheet, webs too narrow and numbers that don't match the drawing before the laser does, and estimates the cutting time. You can check your own file here; it never leaves your browser."
 image: /assets/covers/dxf-check.jpg
 repo: dxf-check
+doi: 10.5281/zenodo.25667456
 post: /blog/2026/12/the-number-and-the-line/
 calc: dxf
 facts:

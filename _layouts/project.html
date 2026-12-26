@@ -32,7 +32,7 @@
 {% include sections.html %}
     </div>
     <div class="project-end">
-      <p>The code, the tests and the scripts that draw the figures are in <a href="https://github.com/tunassahin/{{ page.repo }}">tunassahin/{{ page.repo }}</a>.</p>
+      <p>The code, the tests and the scripts that draw the figures are in <a href="https://github.com/tunassahin/{{ page.repo }}">tunassahin/{{ page.repo }}</a>.{% if page.doi %} To cite it: <a href="https://doi.org/{{ page.doi }}">doi.org/{{ page.doi }}</a>.{% endif %}</p>
       <a class="back" href="/#work">← All projects</a>
     </div>
   </article>
