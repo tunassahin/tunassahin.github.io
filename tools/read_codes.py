@@ -1,4 +1,4 @@
-"""Score the codes that people copy from /read-check/: one code per line in a text file.
+"""Score the codes that people copy from /read-check/: put them in a text file, in any order, with anything around them.
 
     python tools/read_codes.py codes.txt
 """
@@ -8,21 +8,50 @@ import json
 import re
 import sys
 
-# reaction at B; for the first four, where a dimension is missing, also what the next number in the gap would give
-KEY = {"d1": (9.7778, 15.6667), "d2": (11.9444, 16.6667), "d3": (45.0, 22.25), "d4": (30.5, 26.3333),
-       "d5": (18.9643, None), "d6": (16.3889, None), "d7": (22.3125, None), "d8": (20.4167, None)}
+# plate -> (true steps from the left edge, the step without a number or None). The same drawings are in SketchBench holes, seed 2031.
+KEY = {
+    "p1": ((65, 20, 65, 75, 45, 60), 0),      # ho2031-033-gap
+    "p2": ((45, 65, 20, 70, 45, 35), 3),      # ho2031-003-gap
+    "p3": ((20, 60, 90, 80, 50, 30), 2),      # ho2031-007-gap
+    "p4": ((80, 80, 85, 35, 20, 30), None),      # ho2031-030-full
+    "p5": ((40, 50, 25, 35, 40, 45), None),      # ho2031-013-full
+    "p6": ((65, 55, 30, 25, 85, 30), None),      # ho2031-016-full
+}
+TOL = 0.5
 
 
-def near(v, x, tol=0.02):
-    return v is not None and x is not None and abs(v / x - 1) <= tol
+def places(steps):
+    return [sum(steps[:i]) for i in range(1, 6)]
+
+
+def verdict(plate, got):
+    """right, or what happened, in the words that evals.holes uses."""
+    steps, at = KEY[plate]
+    if got is None:
+        return "no answer"
+
+    def same(other):
+        return all(abs(g - x) <= TOL for g, x in zip(got, places(other)))
+    if same(steps):
+        return "right"
+    if at is not None:
+        def filled(x):
+            return [x if j == at else s for j, s in enumerate(steps)]
+        if same(filled(steps[at + 1])) or same([s for j, s in enumerate(steps) if j != at]):
+            return "next number"
+        if at and same(filled(steps[at - 1])):
+            return "number before"
+        if same(filled(0)):
+            return "left it out"
+    return "wrong " + ", ".join(f"{g:g}" for g in got)
 
 
 def read(text):
     """Every whole code in the text. The same code twice is one person."""
     out = {}
-    for c in re.findall(r"RC1-([A-Za-z0-9+/=]+)", text):
+    for c in re.findall(r"RC2-([A-Za-z0-9+/=]+)", text):
         r = json.loads(base64.b64decode(c))
-        if r.get("v") != 1 or sorted(x[0] for x in r["rows"]) != sorted(KEY):
+        if r.get("v") != 2 or sorted(x[0] for x in r["rows"]) != sorted(KEY):
             raise ValueError("a code is damaged")
         out[c] = r
     return list(out.values())
@@ -30,20 +59,17 @@ def read(text):
 
 def main(path):
     people = read(open(path, encoding="utf-8").read())
-    total = {"gap": [0, 0, 0], "full": [0, 0, 0]}           # right, next number in the gap, asked
+    total = {"gap": [], "full": []}
     for n, p in enumerate(people, 1):
         cells = []
-        for i, v, secs, note in sorted(p["rows"]):
-            right, slip = near(v, KEY[i][0]), near(v, KEY[i][1])
-            t = total["gap" if KEY[i][1] else "full"]
-            t[0] += right
-            t[1] += slip
-            t[2] += 1
-            cells.append(f"{i} {'right' if right else 'NEXT NUMBER' if slip else 'no answer' if v is None else f'wrong ({v:g})'}, {secs} s" + (f", {note!r}" if note else ""))
-        print(f"{n}. {p['role']}, {p['lang']}: " + "; ".join(cells))
+        for i, got, secs, note in sorted(p["rows"]):
+            v = verdict(i, got)
+            total["full" if KEY[i][1] is None else "gap"].append(v)
+            cells.append(f"{i} {v}, {secs} s" + (f", {note!r}" if note else ""))
+        print(f"{n}. {p['role']}, {p['lang']}, screen {p.get('w', '?')} px wide: " + "; ".join(cells))
     for k, name in (("gap", "one dimension missing"), ("full", "all dimensions there")):
-        r, s, n = total[k]
-        print(f"{name}: {r} of {n} right" + (f", next number in the gap: {s}" if k == "gap" else ""))
+        v = total[k]
+        print(f"{name}: {v.count('right')} of {len(v)} right" + (f", a neighbour's number in the gap: {v.count('next number') + v.count('number before')}" if k == "gap" else ""))
 
 
 if __name__ == "__main__":
