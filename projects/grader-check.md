@@ -15,7 +15,7 @@ facts:
   - label: Wrong unit accepted
     value: "by all 7"
   - label: Tests
-    value: "96, in CI"
+    value: "160, in CI"
 ---
 
 ## The problem
@@ -69,6 +69,18 @@ inspect score logs/my-run.eval --scorer gradercheck/quantity
 
 I wrote the list and the grader, so doing well on it proves little. So I also gave it 548 sentences that Gemini 3.5 Flash-Lite wrote in my [beam benchmark](/projects/engineering-ai-evals/), where I know the result. It read 545 correctly. In two of the other three the model gives two different values, and one has no result in it.
 
+## The answer key can be wrong too
+
+Many answer keys are worked solutions, and somebody can slip in them: "2 × 8 = 24 hours". A model that solves the question correctly then loses the point. So the tool also reads the calculations written in a solution, works them out again and compares.
+
+```bash
+grader-check steps key.jsonl --field answer
+```
+
+I ran it on the 8,792 worked solutions of [GSM8K](https://github.com/openai/grade-school-math), a well-known set of school maths questions. It read 26,028 calculations and called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. When one digit of a correct result is changed so that it is more than 2 % off, it notices in 97 % of the cases.
+
+It allows for rounding, and it leaves alone what can be read in two ways, such as 28 / 1/5. A power of ten between the two sides is only counted, because it may be a change of units. This part is in version 0.2.0, for now [on GitHub](https://github.com/tunassahin/grader-check#test-the-answer-key).
+
 ## Limits
 
-Plain numbers only: no ranges, vectors or formulas. A joule and a newton metre are the same for it. An unknown word after a number, such as "12 furlongs", is taken for text and not for a unit.
+Plain numbers only: no ranges, vectors or formulas. A joule and a newton metre are the same for it. An unknown word after a number, such as "12 furlongs", is taken for text and not for a unit. The check of worked solutions sees slips in arithmetic only. A wrong formula worked out correctly looks fine to it.
