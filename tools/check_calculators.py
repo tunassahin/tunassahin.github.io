@@ -218,9 +218,26 @@ def dxf_blocks(doc, m, w, h, s):
         place(m, rng.choice(["HOLE", "GROUP", "GROUP", "MISSING"]), rng.uniform(0, w), rng.uniform(0, h))
 
 
+def dxf_dimensions(m, w, h, s):
+    """Rows of dimensions, with numbers typed over, left out or scaled, and other texts."""
+    for _ in range(rng.randint(1, 8)):
+        x, y, a = rng.uniform(0, w) * s, rng.uniform(0, h) * s, rng.uniform(1, 90) * s
+        d = rng.choice([1, 1, 1, rng.uniform(0.5, 2)]) * a
+        text = rng.choice(["<>", "<>", " ", "", f"{d:.0f}", f"{d:.1f}", f"{d:.2f}".replace(".", ","), f"%%c{d:.2f}", f"R{d:.2f}", f"3x{d / 3:.3f}", f"2 x %%c {d:.1f}",
+                           f"\\A1;{d:.1f}", f"{{\\H0.7x;{d:.0f}}}H7", f"d1={d:.4f}", f"{d:.1f} mm", f'{d:.3f}"', "see note", "2 x 45%%d", f"({d:.0f})", f"{d:.2f}%%p0.1"])
+        kw = {"text": text, "dimstyle": "Standard", "override": {"dimlfac": rng.choice([1, 1, 1, 2, 0.5, 25.4, 1 / 25.4, 10])}}
+        k = rng.randrange(5)
+        dim = (m.add_linear_dim(base=(x, y - 5 * s), p1=(x, y), p2=(x + a, y), angle=rng.choice([0, 0, 30]), **kw) if k == 0 else
+               m.add_aligned_dim(p1=(x, y), p2=(x + 0.6 * a, y + 0.8 * a), distance=3 * s, **kw) if k == 1 else
+               m.add_radius_dim(center=(x, y), radius=a, angle=40, **kw) if k == 2 else
+               m.add_diameter_dim(center=(x, y), radius=a / 2, angle=40, **kw) if k == 3 else
+               m.add_angular_dim_2l(base=(x, y + a), line1=((x, y), (x + a, y)), line2=((x, y), (x, y + a)), dimstyle="Standard"))
+        dim.render()
+
+
 def dxf_case():
     """A random plate: rounded or plain outline, round/polygon/bulged holes, sometimes a slot with
-    a gap, a duplicate or overlapping line, a mirrored arc, an island, other units; ellipses, splines and
+    a gap, a duplicate or overlapping line, a mirrored arc, an island, other units; ellipses, splines, dimensions and
     blocks (turned, mirrored, stretched, nested, in arrays) in the versions that have them."""
     doc = ezdxf.new(rng.choice(["R12", "R2000", "R2010"]))
     units = rng.choice([4, 4, 4, 1, 5, None])
@@ -272,6 +289,8 @@ def dxf_case():
     dxf_blocks(doc, m, w, h, s)
     if doc.dxfversion != "AC1009":
         dxf_curves(m, w, h, s)
+    if rng.random() < 0.6:
+        dxf_dimensions(m, w, h, s)
     f = io.StringIO()
     doc.write(f)
     data = f.getvalue()
@@ -284,6 +303,7 @@ def dxf_case():
           "areas": [p["area"] for p in rep.parts] or [0.0], "bbox": list(rep.bbox),
           "kinds": ",".join(i.kind for i in rep.issues), "order": ",".join(map(str, rep.order)),
           "roles": ",".join(c.role for c in rep.contours), "edges": ",".join(str(len(c.edges)) for c in rep.contours),
+          "said": " | ".join([i.message.split(") ", 1)[-1] for i in rep.issues if i.kind.startswith("dimension")] + rep.notes),
           "read": str(sorted(rep.entities.items()) + sorted(rep.skipped.items())),
           # outlines that touch in several places have a web of 0 mm at each: which one is named is round-off
           "where": [v for i in rep.issues if i.x == i.x and not i.message.startswith("Web of 0 mm") for v in (i.x, i.y)] or [0.0]}
@@ -311,6 +331,7 @@ out.dxf = cases.dxf.map((c) => {
   return { cut: r.cutLength, travel: r.travel, total: r.time.total, feed: r.feed, areas: r.parts.length ? r.parts.map((p) => p.area) : [0],
            bbox: r.bbox, kinds: r.issues.map((i) => i.kind).join(","), order: r.order.join(","),
            roles: r.contours.map((c) => c.role).join(","), edges: r.contours.map((c) => c.edges.length).join(","),
+           said: [...r.issues.filter((i) => i.kind.startsWith("dimension")).map((i) => i.message.split(") ").slice(i.message.includes(") ") ? 1 : 0).join(") ")), ...r.notes].join(" | "),
            read: "[" + [r.entities, r.skipped].flatMap((o) => Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1))).map(([k, n]) => `('${k}', ${n})`).join(", ") + "]", where: where.length ? where : [0] };
 });
 const BF = require(process.argv[1] + "/assets/js/calc-beam.js");

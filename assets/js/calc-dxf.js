@@ -1,4 +1,4 @@
-/* DXF check: a port of dxfcheck (edges.py, curves.py, reader.py, check.py) in github.com/tunassahin/dxf-check.
+/* DXF check: a port of dxfcheck (edges.py, curves.py, dimensions.py, reader.py, check.py) in github.com/tunassahin/dxf-check.
    The file is read in the browser and never uploaded. tools/check_calculators.py compares the two. */
 (function (root) {
   "use strict";
@@ -161,24 +161,61 @@
     return out;
   }
 
+  /* ------------------------------------------------------------ the numbers on the drawing (dimensions.py) */
+  const DIM_KINDS = { 0: "linear", 1: "linear", 3: "diameter", 4: "radius" }, MAX_TEXT = 200;
+  const CODES = /\\[AaCcFfHhQqTtWw][^;\\]*;|\\S[^;/#]*\^[^;/#]*;|\\[LlOoKk]|[{}]|%%[uUoO]/g;
+  const SIGNS = [["\\P", " "], ["\\~", " "], ["\\U+2205", "Ø"], ["%%c", "Ø"], ["%%C", "Ø"], ["%%p", "±"], ["%%P", "±"],
+    ["%%d", "°"], ["%%D", "°"], ["⌀", "Ø"], ["ø", "Ø"], ["×", "x"], ["X", "x"], ["−", "-"]];
+  const NUMBER = "[0-9]{1,9}(?:[.,][0-9]{1,6})?|[.,][0-9]{1,6}";
+  const PLAIN = new RegExp(`^(?:(?:[A-Za-z][A-Za-z0-9_]{0,15} *= *)?\\(? *(?:([0-9]{1,3}) *x *)?([ØR]?) *(${NUMBER}) *(mm|in|")? *` +
+    `(?:± *(?:${NUMBER})|[+-] *(?:${NUMBER})(?: */? *[+-] *(?:${NUMBER}))?|[A-Za-z]{1,2}[0-9]{1,2})? *\\)?)$`);
+  function cleanText(text) {
+    if (text.length > MAX_TEXT) return text;
+    text = text.replace(CODES, "");
+    for (const [a, b] of SIGNS) text = text.split(a).join(b);
+    return text.replace(/[ \t]+/g, " ");
+  }
+  const decimals = (n) => { const i = n.search(/[.,]/); return i < 0 ? 0 : n.length - 1 - i; };
+  function short(v, places) {
+    const k = 10 ** places, n = Math.floor(v * k + 0.5), tail = String(n % k).padStart(places, "0").replace(/0+$/, "");
+    return String(Math.floor(n / k)) + (tail ? "." + tail : "");
+  }
+  const inOtherUnits = (factor, scale) => [1, 25.4, 304.8, 1000].some((mm) => Math.abs(factor * mm / scale - 1) < 1e-3);
+  function compareText(d, units) {
+    const text = cleanText(d.text), plain = text.trim();
+    if (d.text === "" || text.includes("<>")) return "same";
+    if (plain === "") return "blank";
+    const m = text.length <= MAX_TEXT ? PLAIN.exec(plain) : null;
+    if (!m || (m[4] === "mm" && units !== "mm") || ((m[4] === "in" || m[4] === '"') && units !== "inch")) return "unread";
+    let length = d.length;
+    if (m[2] === "Ø" && d.kind === "radius") length *= 2;
+    else if (m[2] === "R" && d.kind !== "radius") { if (d.kind === "linear") return "unread"; length /= 2; }
+    const number = m[3], count = m[1], places = decimals(number), readings = [[Number(number.replace(",", ".")), places]];
+    if (places === 3) readings.push([Number(number.replace(/[.,]/, "")), 0]);
+    if (count && !m[2]) readings.push([readings[0][0] * Number(count), places], [Number(count), 0]);
+    for (const [value, p] of readings) for (const drawn of [length * d.factor, length])
+      if (Math.abs(value - drawn) <= 0.5 * 10 ** -p + 1e-6 * Math.max(1, value)) return "same";
+    return count && !m[2] ? "unread" : [plain, short(length, Math.max(places + 1, 2))];
+  }
+
   /* ------------------------------------------------------------ the file (reader.py) */
   const MAX_EXPANDED = 300000, MAX_NESTING = 50, FLIP = [-1, 0, 0, 1, 0, 0];
   const FOLLOWED = new Set(["LINE", "ARC", "CIRCLE", "LWPOLYLINE", "POLYLINE", "ELLIPSE", "SPLINE", "INSERT"]);
 
   function entities(text) {
-    const lines = text.split(/\r\n|\r|\n/), found = { ENTITIES: [], BLOCKS: [] };
+    const lines = text.split(/\r\n|\r|\n/), found = { ENTITIES: [], BLOCKS: [], TABLES: [] };
     let section = null, wantName = false, v = null, insunits = null, cur = null;
     for (let i = 0; i + 1 < lines.length; i += 2) {
-      const cs = lines[i].trim(), val = lines[i + 1].trim();
+      const cs = lines[i].trim();
       if (!/^[+-]?\d+$/.test(cs)) throw new Error(`Not an ASCII DXF file (line ${i + 1}).`);
-      const code = parseInt(cs, 10);
+      const code = parseInt(cs, 10), val = code === 1 ? lines[i + 1] : lines[i + 1].trim();      // a dimension of one space shows no number
       if (wantName) { wantName = false; if (code === 2) { section = val; continue; } }
       if (code === 0) {
         cur = null;
         if (val === "SECTION") wantName = true;
         else if (val === "ENDSEC") section = null;
         else if (val === "EOF") break;
-        else if (section === "ENTITIES" || section === "BLOCKS") { cur = [val, []]; found[section].push(cur); }
+        else if (section === "ENTITIES" || section === "BLOCKS" || section === "TABLES") { cur = [val, []]; found[section].push(cur); }
         continue;
       }
       if (section === "HEADER") { if (code === 9) v = val; else if (v === "$INSUNITS" && code === 70) insunits = Math.trunc(num(val)); }
@@ -191,7 +228,19 @@
       else if (kind === "ENDBLK") block = null;
       else if (block) block[1].push([kind, tags]);
     }
-    return [found.ENTITIES, blocks, insunits];
+    const styles = new Map(found.TABLES.filter(([kind]) => kind === "DIMSTYLE").map(([, tags]) => [textOf(tags, 2).toUpperCase(), get(tags, 144, 1)]));
+    return [found.ENTITIES, blocks, insunits, styles];
+  }
+  function overrideOf(tags, name) {                // a setting of this one dimension, from its extended data
+    let app = "", reading = false, key = null;
+    for (const [c, v] of tags) {
+      if (c === 1001) { app = v.toUpperCase(); reading = false; }
+      else if (app === "ACAD" && c === 1000 && v.toUpperCase() === "DSTYLE") { reading = true; key = null; }
+      else if (reading && c === 1002) { reading = v === "{"; key = null; }
+      else if (reading && key === null) key = v;
+      else if (reading) { if (key === String(name)) return num(v); key = null; }
+    }
+    return null;
   }
   function num(v) {                                // parseFloat would read "1,5" as 1
     const x = v === "" ? NaN : Number(v);
@@ -203,7 +252,7 @@
   const int = (tags, code, def = 0) => Math.trunc(get(tags, code, def));
 
   class Reader {
-    constructor(blocks) { this.blocks = blocks; this.edges = []; this.counts = {}; this.skipped = {}; this.curves = 0; this.expanded = 0; }
+    constructor(blocks, styles) { this.styles = styles; this.dimensions = []; this.blocks = blocks; this.edges = []; this.counts = {}; this.skipped = {}; this.curves = 0; this.expanded = 0; }
     skip(r) { this.skipped[r] = (this.skipped[r] || 0) + 1; }
     count(k) { this.counts[k] = (this.counts[k] || 0) + 1; }
     expand() { if (++this.expanded > MAX_EXPANDED) throw new Error(`The blocks in this file expand to more than ${MAX_EXPANDED} entities.`); }
@@ -224,6 +273,7 @@
     }
     entity(kind, tags, verts, m, stack) {
       if (kind === "POLYLINE" && int(tags, 70) & (8 | 16 | 64)) return this.skip("3D POLYLINE");
+      if (kind === "DIMENSION" && !stack.length) return this.dimension(tags, m);
       if (!FOLLOWED.has(kind)) return this.skip(kind);
       if (int(tags, 67) === 1) return this.skip("paper space");
       if (int(tags, 60) === 1) return this.skip("invisible");
@@ -307,6 +357,31 @@
     }
   }
 
+  Reader.prototype.dimension = function (tags, m) {
+    if (int(tags, 67) === 1) return this.skip("paper space");
+    if (int(tags, 60) === 1) return this.skip("invisible");
+    const type = int(tags, 70) & 7;
+    if (!DIM_KINDS[type]) return this.skip("angular or ordinate DIMENSION");
+    if (Math.abs(get(tags, 210)) > 1e-9 || Math.abs(get(tags, 220)) > 1e-9) return this.skip("not in the XY plane");
+    const [a, b] = type < 2 ? [13, 14] : [10, 15], has = new Set(tags.map(([c]) => c));
+    if (![a, a + 10, b, b + 10].every((c) => has.has(c))) return this.skip("DIMENSION without its points");
+    const dx = get(tags, b) - get(tags, a), dy = get(tags, b + 10) - get(tags, a + 10), turn = get(tags, 50) * Math.PI / 180;
+    const length = type === 0 ? Math.abs(dx * Math.cos(turn) + dy * Math.sin(turn)) : Math.hypot(dx, dy);
+    let x = get(tags, 10), y = get(tags, 20);
+    if (has.has(11)) { x = get(tags, 11) * (get(tags, 230, 1) < 0 ? -1 : 1); y = get(tags, 21); }
+    else if (type < 2 && length > 0) {             // no text: the middle of the dimension line
+      const ux = type === 0 ? Math.cos(turn) : dx / length, uy = type === 0 ? Math.sin(turn) : dy / length;
+      const t = (get(tags, a) + dx / 2 - x) * ux + (get(tags, a + 10) + dy / 2 - y) * uy;
+      x += t * ux; y += t * uy;
+    }
+    [x, y] = apply(m, x, y);
+    if (![length, x, y].every((v) => Math.abs(v) <= MAX_COORD)) throw new Error(FAR);
+    let factor = overrideOf(tags, 144);
+    if (factor === null) { const s = this.styles.get(textOf(tags, 3).toUpperCase()); factor = s === undefined ? 1 : s; }
+    if (!(factor >= 1e-6 && factor <= 1e6)) factor = 1;
+    this.dimensions.push({ kind: DIM_KINDS[type], length, factor, text: textOf(tags, 1), x, y });
+  };
+
   function readDxf(data) {
     let text = data;
     if (typeof data !== "string") {
@@ -314,14 +389,14 @@
       if (new TextDecoder("latin1").decode(bytes.subarray(0, 18)) === "AutoCAD Binary DXF") throw new Error("Binary DXF is not supported; save the file as ASCII DXF.");
       text = new TextDecoder("utf-8").decode(bytes);
     }
-    const [ents, blocks, insunits] = entities(text), notes = [];
+    const [ents, blocks, insunits, styles] = entities(text), notes = [];
     let units = "mm", scale = 1;
     if (UNITS[insunits]) [units, scale] = UNITS[insunits];
     else notes.push(insunits === null || insunits === 0 ? "The file doesn't say which units it uses ($INSUNITS); millimetres assumed." : `Unusual units code $INSUNITS = ${insunits}; millimetres assumed.`);
-    const r = new Reader(blocks);
+    const r = new Reader(blocks, styles);
     r.walk(ents, [scale, 0, 0, scale, 0, 0]);
     if (r.edges.some((e) => [e.x0, e.y0, e.x1, e.y1, edgeLength(e) / 10].some((v) => !(Math.abs(v) <= MAX_COORD)))) throw new Error(FAR);
-    return { edges: r.edges, units, scale, entities: r.counts, skipped: r.skipped, notes };
+    return { edges: r.edges, units, scale, entities: r.counts, skipped: r.skipped, notes, dimensions: r.dimensions };
   }
 
   /* ------------------------------------------------------------ geometry */
@@ -486,6 +561,22 @@
     }
   }
 
+  function compareDimensions(dwg, issues) {
+    let unread = 0;
+    const scaled = new Map(), n = dwg.dimensions.length;
+    for (const d of dwg.dimensions) {
+      const got = compareText(d, dwg.units), add = (kind, message) => issues.push({ kind, message, x: d.x, y: d.y });
+      if (got === "unread") unread++;
+      else if (got === "blank") add("dimension-blank", `A dimension ${at(d.x, d.y)} shows no number; ${short(d.length, 2)} ${dwg.units} is drawn there. Whoever reads the drawing has to work it out or guess.`);
+      else if (got !== "same") add("dimension-text", `A dimension ${at(d.x, d.y)} says ${got[0]}, but ${got[1]} ${dwg.units} is drawn there: the machine follows the drawing, not the number.`);
+      else if ((d.text === "" || d.text.includes("<>")) && Math.abs(d.factor - 1) > 1e-6 && !inOtherUnits(d.factor, dwg.scale)) scaled.set(d.factor, [...(scaled.get(d.factor) || []), d]);
+    }
+    for (const [factor, ds] of scaled)
+      issues.push({ kind: "dimension-scale", message: `${ds.length} dimension${ds.length > 1 ? "s show" : " shows"} ${short(factor, 6)} x the length that is drawn: the drawing isn't at full size and would be cut as drawn, unless this is an enlarged detail.`, x: ds[0].x, y: ds[0].y });
+    const s = n > 1 ? "s" : "";
+    return (unread ? `${n} dimension${s} found, ${n - unread} compared with the drawing, ${unread} with a text that isn't a plain number` : `${n} dimension${s} compared with the drawing`) + "; none of them is cut.";
+  }
+
   /* ------------------------------------------------------------ the check */
   function check(dwg, opts = {}) {
     const s = Object.assign({ thickness: 2, material: "mild-steel", feed: null, pierce: 0.5, rapid: 20000, holeFactor: 1, webFactor: 1, tol: 0.01 }, opts);
@@ -496,6 +587,8 @@
     const E = dwg.edges;
     for (const [reason, n] of Object.entries(dwg.skipped))
       issues.push({ kind: "unsupported", message: `${n} ${reason} ${n === 1 ? "entity" : "entities"} ignored: the check only follows lines, arcs, circles, polylines, ellipses and splines.`, x: NaN, y: NaN });
+    const notes = [...dwg.notes];
+    if (dwg.dimensions.length) notes.push(compareDimensions(dwg, issues));
     const nodes = new Nodes(tol), ends = E.map((e) => [nodes.id(e.x0, e.y0), nodes.id(e.x1, e.y1)]), active = [];
     const seen = new Map(), copied = new Map();
     const twice = (source, x, y, L) => `${source} ${at(x, y)} is drawn twice (${f3(L)} mm); the copy was ignored, but a CAM program would cut it twice.`;
@@ -668,9 +761,9 @@
     for (const c of contours) cut += c.length;
     const time = { cutting: cut / feed * 60, piercing: contours.length * s.pierce, travel: travel / s.rapid * 60 };
     time.total = time.cutting + time.piercing + time.travel;
-    const rank = { unsupported: 0, open: 1, crossing: 2, duplicate: 3, overlap: 4, junction: 5, "small-hole": 6, "narrow-web": 7, "zero-length": 8 };
+    const rank = { unsupported: 0, "dimension-scale": 1, "dimension-text": 2, "dimension-blank": 3, open: 4, crossing: 5, duplicate: 6, overlap: 7, junction: 8, "small-hole": 9, "narrow-web": 10, "zero-length": 11 };
     issues.sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9));
-    return { units: dwg.units, entities: dwg.entities, skipped: dwg.skipped, notes: dwg.notes, bbox, cutLength: cut, contours, parts, issues, order, travel, feed, time, pierces: contours.length };
+    return { units: dwg.units, entities: dwg.entities, skipped: dwg.skipped, notes, bbox, cutLength: cut, contours, parts, issues, order, travel, feed, time, pierces: contours.length };
   }
 
   const api = { readDxf, check, feedFor, FEEDS };
@@ -680,7 +773,7 @@
   /* ------------------------------------------------------------ the widget */
   if (typeof document === "undefined" || !root.Calc) return;
   const { el, fmt, numberField, selectField, results } = root.Calc;
-  const SAMPLES = [["bracket-draft", "Draft bracket"], ["bracket", "Fixed bracket"], ["cover", "Cover plate: spline, ellipse, blocks"]];
+  const SAMPLES = [["bracket-draft", "Draft bracket"], ["bracket", "Fixed bracket"], ["cover", "Cover plate: spline, ellipse, blocks"], ["numbers", "Drilled plate: a wrong number and a missing one"]];
 
   root.Calc.mount("dxf", (box) => {
     const file = el("input", { type: "file", accept: ".dxf,image/vnd.dxf,application/dxf", id: "dxf-file" });
@@ -756,7 +849,12 @@
       const ink = css.getPropertyValue("--ink").trim() || "#16181d", paper = css.getPropertyValue("--paper").trim() || "#fff";
       const blue = css.getPropertyValue("--c3").trim() || "#2f6db5", accent = css.getPropertyValue("--accent").trim() || "#c2410c";
       ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
-      const [x0, y0, x1, y1] = rep.bbox, pad = 36, sc = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9), (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
+      const cb = rep.bbox, mx = 0.4 * (cb[2] - cb[0]), my = 0.8 * (cb[3] - cb[1]);
+      let [x0, y0, x1, y1] = cb;
+      // the numbers stand beside the part: make room for them, but not for one that is far away
+      const beside = dwg.dimensions.filter((d) => d.x >= cb[0] - mx && d.x <= cb[2] + mx && d.y >= cb[1] - my && d.y <= cb[3] + my);
+      for (const d of beside) { x0 = Math.min(x0, d.x); x1 = Math.max(x1, d.x); y0 = Math.min(y0, d.y); y1 = Math.max(y1, d.y); }
+      const pad = 36, sc = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9), (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
       const ox = (W - sc * (x1 - x0)) / 2, oy = (H - sc * (y1 - y0)) / 2;
       const X = (x) => ox + sc * (x - x0), Y = (y) => H - oy - sc * (y - y0);
       const path = (c) => { ctx.beginPath(); c.poly.forEach(([x, y], k) => (k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); if (c.closed) ctx.closePath(); };
@@ -775,7 +873,7 @@
       }
       if (showOrder.checked) {
         ctx.setLineDash([4, 4]); ctx.strokeStyle = "#8a94a0"; ctx.lineWidth = 1;
-        let px = x0, py = y0;
+        let px = cb[0], py = cb[1];
         rep.order.forEach((k, n) => {
           const c = rep.contours[k], [x, y] = c.poly[0];
           ctx.beginPath(); ctx.moveTo(X(px), Y(py)); ctx.lineTo(X(x), Y(y)); ctx.stroke();
@@ -785,6 +883,11 @@
           [px, py] = c.closed ? c.poly[0] : c.poly[c.poly.length - 1];
         });
         ctx.setLineDash([]);
+      }
+      if (beside.length <= 80) {
+        ctx.save(); ctx.fillStyle = ink; ctx.font = "20px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (const d of beside) ctx.fillText(cleanText(d.text.trim() === "" && d.text !== "" ? "" : (d.text || "<>").replace("<>", short(d.length * d.factor, 2))).slice(0, 24), X(d.x), Y(d.y));
+        ctx.restore();
       }
       ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.fillStyle = accent; ctx.font = "700 19px system-ui, sans-serif";
       rep.issues.forEach((i, n) => {

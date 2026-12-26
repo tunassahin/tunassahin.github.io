@@ -62,7 +62,7 @@
 <script>
 (() => {
   const RATES = {"materials": {"mild-steel": {"name": "Mild steel", "density": 7850, "eur_per_kg": 1.6}, "stainless": {"name": "Stainless", "density": 7900, "eur_per_kg": 4.5}, "aluminium": {"name": "Aluminium", "density": 2700, "eur_per_kg": 5.0}}, "thicknesses": [1, 2, 3, 5], "machine_eur_h": 90, "setup_eur": 15, "margin_mm": 5, "markup": 0.25};
-  const STOPS = new Set(["open", "crossing", "junction"]), MAX_BYTES = 3e6;
+  const STOPS = new Set(["open", "crossing", "junction", "dimension-scale", "dimension-text"]), MAX_BYTES = 3e6;
   const cents = (x) => Math.floor(x * 100 + 0.5) / 100;
   // the same sum as price() in demo/pricing.py
   function price(width, height, seconds, material, thickness, quantity) {

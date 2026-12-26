@@ -3,7 +3,7 @@ layout: project
 permalink: /projects/dxf-check/
 title: dxf-check
 tag: Laser & CNC · geometry · Python
-description: "Will this DXF cut? It finds open outlines, lines drawn twice, holes too small for the sheet and webs too narrow before the laser does, and estimates the cutting time. You can check your own file here; it never leaves your browser."
+description: "Will this DXF cut? It finds open outlines, lines drawn twice, holes too small for the sheet, webs too narrow and numbers that don't match the drawing before the laser does, and estimates the cutting time. You can check your own file here; it never leaves your browser."
 image: /assets/covers/dxf-check.jpg
 repo: dxf-check
 calc: dxf
@@ -11,11 +11,11 @@ facts:
   - label: Reads
     value: "lines, arcs, polylines, splines, ellipses, blocks"
   - label: Finds
-    value: "9 kinds of issue"
+    value: "12 kinds of issue"
   - label: Geometry
     value: "arcs exact, curves to 0.001 mm"
   - label: Tests
-    value: "83, in CI"
+    value: "148, in CI"
 ---
 
 ## The problem
@@ -24,13 +24,15 @@ A DXF that opens fine in a viewer can still be wrong for the machine. A slot wit
 
 ## Method
 
-The reader is written from the DXF reference and has no dependencies. It takes LINE, ARC, CIRCLE, LWPOLYLINE with bulges, the older 2D POLYLINE, ELLIPSE and SPLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. Text, hatches, dimensions and paper space are listed in the report and left out. A block is a drawing inside the drawing. Each insert is exploded with its turn, mirror and scale, in rows and columns, and inside other blocks. If the scale is different in x and y, circles turn into ellipses.
+The reader is written from the DXF reference and has no dependencies. It takes LINE, ARC, CIRCLE, LWPOLYLINE with bulges, the older 2D POLYLINE, ELLIPSE and SPLINE, from model space, in any of the common units. Arcs written with a flipped extrusion are mirrored back. Text, hatches and paper space are listed in the report and left out. A block is a drawing inside the drawing. Each insert is exploded with its turn, mirror and scale, in rows and columns, and inside other blocks. If the scale is different in x and y, circles turn into ellipses.
 
 A cutting head follows lines and arcs, so splines and ellipses have to become arcs. They are cut into Bézier pieces, and each piece is replaced by two arcs that share a tangent. Pieces are halved until the arcs are within 0.001 mm of the curve. The outline has no kinks, and a circle that was exported as a spline becomes one circle again.
 
 Edge ends within 0.01 mm become one node, and contours are traced through nodes where exactly two edges meet. Zero-length edges and exact duplicates are set aside and reported, and partial overlaps are measured. Closed contours are then sorted into parts and holes by how deep they are nested, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
 
 A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb and you can change them.
+
+The machine follows the lines, and people read the numbers. In a DXF the two can part: somebody types 50 over a length that is drawn 60, leaves a number out, or uses a dimension style that multiplies every length. So each linear, radius and diameter dimension is compared with what is drawn there. A text such as "see note" is counted and left alone. It ran on 43 public test drawings with 497 dimensions. 477 of them could be compared with ezdxf, an independent library, and the lengths agree; where the two points lie at different heights, the flat length counts. One number was wrong: 5.35, where 53.5 mm is drawn.
 
 Holes are cut before the outline around them, then the head moves to the nearest pierce point. The time is cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
 
@@ -45,7 +47,7 @@ Lengths, areas and bounding boxes are exact for lines and arcs, and within that 
 
 ## Try it
 
-Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, or to a cover plate drawn with a spline, an ellipse and blocks, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 500 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, splines, ellipses, nested blocks, other units) and checks they agree on every length, area, issue and the cutting order.
+Drop a DXF below, or start with the example: a 160 × 90 mm bracket in its first draft, with four mistakes in it. Switch to the fixed version, to a cover plate drawn with a spline, an ellipse and blocks, or to a drilled plate with a wrong number on it, change the sheet, or turn on the cutting order. The JavaScript is a port of the Python tool, and a script in this site's repository runs both on 500 random drawings (outlines, holes, slots with gaps, crossing outlines, duplicates, splines, ellipses, nested blocks, dimensions, other units) and checks they agree on every length, area, issue and the cutting order.
 
 <div class="calc" data-calc="dxf"><p>The check needs JavaScript. <code>dxfcheck part.dxf -t 3</code> gives the same report.</p></div>
 
