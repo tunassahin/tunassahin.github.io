@@ -64,7 +64,7 @@
       else {
         let parts = symbol(m[2]);
         if (m[2] === "in" && /^\s*(?:[.,;)]|$)/.test(text.slice(stop))) parts = [PLAIN.inch];
-        if (parts === null) break;
+        if (parts === null || (m[3] && Math.abs(parseFloat(m[3])) > 20)) break;      // no unit has a power above 20
         parts.forEach((p, k) => {
           const power = (m[3] && k === parts.length - 1 ? parseFloat(m[3]) : 1) * powerNext;
           last = times([1, NONE], p, below ? -power : power);
@@ -141,10 +141,10 @@
       const m = NUMBER.exec(text);
       if (!m) break;
       let read = values(m[1], m[2], m[3] || m[4]), stop = m.index + m[0].length;
-      const under = text.slice(stop).match(/^\s?\/\s?(\d+(?:\.\d+)?)(?![\w.])/);
+      const under = text.slice(stop, stop + 400).match(/^\s?\/\s?(\d+(?:\.\d+)?)(?![\w.])/);
       if (under && parseFloat(under[1])) { read = read.map((v) => v / parseFloat(under[1])); stop += under[0].length; }
       const [unit, end] = readUnit(text.slice(stop));
-      out.push({ values: read, unit, hedged: HEDGE.test(text.slice(0, m.index)), start: m.index, end: stop + end });
+      out.push({ values: read, unit, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), start: m.index, end: stop + end });
       at = stop + end;
     }
     for (let i = out.length - 2; i >= 0; i--) if (out[i].unit === null && out[i + 1].unit && JOIN.test(text.slice(out[i].end, out[i + 1].start))) out[i].unit = out[i + 1].unit;

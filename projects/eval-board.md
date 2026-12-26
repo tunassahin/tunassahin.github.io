@@ -64,9 +64,15 @@ Members see only their own tasks. Reviewers and owners see all of them with the 
   <figcaption>A task waiting for review. The calculation reproduces the answer, so the reviewer can focus on the prompt.</figcaption>
 </figure>
 
+## Trying to break it
+
+In December I went through the service as an attacker would, on my own copy. The worst hole was in a team's name. It was printed inside a small script on the team page, so a name with the right quotes in it ran as code in the browser of any member who pressed "Leave". The name is plain text now, and the browser is told to accept scripts only from the site's own file.
+
+The rest was smaller. Nothing slowed down password guessing, the login answered faster when an address had no account, and a request could be any size. All of it is fixed, with a test for each. The [README](https://github.com/tunassahin/eval-board#security) has the list and what is still missing.
+
 ## Engineering notes
 
-CI runs all 89 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
+CI runs all 103 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
 
 Teams and task review were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
 

@@ -69,6 +69,8 @@
       const words = [];
       for (const mm of s.matchAll(/([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) words.push([mm[1].toUpperCase(), parseFloat(mm[2])]);
       if (!words.length) return;
+      const broken = words.find(([L, v]) => L !== "N" && !(Math.abs(v) <= 1e7));        // 10 km: damage, not a number
+      if (broken) { prog.issues.push({ kind: "number", line: lineno, message: `The number after ${broken[0]} is too large to be real; line skipped.` }); return; }
       let w = {};
       const gs = [], ms = [];
       for (const [L, v] of words) { if (L === "G") gs.push(v); else if (L === "M") ms.push(Math.trunc(v)); else if (L !== "N") w[L] = v; }
@@ -199,7 +201,7 @@
 
   function chords(m, tol) {
     const [cx, cy] = m.center, r = Math.hypot(m.start[0] - cx, m.start[1] - cy), th = sweep(m);
-    const n = tol >= r ? Math.max(1, Math.ceil(Math.abs(th) / (Math.PI / 2))) : Math.max(1, Math.ceil(Math.abs(th) / (2 * Math.acos(1 - tol / r))));
+    const n = tol >= r ? Math.max(1, Math.ceil(Math.abs(th) / (Math.PI / 2))) : Math.min(3000, Math.max(1, Math.ceil(Math.abs(th) / (2 * Math.acos(1 - tol / r)))));
     const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), z0 = m.start[2], z1 = m.end[2];
     const pts = [];
     for (let k = 1; k <= n; k++) {

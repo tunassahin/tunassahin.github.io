@@ -6,6 +6,11 @@
 
   /* Triangles as a flat Float64Array [x0,y0,z0, x1,y1,z1, x2,y2,z2, ...] in mm. */
   function readStl(buf) {
+    const T = triangles(buf);
+    if (!T.every((v) => Math.abs(v) <= 1e6)) throw new Error("This STL file is damaged: a coordinate is not a usable number.");
+    return T;
+  }
+  function triangles(buf) {
     const bytes = new Uint8Array(buf);
     if (bytes.length >= 84) {
       const dv = new DataView(buf), n = dv.getUint32(80, true);
