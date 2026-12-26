@@ -32,3 +32,7 @@
 <meta name="twitter:title" content="{{ seo_title | escape }}">
 <meta name="twitter:description" content="{{ seo_desc | escape }}">
 <meta name="twitter:image" content="{{ seo_image }}">
+{%- comment -%} Counts visits without cookies; the numbers are private. Not on the app's own pages. {%- endcomment -%}
+{%- unless page.url contains "/pratica" %}{% if site.goatcounter and site.goatcounter != "" %}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="/assets/js/count.js"></script>
+{%- endif %}{% endunless %}

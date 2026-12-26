@@ -18,6 +18,8 @@ defaults:
 # Paste the App Store link here once MechCalc is approved; the badge and
 # "available on the App Store" wording then appear across the site.
 appstore_url: ""
+# Visitor counter: the account name at goatcounter.com. Empty means that nothing is counted.
+goatcounter: ""
 exclude:
   - README.md
   - LICENSE
