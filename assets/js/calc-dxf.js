@@ -2,7 +2,8 @@
    The file is read in the browser and never uploaded. tools/check_calculators.py compares the two. */
 (function (root) {
   "use strict";
-  const TAU = 2 * Math.PI, CHORD_TOL = 0.01;
+  const TAU = 2 * Math.PI, CHORD_TOL = 0.01, MAX_COORD = 1e8;
+  const FAR = "Damaged file: some of the coordinates are more than 100 km away.";
   const UNITS = { 1: ["inch", 25.4], 2: ["foot", 304.8], 4: ["mm", 1.0], 5: ["cm", 10.0], 6: ["m", 1000.0] };
   // 1.5 kW fibre laser, low end of published vendor cut charts: [thickness mm, m/min]
   const FEEDS = {
@@ -123,6 +124,8 @@
     return [e, f];
   }
   function fit(pieces, source) {
+    // too far out, a double can't hold 0.001 mm any more and the halving below would fill the memory
+    if (pieces.some((p) => p.some(([x, y, w]) => !(Math.abs(x) <= MAX_COORD * w && Math.abs(y) <= MAX_COORD * w)))) throw new Error(FAR);
     const out = [], todo = pieces.map((p) => [p, 0]).reverse();
     while (todo.length) {
       const [piece, depth] = todo.pop(), edges = biarc(piece, source);
@@ -178,7 +181,7 @@
         else if (section === "ENTITIES" || section === "BLOCKS") { cur = [val, []]; found[section].push(cur); }
         continue;
       }
-      if (section === "HEADER") { if (code === 9) v = val; else if (v === "$INSUNITS" && code === 70) insunits = parseInt(val, 10); }
+      if (section === "HEADER") { if (code === 9) v = val; else if (v === "$INSUNITS" && code === 70) insunits = Math.trunc(num(val)); }
       else if (cur) cur[1].push([code, val]);
     }
     const blocks = new Map();
@@ -190,7 +193,12 @@
     }
     return [found.ENTITIES, blocks, insunits];
   }
-  function get(tags, code, def = 0) { for (const [c, v] of tags) if (c === code) return parseFloat(v); return def; }
+  function num(v) {                                // parseFloat would read "1,5" as 1
+    const x = v === "" ? NaN : Number(v);
+    if (!Number.isFinite(x)) throw new Error(`Damaged file: '${v.slice(0, 20)}' where a number should be.`);
+    return x;
+  }
+  function get(tags, code, def = 0) { for (const [c, v] of tags) if (c === code) return num(v); return def; }
   function textOf(tags, code) { for (const [c, v] of tags) if (c === code) return v; return ""; }
   const int = (tags, code, def = 0) => Math.trunc(get(tags, code, def));
 
@@ -232,16 +240,16 @@
         if (kind === "ARC") {
           const d0 = get(tags, 50), d1 = get(tags, 51);
           let swd = pymod(d1 - d0, 360.0); if (swd === 0) swd = 360.0;
-          a0 = d0 * Math.PI / 180; sw = swd * Math.PI / 180;
+          a0 = pymod(d0, 360.0) * Math.PI / 180; sw = swd * Math.PI / 180;
         }
         const r = get(tags, 40);
         this.addCurve(conic(compose(m, [r, 0, 0, r, get(tags, 10), get(tags, 20)]), a0, sw, kind));
       } else if (kind === "LWPOLYLINE") {
         const pts = [];
         for (const [c, v] of tags) {
-          if (c === 10) pts.push([parseFloat(v), 0, 0]);
-          else if (c === 20 && pts.length) pts[pts.length - 1][1] = parseFloat(v);
-          else if (c === 42 && pts.length) pts[pts.length - 1][2] = parseFloat(v);
+          if (c === 10) pts.push([num(v), 0, 0]);
+          else if (c === 20 && pts.length) pts[pts.length - 1][1] = num(v);
+          else if (c === 42 && pts.length) pts[pts.length - 1][2] = num(v);
         }
         this.polyline(pts, !!(int(tags, 70) & 1), m, kind);
       } else this.polyline(verts.filter((p) => !(p[3] & 16)), !!(int(tags, 70) & 1), m, kind);
@@ -260,13 +268,14 @@
       this.count("ELLIPSE");
       const t0 = get(tags, 41, 0), t1 = get(tags, 42, TAU), k = below ? -ratio : ratio;
       let sw = pymod(t1 - t0, TAU); if (sw < 1e-5) sw = TAU;
-      this.addCurve(conic(compose(m, [ux, uy, -uy * k, ux * k, get(tags, 10), get(tags, 20)]), t0, sw, "ELLIPSE"));
+      this.addCurve(conic(compose(m, [ux, uy, -uy * k, ux * k, get(tags, 10), get(tags, 20)]), pymod(t0, TAU), sw, "ELLIPSE"));
     }
     spline(tags, m) {
       const pts = [], knots = [], weights = [];
       let z0 = Infinity, z1 = -Infinity;
       for (const [c, s] of tags) {
-        const v = parseFloat(s);
+        if (c !== 10 && c !== 20 && c !== 30 && c !== 40 && c !== 41) continue;
+        const v = num(s);
         if (c === 10) pts.push([v, 0]);
         else if (c === 20 && pts.length) pts[pts.length - 1][1] = v;
         else if (c === 30) { z0 = Math.min(z0, v); z1 = Math.max(z1, v); }
@@ -311,6 +320,7 @@
     else notes.push(insunits === null || insunits === 0 ? "The file doesn't say which units it uses ($INSUNITS); millimetres assumed." : `Unusual units code $INSUNITS = ${insunits}; millimetres assumed.`);
     const r = new Reader(blocks);
     r.walk(ents, [scale, 0, 0, scale, 0, 0]);
+    if (r.edges.some((e) => [e.x0, e.y0, e.x1, e.y1, edgeLength(e) / 10].some((v) => !(Math.abs(v) <= MAX_COORD)))) throw new Error(FAR);
     return { edges: r.edges, units, scale, entities: r.counts, skipped: r.skipped, notes };
   }
 
@@ -323,7 +333,7 @@
   }
   function arcSteps(r, sweep) {
     const c = r > 0 ? 1 - CHORD_TOL / r : -1, dth = 2 * Math.acos(Math.max(-1, Math.min(1, c)));
-    return Math.max(1, Math.ceil(Math.abs(sweep) / dth - 1e-9));
+    return dth > 0 ? Math.max(1, Math.ceil(Math.abs(sweep) / dth - 1e-9)) : 1;
   }
   function points(e, rev) {
     if (e.kind === "line") return [start(e, rev)];

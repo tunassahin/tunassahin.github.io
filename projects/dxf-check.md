@@ -15,7 +15,7 @@ facts:
   - label: Geometry
     value: "arcs exact, curves to 0.001 mm"
   - label: Tests
-    value: "71, in CI"
+    value: "83, in CI"
 ---
 
 ## The problem

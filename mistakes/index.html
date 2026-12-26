@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>One number could freeze dxf-check <time datetime="2026-12-26">26 Dec 2026</time></h2>
+      <p>I gave my DXF checker thousands of files with random damage. A few of them crashed it, and a few never finished: one huge number in a curve was enough to fill the memory. A program that opens other people's files has to expect that. Now it says that the file is damaged. The fix is in the browser version and on GitHub; the packaged version gets it with 1.4.1. <a href="/projects/dxf-check/">The checker →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>1.47 mm was 1.44 mm <time datetime="2026-12-26">26 Dec 2026</time></h2>
       <p>My heat-sink study said that the best gap between the fins is 1.47 mm. I had read the top of the curve off a few widely spaced points, and that put it up to 2 % too wide. The curve is so flat there that the heat is almost the same. The study, the blog post and the web app are corrected. <a href="/projects/heat-sink-cfd/">The new table →</a></p>
       </div>
