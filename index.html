@@ -22,7 +22,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
     <div>
       <p class="eyebrow">Developer · AI evaluation · Turin&nbsp;⇄&nbsp;Antalya</p>
       <h1>I'm a developer. I&nbsp;build tests that <em>catch wrong engineering answers from AI.</em></h1>
-      <p class="lede">I also write and review the engineering problems that AI models are trained and tested on. I come from a workshop, where a wrong number means a scrapped part. In Turin I study mechanical engineering at Politecnico and business management at Università di Torino.</p>
+      <p class="lede">I also write and review the engineering problems that AI models are trained and tested on. I come from a workshop, where a wrong number means a scrapped part.</p>
       <div class="cta">
         <a class="btn primary" href="#work">See projects →</a>
         <a class="btn" href="#play">Play against an AI</a>
@@ -38,9 +38,9 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>3</b><span>AI-training platforms</span></div>
-      <div class="stat"><b>23</b><span>open-source engineering projects</span></div>
+      <div class="stat"><b>6</b><span>AI models tested on my beam drawings</span></div>
+      <div class="stat"><b data-project-count>23</b><span>open-source engineering projects</span></div>
       <div class="stat"><b>1.7 %</b><span>max. CFD error vs. the Ghia benchmark (% of lid speed)</span></div>
-      <div class="stat"><b>1</b><span>native iPhone app</span></div>
     </div>
   </div>
   </div>
@@ -253,7 +253,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
             <div class="thumb"><img src="/assets/covers/dxf-check.jpg" alt="" width="1280" height="720" loading="lazy"></div>
             <div class="top"><h3>dxf-check</h3><span class="tag">Manufacturing</span></div>
             <p>Checks a DXF before laser or CNC cutting: open outlines, duplicates, small holes, narrow webs, cutting order and time. Try it with your own file.</p>
-            <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>works in Claude</span><span>64 tests</span></div>
+            <div class="chips"><span class="live">try it</span><span>DXF parser</span><span>works in Claude</span><span>71 tests</span></div>
           </a>
           <a class="card" href="/projects/tolerance-stack/" data-cats="design structures">
             <div class="thumb"><img src="/assets/covers/tolerance-stack.jpg" alt="" width="1280" height="720" loading="lazy"></div>
@@ -303,7 +303,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
       <div>
         <div>
           <h2>I started in a workshop.</h2>
-          <p class="sec-intro" style="margin-bottom:14px">I grew up in Antalya with robotics competitions and our family workshop. Now I study in Turin and work on engineering problems for AI training.</p>
+          <p class="sec-intro" style="margin-bottom:14px">I grew up in Antalya with robotics competitions and our family workshop. Now I live in Turin and test AI models on engineering problems.</p>
           <a class="more" href="/about/">Experience, education and toolbox →</a><br>
           <a class="more" href="/fun/" style="margin-top:8px">Off the clock: gold charts, a rolling car and a clarinet →</a>
         </div>
@@ -390,6 +390,7 @@ description: "Developer in Turin. I build open tests that catch wrong engineerin
     var cards = Array.prototype.slice.call(document.querySelectorAll(".projects .card"));
     var status = document.querySelector(".filter-status");
     bar.hidden = false;
+    document.querySelector("[data-project-count]").textContent = cards.length;   // so that the number above never goes stale
     // on phones the list starts with six projects; the button and any filter show the rest
     var list = document.querySelector(".projects"), more = document.querySelector(".more-btn");
     list.classList.add("short"); more.hidden = false; more.textContent = "Show all " + cards.length + " projects";
