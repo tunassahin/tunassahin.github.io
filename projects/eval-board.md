@@ -72,17 +72,17 @@ The rest was smaller. Nothing slowed down password guessing, the login answered 
 
 ## Engineering notes
 
-CI runs all 103 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
+CI runs all 108 tests on SQLite and on PostgreSQL 16, then builds the Docker image and checks that it starts and serves the leaderboard.
 
 Teams and task review were added as new tables only, so the running database picked them up on deploy. Before the deploy, the new version was started on a database created and filled by the previous version, to check that the old data and the new features both worked. A test pins the columns of the existing tables, so a later change can't silently break the live database.
 
 It runs in Docker on Render's free tier, with a PostgreSQL database on Neon. The free server sleeps after 15 minutes, so the first visit takes about a minute.
 
 <figure>
-  <img src="/assets/projects/eval-board-leaderboard.jpg" alt="Public leaderboard with two synthetic baselines" width="1280" height="780" loading="lazy">
-  <figcaption>The public leaderboard. Both rows are synthetic baselines, labelled as such: the reference answers (100 %) and an image-blind run (gap +100 pp).</figcaption>
+  <img src="/assets/projects/eval-board-leaderboard.jpg" alt="The leaderboard of SketchBench hard with six models, from Gemma 4 31B with 100 % to Gemini 3.5 Flash-Lite with 78.1 %" width="1200" height="990" loading="lazy">
+  <figcaption>Six real models on 160 beam drawings. A click on a model opens its report, and every task there links to its drawing. The other board, Engineering Mechanics v1, still has only two baselines, labelled as synthetic.</figcaption>
 </figure>
 
 ## Not there yet
 
-There is no email verification and no password reset. Tasks can only be written in the browser, not imported from a script. And the leaderboard still needs real models, which will come from the runner in [engineering-ai-evals](/projects/engineering-ai-evals/).
+There is no email verification and no password reset. Tasks can only be written in the browser, not imported from a script. The six models on the board are runs I recorded with [engineering-ai-evals](/projects/engineering-ai-evals/); nobody else has submitted one yet.
