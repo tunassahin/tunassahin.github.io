@@ -19,7 +19,7 @@ defaults:
 # "available on the App Store" wording then appear across the site.
 appstore_url: ""
 # Visitor counter: the account name at goatcounter.com. Empty means that nothing is counted.
-goatcounter: ""
+goatcounter: "tunasahin"
 exclude:
   - README.md
   - LICENSE
