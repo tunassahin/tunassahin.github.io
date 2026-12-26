@@ -11,6 +11,7 @@
   function instance(jobs, due = null, names = null, machineNames = null) {
     if (!jobs.length || jobs.some((o) => !o.length)) throw new Error("every job needs at least one operation");
     for (const o of jobs) for (const [m, p] of o) if (m < 0 || p < 0) throw new Error("machines and times must be non-negative");
+    for (const o of jobs) for (const [m, p] of o) if (!(m < 10000 && p <= 1e9)) throw new Error("a machine or a time is too large to be real");
     if (due && due.length !== jobs.length) throw new Error("one due date per job");
     const nMachines = 1 + Math.max(...jobs.flatMap((o) => o.map((x) => x[0])));
     const ops = [];

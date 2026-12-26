@@ -16,7 +16,7 @@ facts:
   - label: Worst gap
     value: "1.4 % above optimal"
   - label: Tests
-    value: "169, in CI"
+    value: "179, in CI"
 ---
 
 ## The problem
