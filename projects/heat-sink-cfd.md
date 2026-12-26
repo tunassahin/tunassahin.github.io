@@ -9,9 +9,9 @@ repo: heat-sink-cfd
 post: /blog/2026/12/heat-sink-fin-spacing/
 facts:
   - label: Optimum at 20 Pa
-    value: "1.47 mm gap"
+    value: "1.44 mm gap"
   - label: vs. scaling law
-    value: "~12 % wider"
+    value: "11 % wider"
   - label: Heat lost with estimate
     value: "under 3 %"
   - label: f·Re check
@@ -44,16 +44,16 @@ For a 50 × 50 mm heat sink with fins at 340 K and air at 300 K:
 
 | Fan Δp | Optimum gap (CFD) | Scaling estimate | Fins across 50 mm | Heat lost with the estimate |
 |---|---|---|---|---|
-| 5 Pa | **2.06 mm** | 1.83 mm | 24 | 2.6 % |
-| 10 Pa | **1.73 mm** | 1.54 mm | 29 | 2.8 % |
-| 20 Pa | **1.47 mm** | 1.30 mm | 34 | 2.7 % |
+| 5 Pa | **2.04 mm** | 1.83 mm | 24 | 2.6 % |
+| 10 Pa | **1.72 mm** | 1.54 mm | 29 | 2.6 % |
+| 20 Pa | **1.44 mm** | 1.30 mm | 35 | 2.6 % |
 
 <figure class="wide">
   <img src="/assets/projects/heat-sink-study.png" alt="Heat removed versus fin gap for three fan pressures, with the CFD optimum and the scaling estimate; validation of friction and Nusselt number" width="1320" height="528" loading="lazy">
   <figcaption>Left: heat removed vs. fin gap for three fan pressures, with the CFD optimum (●) and the Bejan &amp; Sciubba estimate. Right: local friction and Nusselt number converge to the exact fully developed values.</figcaption>
 </figure>
 
-The CFD optimum is about 12 % wider than the classic scaling estimate. But the curve is flat near the peak, so using the estimate costs less than 3 % of the heat. So the estimate is a good place to start.
+The CFD optimum is 11 % wider than the classic scaling estimate. But the curve is flat near the peak, so using the estimate costs less than 3 % of the heat. So the estimate is a good place to start.
 
 ## Limits
 

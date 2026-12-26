@@ -1,7 +1,7 @@
 ---
 image: /assets/covers/heat-sink-cfd.jpg
 title: "How far apart should heat-sink fins be?"
-description: "For a given fan pressure there is one best gap between the fins. The textbook estimate comes out about 12 % too narrow, and still loses less than 3 % of the heat."
+description: "For a given fan pressure there is one best gap between the fins. The textbook estimate comes out about 10 % too narrow, and still loses less than 3 % of the heat."
 tags: [CFD, heat transfer, design]
 ---
 
@@ -31,18 +31,20 @@ For a 50 × 50 mm heat sink with fins at 340 K and air entering at 300 K:
 
 | Fan pressure | Best fin gap | Fins across 50 mm |
 |---|---|---|
-| 5 Pa | 2.06 mm | 24 |
-| 10 Pa | 1.73 mm | 29 |
-| 20 Pa | 1.47 mm | 34 |
+| 5 Pa | 2.04 mm | 24 |
+| 10 Pa | 1.72 mm | 29 |
+| 20 Pa | 1.44 mm | 35 |
 
 A stronger fan pushes the optimum to tighter gaps, because it can afford to drive air through narrower channels.
 
 ## How good is the back-of-the-envelope answer?
 
-There is a well-known scaling estimate for this problem (Bejan & Sciubba, 1992). The CFD optimum is about **12 % wider** than the estimate. That sounds like a lot, but the curve is flat near its peak, so a heat sink built with the estimated gap loses **under 3 %** of the heat.
+There is a well-known scaling estimate for this problem (Bejan & Sciubba, 1992). The CFD optimum is **11 % wider** than the estimate. That sounds like a lot, but the curve is flat near its peak, so a heat sink built with the estimated gap loses **under 3 %** of the heat.
 
 So the quick formula is a good place to start. The simulation adds two things: how much you lose by using it, and that you should go a little wider if you can.
 
 ## What this model leaves out
 
 The fins here conduct perfectly (efficiency 1) and have zero thickness, and the fan delivers a fixed pressure instead of following a fan curve. I want to add those three next, and each one will move the optimum. The code, the tests and the figure are on [GitHub](https://github.com/tunassahin/heat-sink-cfd).
+
+**Correction, 26 December 2026.** The table used to say 2.06, 1.73 and 1.47 mm, and the text said 12 %. I had looked for the peak with one curve through widely spaced points, and it came out up to 2 % too wide. The program now looks again with finer steps around the best point.
