@@ -173,7 +173,7 @@ For the missing dimension it is, but not the way I expected. From the drawing, F
 | GPT-6 Luna | 31, 38, 33 | 37, 37, 39 |
 | Gemini 3.5 Flash-Lite | 32, 28, 33 | 37, 39, 38 |
 
-One question mark, and all eight of those beams came out right. Over all runs, the gap put a load in the wrong place 46 times in 360 drawings, and once in 360 with the mark. The models can read the drawing and they can work out the missing length. They just don't notice that a number is missing.
+One question mark, and all eight of those beams came out right. Over all runs, the gap put a load in the wrong place 46 times in 360 drawings, and once in 360 with the mark. The models can read the drawing and they can work out the missing length. With an empty gap, though, the small ones sometimes don't notice that a number is missing. In 44 of those 46 replies the gap is never mentioned, while other replies do point it out.
 
 The replies and the answers that needed a closer look are in the [notes](https://github.com/tunassahin/engineering-ai-evals/blob/main/results/NOTES-kaggle.md).
 
