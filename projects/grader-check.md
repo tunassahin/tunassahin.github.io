@@ -61,7 +61,7 @@ The percentages are shares of my list, in which every way of writing counts the 
 
 It takes the number together with its unit, converts both, and compares. It has three verdicts: right, wrong with a reason, and unclear. "42 or 85" and "less than 42" go to a person.
 
-It is [on PyPI](https://pypi.org/project/grader-check/). You can use it on its own, or as a scorer in [Inspect AI](https://inspect.aisi.org.uk), the evaluation tool of the UK's AI Security Institute. There it can also mark a finished run again without asking the model a second time.
+It is [on PyPI](https://pypi.org/project/grader-check/). You can use it on its own, or as a scorer in [Inspect AI](https://inspect.aisi.org.uk), the evaluation tool of the UK's AI Security Institute. Since 27 December 2026 it is [in their list of extensions](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7615). There it can also mark a finished run again without asking the model a second time.
 
 ```bash
 pip install "grader-check[inspect]"
