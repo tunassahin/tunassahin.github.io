@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>My grader didn't know mcg <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p>I gave my answer grader a few doses. It marked 5000 mcg wrong for 5 mg, because it only knew the spelling µg. Worse, it accepted 5 mEq/L for 5 mmol/L: it didn't know the unit, so it took the reply for a bare number. Those two are equal for potassium and not for calcium. Now it knows the common units of medicine, and a unit with a slash that it can't read goes to a person. Version 0.2.0 on PyPI still has the mistake. <a href="/projects/grader-check/">The grader →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>A team name could run as code <time datetime="2026-12-26">26 Dec 2026</time></h2>
       <p>I tried to break into my own benchmark service, on a copy. A team could be given a name that ran as a script in the browser of a member who pressed "Leave". Nothing slowed down password guessing either. Both are fixed, along with a few smaller things, and each has a test now. <a href="/projects/eval-board/">The service →</a></p>
       </div>

@@ -3,14 +3,14 @@
 (function (root) {
   "use strict";
 
-  /* ---------------- units: [factor to SI, powers of m kg s A K mol rad degC degF] ---------------- */
-  const DIMS = ["m", "kg", "s", "A", "K", "mol", "rad", "degC", "degF"], NONE = DIMS.map(() => 0);
+  /* ---------------- units: [factor to SI, powers of m kg s A K mol rad degC degF Eq IU] ---------------- */
+  const DIMS = ["m", "kg", "s", "A", "K", "mol", "rad", "degC", "degF", "Eq", "IU"], NONE = DIMS.map(() => 0);
   const u = (factor, powers = {}) => [factor, DIMS.map((d) => powers[d] || 0)];
   const UNITS = {
     m: u(1, { m: 1 }), g: u(1e-3, { kg: 1 }), s: u(1, { s: 1 }), A: u(1, { A: 1 }), K: u(1, { K: 1 }), mol: u(1, { mol: 1 }), rad: u(1, { rad: 1 }),
     N: u(1, { kg: 1, m: 1, s: -2 }), Pa: u(1, { kg: 1, m: -1, s: -2 }), J: u(1, { kg: 1, m: 2, s: -2 }), W: u(1, { kg: 1, m: 2, s: -3 }), Hz: u(1, { s: -1 }),
     V: u(1, { kg: 1, m: 2, s: -3, A: -1 }), L: u(1e-3, { m: 3 }), l: u(1e-3, { m: 3 }), bar: u(1e5, { kg: 1, m: -1, s: -2 }),
-    "Ω": u(1, { kg: 1, m: 2, s: -3, A: -2 }), cal: u(4.184, { kg: 1, m: 2, s: -2 }),
+    "Ω": u(1, { kg: 1, m: 2, s: -3, A: -2 }), cal: u(4.184, { kg: 1, m: 2, s: -2 }), Eq: u(1, { Eq: 1 }), IU: u(1, { IU: 1 }),
   };
   const PLAIN = {
     min: u(60, { s: 1 }), h: u(3600, { s: 1 }), t: u(1000, { kg: 1 }), deg: u(Math.PI / 180, { rad: 1 }), "°": u(Math.PI / 180, { rad: 1 }),
@@ -18,11 +18,12 @@
     lbf: u(4.4482216152605, { kg: 1, m: 1, s: -2 }), inch: u(0.0254, { m: 1 }), ft: u(0.3048, { m: 1 }), lb: u(0.45359237, { kg: 1 }),
     kgf: u(9.80665, { kg: 1, m: 1, s: -2 }), hp: u(745.6998715822702, { kg: 1, m: 2, s: -3 }), atm: u(101325, { kg: 1, m: -1, s: -2 }),
     "°C": u(1, { degC: 1 }), "°F": u(1, { degF: 1 }),
+    day: u(86400, { s: 1 }), meq: u(1e-3, { Eq: 1 }), mcg: u(1e-9, { kg: 1 }), cc: u(1e-6, { m: 3 }), mmHg: u(133.322387415, { kg: 1, m: -1, s: -2 }),
   };
   const PREFIX = { p: 1e-12, n: 1e-9, "µ": 1e-6, u: 1e-6, m: 1e-3, c: 1e-2, d: 1e-1, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
   const WORDS = { metre: "m", meter: "m", gram: "g", second: "s", newton: "N", pascal: "Pa", joule: "J", watt: "W", hertz: "Hz", litre: "L", liter: "L",
     kelvin: "K", radian: "rad", degree: "deg", minute: "min", hour: "h", tonne: "t", percent: "%", bar: "bar", volt: "V", ampere: "A", inche: "inch",
-    ohm: "Ω", pound: "lb" };
+    ohm: "Ω", pound: "lb", sec: "s", min: "min", hr: "h", day: "day", mol: "mol", mole: "mol" };
   const WORD_PREFIX = { micro: 1e-6, milli: 1e-3, centi: 1e-2, kilo: 1e3, mega: 1e6, giga: 1e9 };
   const has = (o, k) => Object.hasOwn(o, k);
   const times = (a, b, power = 1) => [a[0] * b[0] ** power, a[1].map((x, i) => x + power * b[1][i])];
@@ -74,9 +75,9 @@
       }
       at = stop;
     }
-    if (unit && unit[1].slice(0, 7).some((x) => x)) {
+    if (unit && [...unit[1].slice(0, 7), ...unit[1].slice(9)].some((x) => x)) {
       const [f, d] = unit;
-      unit = [f * (5 / 9) ** d[8], [...d.slice(0, 4), d[4] + d[7] + d[8], d[5], d[6], 0, 0]];
+      unit = [f * (5 / 9) ** d[8], [...d.slice(0, 4), d[4] + d[7] + d[8], d[5], d[6], 0, 0, ...d.slice(9)]];
     }
     return [unit, end];
   }
@@ -115,6 +116,7 @@
 
   /* ---------------- the reply ---------------- */
   const MARK = /answer\s*(?:is|:|=)?\s*:?/gi, JOIN = /^\s*(?:or|and|to|-|–|,|±)\s*$/i;
+  const STRANGE = /^\s?(?!(?:and\/or|n\/a|w\/o)\b)[A-Za-zµΩ°%]+\/[A-Za-zµΩ]/i, CUT_OFF = /^\s?\/\s?[A-Za-zµΩ]/;
   const HEDGE = /(?:less than|more than|greater than|smaller than|at least|at most|up to|below|above|under|over|between|from|not|[<>≤≥±])\s*$/i;
 
   function finalPart(reply) {
@@ -144,14 +146,15 @@
       const under = text.slice(stop, stop + 400).match(/^\s?\/\s?(\d+(?:\.\d+)?)(?![\w.])/);
       if (under && parseFloat(under[1])) { read = read.map((v) => v / parseFloat(under[1])); stop += under[0].length; }
       const [unit, end] = readUnit(text.slice(stop));
-      out.push({ values: read, unit, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), start: m.index, end: stop + end });
+      out.push({ values: read, unit, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), strange: (unit ? CUT_OFF : STRANGE).test(text.slice(stop + end, stop + end + 400)), start: m.index, end: stop + end });
       at = stop + end;
     }
-    for (let i = out.length - 2; i >= 0; i--) if (out[i].unit === null && out[i + 1].unit && JOIN.test(text.slice(out[i].end, out[i + 1].start))) out[i].unit = out[i + 1].unit;
+    for (let i = out.length - 2; i >= 0; i--) if (out[i].unit === null && out[i + 1].unit && JOIN.test(text.slice(out[i].end, out[i + 1].start))) { out[i].unit = out[i + 1].unit; out[i].strange = out[i + 1].strange; }
     return out;
   }
 
   const sameKind = (a, b) => a[1].every((x, i) => x === b[1][i]);
+  const asMoles = ([f, d]) => [f, [...d.slice(0, 5), d[5] + d[9], ...d.slice(6, 9), d[10]]];
 
   function grade(reply, reference, unit, tol = 0.02) {
     const asked = unit ? parseUnit(unit) : [1, NONE], want = reference * asked[0], close = (v, w) => Math.abs(v - w) <= tol * Math.abs(w);
@@ -164,7 +167,9 @@
     const si = pool.map((f) => f.values.map((v) => v * (f.unit || asked)[0]));
     if (si.slice(1).some((x) => !x.some((a) => si[0].some((b) => close(a, b))))) return say("unclear", "several different answers");
     if (pool.some((f) => f.hedged)) return say("unclear", "a limit, not an answer");
+    if (pool.some((f) => f.strange)) return say("unclear", "a unit I don't know");
     const f = pool[0], x = si[0];
+    if (f.unit && !sameKind(f.unit, asked) && sameKind(asMoles(f.unit), asMoles(asked))) return say("unclear", "equivalents and moles differ by the charge");
     if (f.unit && !sameKind(f.unit, asked)) return say("wrong", "a unit of another kind");
     const hits = x.map((v) => close(v, want));
     if (hits.some(Boolean) && !hits[0]) return say("unclear", "right only with a decimal comma");

@@ -16,7 +16,7 @@ facts:
   - label: Wrong unit accepted
     value: "by all 7"
   - label: Tests
-    value: "160, in CI"
+    value: "192, in CI"
 ---
 
 ## The problem
@@ -84,4 +84,4 @@ It allows for rounding, and it leaves alone what can be read in two ways, such a
 
 ## Limits
 
-Plain numbers only: no ranges, vectors or formulas. A joule and a newton metre are the same for it. An unknown word after a number, such as "12 furlongs", is taken for text and not for a unit. The check of worked solutions sees slips in arithmetic only. A wrong formula worked out correctly looks fine to it.
+Plain numbers only: no ranges, vectors or formulas. A joule and a newton metre are the same for it. An unknown word after a number, such as "12 furlongs", is taken for text and not for a unit. It knows mcg, mEq, IU and mmHg, but it is made for marking test answers, not for checking a real dose. The check of worked solutions sees slips in arithmetic only. A wrong formula worked out correctly looks fine to it.
