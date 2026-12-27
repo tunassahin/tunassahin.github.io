@@ -32,6 +32,13 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       </div>
 
       <div class="ps half">
+      <h2>SciBench, university science <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 112 questions that come with a worked solution. A script worked the arithmetic out again and looked for the final answer in each solution.</p>
+      <p><b>Found:</b> nothing wrong. Five answers didn't show up as a number, and by hand they fit: 2π/15 is the 0.4189 in the key.</p>
+      <p><b>Not checked:</b> the questions without a solution. Most steps there are formulas, and the script could read only 47 calculations, so this is a light check.</p>
+      </div>
+
+      <div class="ps half">
       <h2>GSM8K, school maths <time datetime="2026-12-26">26 Dec 2026</time></h2>
       <p><b>Looked at:</b> the arithmetic in all 8,792 worked solutions, with <a href="/projects/grader-check/#the-answer-key-can-be-wrong-too">my own tool</a>. It read 26,028 calculations.</p>
       <p><b>Found:</b> it called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. For a set this size that is very little.</p>
@@ -67,7 +74,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the four public sets above was on their list. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the five public sets above was on their list. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
