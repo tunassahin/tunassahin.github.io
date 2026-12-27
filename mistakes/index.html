@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>My answer grader read 10³ m as 3 m <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p>My list of 650 test replies said that the grader lets no wrong answer through. I wrote both, so that proved little. ChatGPT went through the code for me and found 13 mistakes that the list doesn't have. 1 234,5 mg was read as 1234 without a unit, so it passed for 1234.5 kg. 1 mg/5 mL passed for 1 mg. The part that checks answer keys took 50% + 50% = 1%. All 13 are fixed and have a test now. Version 0.2.0 on PyPI still has most of them. <a href="/projects/grader-check/">The grader →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>My grader didn't know mcg <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p>I gave my answer grader a few doses. It marked 5000 mcg wrong for 5 mg, because it only knew the spelling µg. Worse, it accepted 5 mEq/L for 5 mmol/L: it didn't know the unit, so it took the reply for a bare number. Those two are equal for potassium and not for calcium. Now it knows the common units of medicine, and a unit with a slash that it can't read goes to a person. Version 0.2.0 on PyPI still has the mistake. <a href="/projects/grader-check/">The grader →</a></p>
       </div>

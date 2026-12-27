@@ -85,10 +85,12 @@ print(f"go-no-go: {len(cases)} questions, {bad} differ")
 
 LAYOUTS = ("The {of} is {answer}.", "The {of} is $\\boxed{{answer}}$.", "Some work: 3 × 4 = 12.\n\n{answer}")
 cases = [[gradercheck.write(c, w), c.ref.text, c.ref.unit] for w in LAYOUTS for c in gradercheck.CASES]
-symbols = ["N·m", "kN", "MPa", "m/s²", "kg/m³", "W/(m²·K)", "mm", "rpm", "Hz", "µm", "kJ", "N/mm", "°C", "Nmm", "kNm", "deg", "psi", "W/m²°C", "L/min", "mcg", "meq/L", "micromol/L", "mg", "mL/hr", "mEq/L", "mmol/L", "mIU/L", "mmHg", "cc", "mOsm/kg", "mg/dose", "secs", "mg/kg/day"]
+symbols = ["N·m", "kN", "MPa", "m/s²", "kg/m³", "W/(m²·K)", "mm", "rpm", "Hz", "µm", "kJ", "N/mm", "°C", "Nmm", "kNm", "deg", "psi", "W/m²°C", "L/min", "mcg", "meq/L", "micromol/L", "mg", "mL/hr", "mEq/L", "mmol/L", "mIU/L", "mmHg", "cc", "mOsm/kg", "mg/dose", "secs", "mg/kg/day", "‰", "%", "(m/s)·s", "(m/s)^2", "(kg·m/s)/s"]
 for _ in range(3000):
     x, u, v = rng.uniform(1, 10) * 10 ** rng.randint(-4, 5), rng.choice(symbols), rng.choice(symbols)
-    s = rng.choice([f"{x:.4g}", f"{x:.3e}", f"{x:,.2f}", f"{x:.3f}".replace(".", ","), f"{x:.0f} or {2 * x:.0f}", f"{x:.0f}-{x + 1:.0f}", f"about {x:.3g}", f"< {x:.3g}"])
+    s = rng.choice([f"{x:.4g}", f"{x:.3e}", f"{x:,.2f}", f"{x:.3f}".replace(".", ","), f"{x:.0f} or {2 * x:.0f}", f"{x:.0f}-{x + 1:.0f}", f"about {x:.3g}", f"< {x:.3g}",
+                    f"{x:,.1f}".replace(",", " ").replace(".", ","), f"{x:.4f}".replace(".", ","), f"10^{rng.randint(-4, 5)}", f"{x:.3g} × 10 ^ {rng.randint(-3, 3)}",
+                    f"{x:.3g} {rng.choice(symbols)} or {x:.3g}", f"{x:.3g} {rng.choice(symbols)}{rng.choice(['/', ' per ', ' / '])}{rng.randint(1, 9)}"])
     cases.append([f"{rng.choice(['', 'X = ', 'So the final answer is ', '**'])}{s} {u}", f"{x:.4g}", rng.choice([w for w in (u, v) if w not in ("mOsm/kg", "mg/dose")] or ["mg"])])
 
 

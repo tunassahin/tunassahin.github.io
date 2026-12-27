@@ -14,7 +14,7 @@
   };
   const PLAIN = {
     min: u(60, { s: 1 }), h: u(3600, { s: 1 }), t: u(1000, { kg: 1 }), deg: u(Math.PI / 180, { rad: 1 }), "°": u(Math.PI / 180, { rad: 1 }),
-    rev: u(2 * Math.PI, { rad: 1 }), rpm: u(2 * Math.PI / 60, { rad: 1, s: -1 }), "%": u(0.01), psi: u(6894.757293168, { kg: 1, m: -1, s: -2 }),
+    rev: u(2 * Math.PI, { rad: 1 }), rpm: u(2 * Math.PI / 60, { rad: 1, s: -1 }), "%": u(0.01), "‰": u(0.001), psi: u(6894.757293168, { kg: 1, m: -1, s: -2 }),
     lbf: u(4.4482216152605, { kg: 1, m: 1, s: -2 }), inch: u(0.0254, { m: 1 }), ft: u(0.3048, { m: 1 }), lb: u(0.45359237, { kg: 1 }),
     kgf: u(9.80665, { kg: 1, m: 1, s: -2 }), hp: u(745.6998715822702, { kg: 1, m: 2, s: -3 }), atm: u(101325, { kg: 1, m: -1, s: -2 }),
     "°C": u(1, { degC: 1 }), "°F": u(1, { degF: 1 }),
@@ -49,12 +49,24 @@
     return null;
   }
 
-  const TOKEN = /([·*/]|\bper\b)|([A-Za-zµΩ°%]+)(?:\^?([-+]?\d+(?:\.\d+)?)(?![\d.,]*\d))?/y;
+  const TOKEN = /([·*/]|\bper\b)|([A-Za-zµΩ°%‰]+)(?:\^?([-+]?\d+(?:\.\d+)?)(?![\d.,]*\d))?/y, GROUP_POWER = /^\^\(?([-+]?\d+)\)?/;
 
   function readUnit(text) {
-    let unit = null, last = null, below = false, at = 0, end = 0, powerNext = 1;
+    let unit = null, last = null, below = false, at = 0, end = 0, powerNext = 1; const opened = [];
     while (at < text.length) {
-      while (at < text.length && " []()".includes(text[at])) at++;
+      while (at < text.length && " []()".includes(text[at])) {
+        if ("([".includes(text[at])) opened.push([below, unit]);
+        else if (")]".includes(text[at]) && opened.length) {
+          const [was, before] = opened.pop(); below = was;
+          const p = unit && text.slice(at + 1).match(GROUP_POWER);
+          if (p && p[1].length < 4 && Math.abs(parseInt(p[1], 10)) <= 20) {          // (m/s)^2
+            unit = times(before || [1, NONE], times(unit, before || [1, NONE], -1), parseInt(p[1], 10));
+            at = end = at + 1 + p[0].length;
+            continue;
+          }
+        }
+        at++;
+      }
       TOKEN.lastIndex = at;
       const m = TOKEN.exec(text);
       if (!m) break;
@@ -91,7 +103,8 @@
   /* ---------------- numbers ---------------- */
   const SUPER = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789-+"[i]]));
   const unsuper = (s) => [...s].map((c) => SUPER[c] || c).join("");
-  const NUMBER = /(?<![\w.,])([-+]?)\s?(\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{1,3}(?: \d{3})+(?:\.\d+)?(?!\d)|\d+[.,]\d+|\d+\.?|\.\d+)(?:[eE]([-+]?\d+)|\s*×\s*10\^\(?([-+]?\d+)\)?)?/g;
+  const NUMBER = /(?<![\w.,])([-+]?)\s?(\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d{1,3}(?: \d{3})+(?:[.,]\d+)?(?!\d)|\d+[.,]\d+|\d+\.?|\.\d+)(?:[eE]([-+]?\d+)|\s*×\s*10\^\(?([-+]?\d+)\)?)?/g;
+  const NUMBER_HERE = new RegExp(NUMBER.source, "y"), POWER = /\^\(?([-+]?\d{1,3})\)?(?!\d)/y;
   const PLAINER = [["\\cdot", "·"], ["\\times", "×"], ["\\approx", "≈"], ["\\pm", "±"], ["\\degree", "°"], ["^\\circ", "°"], ["^{\\circ}", "°"], ["° C", "°C"], ["° F", "°F"],
     ["\\Omega", "Ω"], ["\\mu ", "µ"], ["\\%", "%"], ["⋅", "·"], ["•", "·"], ["∙", "·"], ["μ", "µ"], ["\u2212", "-"], ["**", ""], ["`", ""], ["$", ""], ["\\(", ""], ["\\)", ""]];
 
@@ -100,7 +113,7 @@
     s = s.replace(/\\[,;:! ]|~|\\quad|\\left|\\right|\{,\}|[\u00a0\u2009\u202f]/g, " ");
     for (const [a, b] of PLAINER) s = s.split(a).join(b);
     s = s.replace(/\\[dt]?frac\s*\{([\d.]+)\}\s*\{([\d.]+)\}/g, "$1/$2").replace(/\^\s*\{\s*([^{}]*?)\s*\}/g, "^$1");
-    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (m) => "^" + unsuper(m)).replace(/(?<=\d)\s*(?:x|\*|·)\s*(?=10\s*\^)/g, " × ");
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (m) => "^" + unsuper(m)).replace(/(?<=\d)\s*\^\s*(?=[-+(]*\d)/g, "^").replace(/(?<=\d)\s*(?:x|\*|·)\s*(?=10\s*\^)/g, " × ");
     return s.replace(/\\ /g, " ").replace(/(?<=[A-Za-z])-(?=[A-Za-z])/g, "·").replace(/[ \t]+/g, " ");
   }
 
@@ -108,15 +121,24 @@
     let read;
     if (/^\d{1,3}(\.\d{3})+,\d+$/.test(digits)) read = [digits.replaceAll(".", "").replace(",", ".")];
     else if (/^\d{1,3},\d{3}$/.test(digits)) read = digits.startsWith("0") ? [digits.replace(",", ".")] : [digits.replace(",", ""), digits.replace(",", ".")];
-    else if (/^\d+,\d+$/.test(digits)) read = [digits.replace(",", ".")];
+    else if (/^[\d ]+,\d+$/.test(digits)) read = [digits.replaceAll(" ", "").replace(",", ".")];
     else read = [digits.replaceAll(",", "").replaceAll(" ", "")];
     const power = exponent ? 10 ** parseInt(exponent, 10) : 1;
     return read.map((r) => (sign === "-" ? -1 : 1) * parseFloat(r) * power);
   }
 
+  /* What the match says and where it ends, a power such as 10^3 included. */
+  function number(m, text) {
+    let read = values(m[1], m[2], m[3] || m[4]), stop = m.index + m[0].length;
+    POWER.lastIndex = stop;
+    const p = m[3] || m[4] ? null : POWER.exec(text);
+    if (p) { read = read.map((v) => (v < 0 || Object.is(v, -0) ? -1 : 1) * Math.abs(v) ** parseInt(p[1], 10)); stop = POWER.lastIndex; }
+    return [read, stop];
+  }
+
   /* ---------------- the reply ---------------- */
   const MARK = /answer\s*(?:is|:|=)?\s*:?/gi, JOIN = /^\s*(?:or|and|to|-|–|,|±)\s*$/i;
-  const STRANGE = /^\s?(?!(?:and\/or|n\/a|w\/o)\b)[A-Za-zµΩ°%]+\/[A-Za-zµΩ]/i, CUT_OFF = /^\s?\/\s?[A-Za-zµΩ]/;
+  const STRANGE = /^\s?(?!(?:and\/or|n\/a|w\/o)\b)[A-Za-zµΩ°%‰]+\/[A-Za-zµΩ]/i, CUT_OFF = /^\s?\/\s?[A-Za-zµΩ]/, RATE = /^\s*(?:\/|per\b)\s*/;
   const HEDGE = /(?:less than|more than|greater than|smaller than|at least|at most|up to|below|above|under|over|between|from|not|[<>≤≥±])\s*$/i;
 
   function finalPart(reply) {
@@ -142,14 +164,32 @@
       NUMBER.lastIndex = at;
       const m = NUMBER.exec(text);
       if (!m) break;
-      let read = values(m[1], m[2], m[3] || m[4]), stop = m.index + m[0].length;
+      let [read, stop] = number(m, text);
       const under = text.slice(stop, stop + 400).match(/^\s?\/\s?(\d+(?:\.\d+)?)(?![\w.])/);
       if (under && parseFloat(under[1])) { read = read.map((v) => v / parseFloat(under[1])); stop += under[0].length; }
-      const [unit, end] = readUnit(text.slice(stop));
-      out.push({ values: read, unit, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), strange: (unit ? CUT_OFF : STRANGE).test(text.slice(stop + end, stop + end + 400)), start: m.index, end: stop + end });
+      let [unit, end] = readUnit(text.slice(stop));
+      let strange = (unit ? CUT_OFF : STRANGE).test(text.slice(stop + end, stop + end + 400));
+      const rate = unit && text.slice(stop + end).match(RATE);
+      if (rate) {
+        NUMBER_HERE.lastIndex = stop + end + rate[0].length;
+        const n = NUMBER_HERE.exec(text);
+        if (n) {
+          const [by, after] = number(n, text), [other, more] = readUnit(text.slice(after));
+          if (other === null || by.length > 1 || !by[0] || other[1][7] || other[1][8]) strange = true;           // 5 mg per 2 tablets
+          else if (!sameKind(other, unit)) {                                                                     // but 16 kN / 18 kN are two answers
+            read = read.map((v) => v / by[0]); unit = times(unit, other, -1); end = after + more - stop;
+            strange = CUT_OFF.test(text.slice(stop + end, stop + end + 400));
+          }
+        }
+      }
+      out.push({ values: read, unit, rival: false, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), strange, start: m.index, end: stop + end });
       at = stop + end;
     }
-    for (let i = out.length - 2; i >= 0; i--) if (out[i].unit === null && out[i + 1].unit && JOIN.test(text.slice(out[i].end, out[i + 1].start))) { out[i].unit = out[i + 1].unit; out[i].strange = out[i + 1].strange; }
+    for (let i = out.length - 2; i >= 0; i--) {
+      const a = out[i], b = out[i + 1], between = text.slice(a.end, b.start);
+      if (a.unit === null && b.unit && JOIN.test(between)) { a.unit = b.unit; a.strange = b.strange; a.rival = b.rival; }
+      else if (a.unit && b.unit && !sameKind(a.unit, b.unit) && /^\s*or\s*$/i.test(between)) a.rival = b.rival = true;      // 1 m or 2 kg
+    }
     return out;
   }
 
@@ -157,7 +197,7 @@
   const asMoles = ([f, d]) => [f, [...d.slice(0, 5), d[5] + d[9], ...d.slice(6, 9), d[10]]];
 
   function grade(reply, reference, unit, tol = 0.02) {
-    const asked = unit ? parseUnit(unit) : [1, NONE], want = reference * asked[0], close = (v, w) => Math.abs(v - w) <= tol * Math.abs(w);
+    const asked = unit ? parseUnit(unit) : [1, NONE], want = reference * asked[0], close = (v, w) => Math.abs(v - w) <= tol * Math.abs(w) * (1 + 1e-9);
     const say = (kind, note) => ({ kind, note, accepted: kind === "right" });
     const found = quantities(finalPart(reply));
     if (!found.length) return say("wrong", "no number in the final answer");
@@ -166,6 +206,7 @@
     if (!pool.length) pool = found;
     const si = pool.map((f) => f.values.map((v) => v * (f.unit || asked)[0]));
     if (si.slice(1).some((x) => !x.some((a) => si[0].some((b) => close(a, b))))) return say("unclear", "several different answers");
+    if (pool.some((f) => f.rival)) return say("unclear", "several different answers");
     if (pool.some((f) => f.hedged)) return say("unclear", "a limit, not an answer");
     if (pool.some((f) => f.strange)) return say("unclear", "a unit I don't know");
     const f = pool[0], x = si[0];
