@@ -24,6 +24,14 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>FinQA, company reports <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 1,147 test questions. Each one has an answer written by a person and one worked out by a small program. Models are scored against the second. A script compared the two, and Claude read every question where they disagree.</p>
+      <p><b>Found:</b> they disagree in 65 questions, and in 47 of those the scored answer looks wrong. One question asks for the average of 703.1 and 705.4. That is 704.25, but the scored answer is 705.25.</p>
+      <p><b>Not checked:</b> the questions where both answers agree. If both are wrong in the same way, I don't see it.</p>
+      <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">reported on 27 December</a>, no reply yet. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
+      </div>
+
+      <div class="ps half">
       <h2>MedMCQA, medical exam questions <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p><b>Looked at:</b> the 4,183 validation questions. Many come with an explanation that names the right letter, so a script compared that letter with the key.</p>
       <p><b>Found:</b> the letter could be read in 1,077 questions, and all 1,077 match the key. Other things are wrong. One question is in the file twice with the same four options, and the key says 20 mg in one and 60 mg in the other. In 4 questions the option marked right is there twice, so a model can pick the right words and lose the point. At least 258 questions have lost the letters "rt": an artery is an "aery".</p>
@@ -82,7 +90,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the six public sets above was on their list. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the seven public sets above was on their list. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
