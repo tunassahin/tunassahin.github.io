@@ -39,6 +39,14 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       </div>
 
       <div class="ps half">
+      <h2>AGIEval, exams such as SAT and LSAT <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 18 multiple-choice files of version 1.1, only for contradictions, with <a href="/projects/grader-check/#a-multiple-choice-test-can-contradict-itself">my own tool</a>.</p>
+      <p><b>Found:</b> one SAT question about a passage is there twice, word for word. In one the right answer is B, in the other A. In 10 questions an option is there twice, and in 5 of them it is the right one.</p>
+      <p><b>Not checked:</b> whether the other answers are right.</p>
+      <p><b>Status:</b> somebody else <a href="https://github.com/ruixiangcui/AGIEval/issues/31">had reported all of this</a> earlier in December, and more. I found their report after my own run.</p>
+      </div>
+
+      <div class="ps half">
       <h2>GSM8K, school maths <time datetime="2026-12-26">26 Dec 2026</time></h2>
       <p><b>Looked at:</b> the arithmetic in all 8,792 worked solutions, with <a href="/projects/grader-check/#the-answer-key-can-be-wrong-too">my own tool</a>. It read 26,028 calculations.</p>
       <p><b>Found:</b> it called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. For a set this size that is very little.</p>
@@ -74,7 +82,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the five public sets above was on their list. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the six public sets above was on their list. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
