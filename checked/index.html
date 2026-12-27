@@ -42,7 +42,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <div class="ps half">
       <h2>MedMCQA, medical exam questions <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p><b>Looked at:</b> the 4,183 validation questions. Many come with an explanation that names the right letter, so a script compared that letter with the key.</p>
-      <p><b>Found:</b> the letter could be read in 1,077 questions, and all 1,077 match the key. Other things are wrong. One question is in the file twice with the same four options, and the key says 20 mg in one and 60 mg in the other. In 4 questions the option marked right is there twice, so a model can pick the right words and lose the point. At least 258 questions have lost the letters "rt": an artery is an "aery".</p>
+      <p><b>Found:</b> the letter could be read in 1,077 questions, and all 1,077 match the key. Other things are wrong. One question is in the file twice with the same four options, and the key says 20 mg in one and 60 mg in the other. Another one is there twice in slightly different words, and the key says 8 weeks in one and 10 weeks in the other. In 4 questions the option marked right is there more than once, and in one of them all four options are the same. A model can pick the right words and lose the point. At least 258 questions have lost the letters "rt": an artery is an "aery".</p>
       <p><b>Not checked:</b> the medicine. I'm not a doctor, so I only say where the file contradicts itself.</p>
       <p><b>Status:</b> not reported yet. Others wrote about the <a href="https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/3">lost letters</a> before me.</p>
       </div>
