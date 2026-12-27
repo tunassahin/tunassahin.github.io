@@ -34,9 +34,10 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <div class="ps half">
       <h2>FinQA, company reports <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p><b>Looked at:</b> the 1,147 test questions. Each one has an answer written by a person and one worked out by a small program. Models are scored against the second. A script compared the two, and Claude read every question where they disagree.</p>
-      <p><b>Found:</b> they disagree in 65 questions, and in 47 of those the scored answer looks wrong. One question asks for the average of 703.1 and 705.4. That is 704.25, but the scored answer is 705.25.</p>
-      <p><b>Not checked:</b> the questions where both answers agree. If both are wrong in the same way, I don't see it.</p>
-      <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">reported on 27 December</a>, no reply yet. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
+      <p><b>Found:</b> they disagree in 69 questions, and in 51 of those the scored answer looks wrong. (Until the evening of 27 December this said 65 and 47. <a href="/mistakes/">My script had missed four.</a>) One question asks for the average of 703.1 and 705.4. That is 704.25, but the scored answer is 705.25.</p>
+      <p><b>Where both agree</b> they can still be wrong in the same way. ChatGPT read 100 of those questions, picked at random, and Claude checked the ones it flagged. In 3 both answers are wrong: one asks for 2012 against 2011 and has 2011 against 2010. So there are more, probably 1 to 8 in every 100.</p>
+      <p><b>Not checked:</b> the rest of the questions where both answers agree.</p>
+      <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">47 of them reported on 27 December</a>. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
       </div>
 
       <div class="ps half">

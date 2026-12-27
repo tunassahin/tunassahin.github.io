@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>My FinQA check took a million for a billion <time datetime="2026-12-27">27 Dec 2026</time></h2>
+      <p>The test stores two answers for each question, and my script looked for those that disagree. It let 1.62 and 0.00162 pass as the same number, in case one was written in thousands and the other in millions. But one question asks for a ratio, 1.3 billion to 804 million, and there 0.00162 is simply wrong. ChatGPT found that one in a random sample. Claude then went through all the pairs that had passed this way, and three more were wrong. So it's 51 questions and not 47. <a href="/checked/">What I checked →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>My answer grader read 10³ m as 3 m <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p>My list of 650 test replies said that the grader lets no wrong answer through. I wrote both, so that proved little. ChatGPT went through the code for me and found 13 mistakes that the list doesn't have. 1 234,5 mg was read as 1234 without a unit, so it passed for 1234.5 kg. 1 mg/5 mL passed for 1 mg. The part that checks answer keys took 50% + 50% = 1%. All 13 are fixed and have a test now. Version 0.3.0 has the fixes. <a href="/projects/grader-check/">The grader →</a></p>
       </div>
