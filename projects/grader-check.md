@@ -78,7 +78,7 @@ Many answer keys are worked solutions, and somebody can slip in them: "2 × 8 = 
 grader-check steps key.jsonl --field answer
 ```
 
-I ran it on the 8,792 worked solutions of [GSM8K](https://github.com/openai/grade-school-math), a well-known set of school maths questions. It read 26,028 calculations and called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. When one digit of a correct result is changed so that it is more than 2 % off, it notices in 97 % of the cases.
+I ran it on the 8,792 worked solutions of [GSM8K](https://github.com/openai/grade-school-math), a well-known set of school maths questions. It read 26,028 calculations and called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. When one digit of a correct result is changed so that it is more than 2 % off, it notices in 97 % of the cases. The other tests I looked at are on [this page](/checked/).
 
 It allows for rounding, and it leaves alone what can be read in two ways, such as 28 / 1/5. A power of ten between the two sides is only counted, because it may be a change of units. This part came with version 0.2.0; the [README](https://github.com/tunassahin/grader-check#test-the-answer-key) says how to use it.
 

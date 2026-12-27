@@ -1,0 +1,71 @@
+---
+layout: null
+title: Benchmarks I checked
+description: "AI models are ranked by tests. These are tests whose answer keys I checked, what was wrong in them, and what I did not look at."
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>Benchmarks I checked · Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <header class="art-head">
+    <div>
+    <p class="eyebrow" style="margin:0 0 10px">Testing the tests</p>
+    <h1>Benchmarks I checked</h1>
+    </div>
+    <div>
+    <p class="dek">When a model gets 95 % on a test, somebody wrote the answer key. If the key is wrong, a model that solves the question loses the point. So I check keys, in any subject where I can show the mistake.</p>
+    </div>
+    </header>
+    <div class="prose errata">
+      <div class="ps half">
+      <h2>GSM8K, school maths <time datetime="2026-12-26">26 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the arithmetic in all 8,792 worked solutions, with <a href="/projects/grader-check/#the-answer-key-can-be-wrong-too">my own tool</a>. It read 26,028 calculations.</p>
+      <p><b>Found:</b> it called 23 of them off. Read one by one, 20 contain a slip and 3 are loose notation. For a set this size that is very little.</p>
+      <p><b>Not checked:</b> whether the method is right. A wrong formula worked out correctly passes.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>EngiBench, engineering problems <time datetime="2026-12-26">26 Dec 2026</time></h2>
+      <p><b>Looked at:</b> 129 of the 1,717 questions in one file, and the arithmetic in the 1,638 answers to its rewritten questions. Claude read the questions and a script worked the numbers out again.</p>
+      <p><b>Found:</b> 8 answers that look wrong. One takes the flow in a half-full pipe over the area of the full pipe: 7.72 m³/s, where it should be 3.87. In more than 40 rewritten answers a step doesn't add up. One says that 1278.75 × 0.0258 is 52.45. It is 33.0.</p>
+      <p><b>Not checked:</b> the other questions. The 129 were picked by subject, so 8 in 129 is not an error rate for the whole set.</p>
+      <p><b>Status:</b> <a href="https://github.com/AI4Engi/EngiBench/issues/2">reported on 26 December</a>, no reply yet.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>MechVQA, technical drawings <time datetime="2026-12-25">25 Dec 2026</time></h2>
+      <p><b>Looked at:</b> part of the public file of 1,185 questions. Claude flagged answers and I compared each one with its drawing.</p>
+      <p><b>Found:</b> 4 reference answers to correct. One says that 60 + 60 and 125 contradict each other, but the drawing shows a gap between the two hubs: 60 + 5 + 60 = 125.</p>
+      <p><b>Not checked:</b> the rest of the file, so there is no error rate here either.</p>
+      <p><b>Status:</b> <a href="https://github.com/xiaofengShi/MechVQA/issues/6">reported on 25 December</a>, no reply yet.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>My own benchmark <time datetime="2026-12-24">24 Dec 2026</time></h2>
+      <p><b>Found:</b> two of its five text questions had the wrong tolerance. One accepted a wrong failure theory, the other refused a correct formula. The first set of drawings was also too easy: a small model solved 296 of 300.</p>
+      <p><b>Status:</b> the tolerances are changed and there is a harder set. Both are on the list of <a href="/mistakes/">what I got wrong</a>.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>How I check</h2>
+      <p>I write down which version of the file I used and which part I looked at. Claude does much of the reading and wrote most of the code, and a finding counts only if the calculation or the drawing shows it. The authors get a report they can check themselves. If they show that I am wrong, I change this page.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>The famous tests</h2>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December none of the three public sets above was on their list. I give no verdicts, only what I found.</p>
+      </div>
+      <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+<script src="/assets/js/fold.js" defer></script>
+</body>
+</html>
