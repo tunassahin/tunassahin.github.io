@@ -8,6 +8,10 @@ description: "This page doesn't exist. Head back to Tuna Şahin's projects, blog
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  // count the address that is missing, not just "404", so a broken link can be found
+  window.goatcounter = { path: function () { return "/404" + location.pathname; } };
+</script>
 {% include head.html %}
 <meta name="robots" content="noindex">
 <title>Page not found · Tuna Şahin</title>
