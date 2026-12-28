@@ -9,55 +9,75 @@
   const IGNORED_G = new Set([17, 21, 20, 90, 91, 92, 28, 0, 1, 2, 3, 4, 18, 19, 94, 40, 49, 80, 54, 55, 56, 57, 58, 59, 64, 61, 98, 99, 90.1, 91.1]);
   const CYCLES = new Set([73, 76, 81, 82, 83, 84, 85, 86, 87, 88, 89]);
   const FEED_LIKE = new Set([5, 5.1, 33, 34]);                 // curves and spindle-synchronised cuts: taken as a straight cut
-  const SKIPPED = new Set([5.2, 5.3, 10, 12, 13, 29, 30, 31, 33.1, 38.2, 38.3, 38.4, 38.5, 52]);   // their X/Y/Z are not a move
+  const SKIPPED = new Set([5.2, 5.3, 10, 12, 13, 29, 30, 31, 28.1, 30.1, 33.1, 38.2, 38.3, 38.4, 38.5,
+    43.1, 43.2, 51, 52, 65, 66, 68]);   // their X/Y/Z are not a move
   const MILL_M = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 48, 49, 60, 98, 99]);   // may share a line with a move; other M codes own their words
   const KNOWN_M = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 82, 83, 84, 104, 105, 106, 107, 109, 140, 190, 117, 220, 221, 201, 203, 204, 205, 400, 18, 17]);
+  const FLOW = /^\s*(?:N[0-9]+\s*)?O\s*(?:[0-9]+|<[^>]*>)\s*(?:sub|endsub|call|return|do|while|endwhile|if|elseif|else|endif|repeat|endrepeat|break|continue)(?![a-z])/i;
+  const POWER = /[XYZIJKR][-+.0-9]+(?:e[-+]?[0-9]+|E[-+]0[0-9])(?![.0-9])/;       // X1e-05; but X5E-10 is a retract
+  const STOP_M = new Set([0, 6, 60, 109, 190, 400, 600]);      // the axes stand still: operator, tool change, heating
+  const TEXT_M = new Set([0, 1, 30, 98]);                      // printers allow a message or a file name after these
+  const FULL_TURN_EPS = 5e-7, MAX_TURNS = 1000;
   const TAU = 2 * Math.PI;
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const sameXY = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
   const pyRound = (x) => { const r = Math.round(x); return (Math.abs(x % 1) === 0.5 && r % 2 !== 0) ? r - 1 : r; };  // banker's rounding, as Python
 
-  function sweep(m) {
+  function sweep(m) {                                          // never zero: an arc that ends where it starts is a full turn
     const [cx, cy] = m.center;
-    const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), a1 = Math.atan2(m.end[1] - cy, m.end[0] - cx);
-    let d = a1 - a0;
-    if (m.cw) {
-      while (d >= -1e-12) d -= TAU;
-      if (d < -TAU + 1e-12 && !sameXY(m.start, m.end)) d += TAU;
-    } else {
-      while (d <= 1e-12) d += TAU;
-      if (d > TAU - 1e-12 && !sameXY(m.start, m.end)) d -= TAU;
-    }
-    return d;
+    const ax = m.start[0] - cx, ay = m.start[1] - cy, bx = m.end[0] - cx, by = m.end[1] - cy;
+    const d = Math.atan2(ax * by - ay * bx, ax * bx + ay * by), extra = TAU * (m.turns - 1);
+    if (m.cw) return (d >= -FULL_TURN_EPS ? d - TAU : d) - extra;
+    return (d <= FULL_TURN_EPS ? d + TAU : d) + extra;
   }
   function moveLength(m) {
     if (m.kind === "arc") {
       const r = Math.hypot(m.start[0] - m.center[0], m.start[1] - m.center[1]);
       return Math.hypot(Math.abs(sweep(m)) * r, m.end[2] - m.start[2]);
     }
-    if (m.kind === "dwell") return 0;
+    if (m.kind === "dwell" || m.kind === "stop") return 0;
     return dist(m.start, m.end);
   }
-  function mk(kind, line, start, end, feed = 0, e = 0, center = null, cw = false, dwell = 0) {
-    const m = { kind, line, start: start.slice(), end: end.slice(), feed, e, center, cw, dwell };
+  function mk(kind, line, start, end, feed = 0, e = 0, center = null, cw = false, dwell = 0, turns = 1) {
+    const m = { kind, line, start: start.slice(), end: end.slice(), feed, e, center, cw, dwell, turns };
     m.length = moveLength(m);
     return m;
   }
 
-  function parse(text) {
+  function parse(text, printer = false) {
     const prog = { moves: [], issues: [], units: new Set(), lines: 0, tools: new Set() };
     let pos = [0, 0, 0], offset = [0, 0, 0], ePos = 0, eOff = 0, scale = 1, absolute = true, eAbs = true;
     let centersAbs = false, cycleR = null;
+    let toR = false, cycleTop = 0, stop = false, ended = false, afterEnd = false, slashed = false, read = 0;
     let motion = null, feed = 0, plane = 17, warnedFeed = false;
     const unsupported = new Map(), note = (k, line) => { if (!unsupported.has(k)) unsupported.set(k, line); };
     const r3 = (g) => +g.toFixed(3);
-    const lines = text.split(/\r\n|\r|\n/);
+    const lines = text.replace(/^[\ufeff\x1a]+|[\ufeff\x1a]+$/g, "").split(/\r\n|\r|\n/);
     if (lines.length && lines[lines.length - 1] === "") lines.pop();
     lines.forEach((raw, i) => {
       const lineno = i + 1;
       prog.lines = lineno;
+      const bad = (why) => prog.issues.push({ kind: "unreadable", line: lineno, message: `${why}; line skipped.` });
       let s = raw.replace(COMMENT, " ").replace(MESSAGE, "$1");
-      if (s.trimStart().startsWith("$")) return;               // a Grbl setting or command, not G-code
+      if (ended) {
+        if (!afterEnd && /[GXYZ]\s*[-+.0-9]/i.test(s)) {
+          afterEnd = true;
+          prog.issues.push({ kind: "after-end", line: lineno, message: "The program has already ended (M2 or M30): nothing from this line on is run." });
+        }
+        return;
+      }
+      if (stop) { prog.moves.push(mk("stop", lineno - 1, pos, pos)); stop = false; }
+      if (s.trimStart().startsWith("$")) { read++; return; }   // a Grbl setting or command, not G-code
+      if (!MESSAGE.test(raw) && (raw.match(COMMENT) || []).some((c) => c[0] === "(" && c[c.length - 1] !== ")")) { bad("A ( is never closed"); read++; return; }
+      s = s.trim().replace(/^%+/, "");
+      if (s.startsWith("/")) {
+        s = s.replace(/^\/[1-9]?/, "");
+        if (!slashed) {
+          slashed = true;
+          prog.issues.push({ kind: "block-delete", line: lineno, message: "Lines that start with / run or not, depending on a switch on the machine. They are read as if they run (first on this line)." });
+        }
+      }
+      if (s.trim()) read++;
+      if (FLOW.test(s)) { note("flow", lineno); return; }
       const name = s.match(NAMED);
       if (name) {
         const k = name[1].toUpperCase();
@@ -66,33 +86,50 @@
       }
       if (s.includes("#") || s.includes("[")) { note("macro", lineno); return; }
       s = s.split("*")[0];
-      const words = [];
-      for (const mm of s.matchAll(/([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) words.push([mm[1].toUpperCase(), parseFloat(mm[2])]);
-      if (!words.length) return;
+      if (/M\s*[0-9]/i.test(s)) s = s.replace(/"[^"]*"/g, " ");           // M98 P"x10.g"
+      const power = s.match(POWER);
+      if (power) { bad(`"${power[0].slice(0, 20)}" is a number with an exponent, which G-code does not have`); return; }
+      if (!printer) s = s.replace(/\s+/g, "");                 // Grbl and LinuxCNC drop spaces, even inside a number
+      const words = [], WORD = /([A-Za-z])\s*([-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+))/g;
+      for (const mm of s.matchAll(WORD)) words.push([mm[1].toUpperCase(), parseFloat(mm[2])]);
+      const rest = s.replace(/\$-?[0-9]+/g, " ").replace(WORD, " ").replace(/\s+/g, "");      // M3 $1: the second spindle
+      if (!words.length && !rest) return;
       const broken = words.find(([L, v]) => L !== "N" && !(Math.abs(v) <= 1e7));        // 10 km: damage, not a number
       if (broken) { prog.issues.push({ kind: "number", line: lineno, message: `The number after ${broken[0]} is too large to be real; line skipped.` }); return; }
       let w = {};
       const gs = [], ms = [];
       for (const [L, v] of words) { if (L === "G") gs.push(v); else if (L === "M") ms.push(Math.trunc(v)); else if (L !== "N") w[L] = v; }
       const gWords = new Set(gs.map(r3)), hasG = (set) => [...gWords].some((g) => set.has(g));
-      if (ms.length && !gs.length && !ms.every((m) => MILL_M.has(m))) w = {};      // M201 X500 Y500: settings, not coordinates
+      const gis = new Set(gs.filter((g) => Math.abs(g - Math.round(g)) < 1e-9).map(pyRound));
+      if (ms.length && !gs.length && (!ms.every((m) => MILL_M.has(m)) || (rest && ms.some((m) => TEXT_M.has(m))))) w = {};      // M201 X500 Y500: settings, not coordinates
+      else if (rest && !(/^[A-Za-z]+$/.test(rest) && gs.length && ![0, 1, 2, 3].some((g) => gis.has(g)))) { bad(`"${rest.slice(0, 20)}" can't be read`); return; }      // "G28 X Y" is fine
+      else {
+        const letters = words.map((x) => x[0]).filter((L) => !"GMNT".includes(L)), twice = letters.find((L) => letters.indexOf(L) !== letters.lastIndexOf(L));
+        if (twice) { bad(`${twice} is given twice`); return; }
+      }
       if ("T" in w) prog.tools.add(Math.trunc(w.T));
       for (const g of gs) {
         const gi = Math.abs(g - Math.round(g)) < 1e-9 ? pyRound(g) : null;
+        if (gi === 20 && !prog.units.size && prog.moves.some((m) => m.length > 0)) prog.units.add("mm");
         if (gi === 20 || gi === 21) { scale = gi === 20 ? 25.4 : 1; prog.units.add(gi === 20 ? "inch" : "mm"); }
         else if (gi === 90) absolute = true;
         else if (gi === 91) absolute = false;
         else if (gi === 17 || gi === 18 || gi === 19) plane = gi;
+        else if (gi === 98 || gi === 99) toR = gi === 99;
         else if (gi === 80) motion = null;
         else if (r3(g) === 90.1 || r3(g) === 91.1) centersAbs = r3(g) === 90.1;
         else if (!IGNORED_G.has(r3(g))) note("G" + fmtG(g), lineno);
       }
       for (const m of ms) {
+        if (STOP_M.has(m)) stop = true;
+        if ((m === 2 || m === 30) && !printer && !unsupported.has("flow")) ended = true;      // it may sit in a branch
         if (m === 82) eAbs = true; else if (m === 83) eAbs = false;
         else if (!KNOWN_M.has(m)) note("M" + m, lineno);
       }
       if ("F" in w) feed = w.F * scale;
-      const gis = new Set(gs.filter((g) => Math.abs(g - Math.round(g)) < 1e-9).map(pyRound));
+      const owner = [92, 28].find((g) => gis.has(g)), cutG = [1, 2, 3].find((g) => gis.has(g));
+      if (owner && cutG) prog.issues.push({ kind: "unreadable", line: lineno, message: `G${owner} and G${cutG} on one line both need the axis words; read as G${owner}.` });
+      const target = (ax, k) => { const v = w[ax] * scale; return absolute ? v + offset[k] : pos[k] + v; };
       if (gis.has(92)) {
         "XYZ".split("").forEach((ax, k) => { if (ax in w) offset[k] = pos[k] - w[ax] * scale; });
         if ("E" in w) eOff = ePos - w.E;
@@ -101,24 +138,30 @@
       }
       if (gis.has(4)) {
         // P500 is ms; "P0.5" can only be seconds
-        const t = "P" in w ? (/P\s*[-+]?\d*\./i.test(s) ? w.P : w.P / 1000) : ("S" in w ? w.S : 0);
+        const t = "P" in w ? (/P\s*[-+]?[0-9]*\./i.test(s) ? w.P : w.P / 1000) : "S" in w ? w.S : "X" in w ? w.X : 0;      // G4 X2: a Fanuc dwell of 2 s
         prog.moves.push(mk("dwell", lineno, pos, pos, 0, 0, null, false, Math.max(t, 0)));
-        return;
+        if (!("P" in w || "S" in w || [0, 1, 2, 3].some((g) => gis.has(g)))) return;
+        delete w.P;                                            // the rest of the line still moves the tool, after the dwell
       }
       if (gis.has(28)) {
-        const bare = new Set([...s.toUpperCase().matchAll(/([XYZ])(?![\s]*[-+.\d])/g)].map((x) => x[1]));
+        const bare = new Set([...s.toUpperCase().matchAll(/([XYZ])(?!\s*[-+.0-9])/g)].map((x) => x[1]));
         let axes = [0, 1, 2].filter((k) => "XYZ"[k] in w || bare.has("XYZ"[k]));
         if (!axes.length) axes = [0, 1, 2];
+        if (!printer) {                                        // G28 X5: through X5 first, then home
+          const via = pos.slice();
+          "XYZ".split("").forEach((ax, k) => { if (ax in w) via[k] = target(ax, k); });
+          if (via.some((v, k) => v !== pos[k])) { prog.moves.push(mk("rapid", lineno, pos, via)); pos = via; }
+        }
         const end = pos.slice();
         for (const k of axes) end[k] = 0;
         prog.moves.push(mk("rapid", lineno, pos, end));
         pos = end;
-        for (const k of axes) offset[k] = 0;
+        if (printer) for (const k of axes) offset[k] = 0;
         return;
       }
       const named = [0, 1, 2, 3].filter((g) => gis.has(g));
       for (const g of named) motion = g;
-      for (const g of [...gis].filter((x) => CYCLES.has(x)).sort((a, b) => a - b)) { motion = g; cycleR = null; }
+      for (const g of [...gis].filter((x) => CYCLES.has(x)).sort((a, b) => a - b)) { motion = g; cycleR = null; cycleTop = pos[2]; }
       if (!named.length && hasG(SKIPPED)) return;
       if (!["X", "Y", "Z", "E", "I", "J", "R"].some((a) => a in w)) return;
       if (motion === null && !hasG(FEED_LIKE)) {
@@ -128,27 +171,37 @@
       if (CYCLES.has(motion)) {                                // over the holes at the current height (or R if that is higher)
         if ("R" in w) cycleR = w.R * scale + (absolute ? offset[2] : pos[2]);
         if (!("X" in w || "Y" in w)) return;
-        delete w.Z; delete w.E;
+        const repeat = "L" in w ? w.L : "K" in w ? w.K : 1;
+        if (!Number.isInteger(repeat) || !(repeat >= 0 && repeat <= MAX_TURNS)) { bad(`A canned cycle can't be repeated ${+repeat.toPrecision(6)} times`); return; }
         if (cycleR !== null && pos[2] < cycleR) {
           const up = [pos[0], pos[1], cycleR];
           prog.moves.push(mk("rapid", lineno, pos, up));
           pos = up;
         }
+        for (let n = absolute ? Math.min(repeat, 1) : repeat; n > 0; n--) {       // G90: again at the same place
+          const hole = pos.slice();
+          ["X", "Y"].forEach((ax, k) => { if (ax in w) hole[k] = target(ax, k); });
+          const back = cycleR === null ? pos[2] : toR ? cycleR : Math.max(cycleTop, cycleR);
+          for (const q of [hole, [hole[0], hole[1], back]])
+            if (q.some((v, k) => v !== pos[k])) { prog.moves.push(mk("rapid", lineno, pos, q)); pos = q; }
+        }
+        return;
       }
       const end = pos.slice();
-      "XYZ".split("").forEach((ax, k) => { if (ax in w) { const v = w[ax] * scale; end[k] = absolute ? v + offset[k] : pos[k] + v; } });
+      "XYZ".split("").forEach((ax, k) => { if (ax in w) end[k] = target(ax, k); });
       let de = 0;
       if ("E" in w) {
         if (eAbs) { const nw = w.E + eOff; de = nw - ePos; ePos = nw; } else { de = w.E; ePos += de; }
       }
       let mv;
       if (!named.length && hasG(FEED_LIKE)) mv = mk("feed", lineno, pos, end, feed, de);
-      else if (motion === 0 || CYCLES.has(motion)) mv = mk("rapid", lineno, pos, end, 0, de);
+      else if (motion === 0) mv = mk("rapid", lineno, pos, end, 0, de);
       else if (motion === 1) mv = mk("feed", lineno, pos, end, feed, de);
       else if (plane !== 17) {
         prog.issues.push({ kind: "plane", line: lineno, message: `Arc in the G${plane} plane: only XY (G17) arcs are checked; treated as a straight line.` });
         mv = mk("feed", lineno, pos, end, feed, de);
       } else {
+        if (centersAbs && !("R" in w) && !("I" in w && "J" in w)) prog.issues.push({ kind: "arc-radius", line: lineno, message: "With G90.1 an arc needs both I and J." });
         if (centersAbs) ["I", "J"].forEach((c, k) => { if (c in w) w[c] = (w[c] * scale + offset[k] - pos[k]) / scale; });
         mv = arc(prog, lineno, pos, end, w, scale, motion === 2, feed, de);
       }
@@ -160,12 +213,14 @@
       pos = end;
     });
     for (const [code, line] of unsupported) prog.issues.push({ kind: "unsupported", line, message: why(code) });
-    if (prog.units.size > 1) prog.issues.push({ kind: "mixed-units", line: 0, message: "The file switches between inches and millimetres." });
+    if (!read) prog.issues.push({ kind: "empty", line: 0, message: "There is no G-code in this file." });
+    if (prog.units.size > 1) prog.issues.push({ kind: "mixed-units", line: 0, message: "The file mixes inches and millimetres (moves before the first G20 count as millimetres)." });
     prog.issues.sort((a, b) => a.line - b.line);
     return prog;
   }
   function why(code) {
     if (code === "macro") return "Macro variables and [ ] expressions are not evaluated; lines with them are skipped (first on this line).";
+    if (code === "flow") return "O-words (subroutines, loops and branches) are not followed: the lines are read once, from top to bottom (first on this line).";
     if (NAMED.test(code)) return `${code} is a firmware macro: whatever it does is not in the file (first on this line).`;
     const g = code[0] === "G" ? parseFloat(code.slice(1)) : -1;
     if (CYCLES.has(g)) return `${code} is a canned cycle: the hole positions are visited, the drilling strokes are not simulated (first on this line).`;
@@ -176,8 +231,13 @@
 
   function arc(prog, lineno, pos, end, w, scale, cw, feed, de) {
     const [sx, sy] = pos, [ex, ey] = end;
-    let cx, cy;
+    let cx, cy, turns = "P" in w ? w.P : 1;
+    if (!Number.isInteger(turns) || !(turns >= 1 && turns <= MAX_TURNS)) {
+      prog.issues.push({ kind: "arc-turns", line: lineno, message: `P${+turns.toPrecision(6)} on an arc: the number of turns must be a whole number from 1 to ${MAX_TURNS}. Read as 1.` });
+      turns = 1;
+    }
     if ("R" in w) {
+      if ("I" in w || "J" in w) prog.issues.push({ kind: "arc-radius", line: lineno, message: "The arc has both a radius and a centre; read with R." });
       const r = w.R * scale, dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy);
       if (d === 0) { prog.issues.push({ kind: "arc-radius", line: lineno, message: "R arc with the same start and end point is undefined." }); return mk("feed", lineno, pos, end, feed, de); }
       if (d > 2 * Math.abs(r) + 1e-6) { prog.issues.push({ kind: "arc-radius", line: lineno, message: `R = ${fmt4(Math.abs(r))} mm is too small for a ${fmt4(d)} mm chord.` }); return mk("feed", lineno, pos, end, feed, de); }
@@ -189,10 +249,10 @@
       cx = sx + ("I" in w ? w.I : 0) * scale; cy = sy + ("J" in w ? w.J : 0) * scale;
       const r0 = Math.hypot(sx - cx, sy - cy), r1 = Math.hypot(ex - cx, ey - cy);
       if (r0 === 0) { prog.issues.push({ kind: "arc-radius", line: lineno, message: "Arc centre is on the start point." }); return mk("feed", lineno, pos, end, feed, de); }
-      if (Math.abs(r0 - r1) > Math.max(0.005, 0.001 * r0))
+      if (Math.abs(r0 - r1) > Math.max(0.005, Math.min(0.5, 0.001 * r0)))
         prog.issues.push({ kind: "arc-radius", line: lineno, message: `Start and end are ${r0.toFixed(4)} and ${r1.toFixed(4)} mm from the centre; the controller may reject the arc.` });
     }
-    return mk("arc", lineno, pos, end, feed, de, [cx, cy], cw);
+    return mk("arc", lineno, pos, end, feed, de, [cx, cy], cw, 0, turns);
   }
   const fmt4 = (x) => String(+x.toPrecision(4));
 
@@ -201,7 +261,7 @@
 
   function chords(m, tol) {
     const [cx, cy] = m.center, r = Math.hypot(m.start[0] - cx, m.start[1] - cy), th = sweep(m);
-    const n = tol >= r ? Math.max(1, Math.ceil(Math.abs(th) / (Math.PI / 2))) : Math.min(3000, Math.max(1, Math.ceil(Math.abs(th) / (2 * Math.acos(1 - tol / r)))));
+    const n = tol >= r ? Math.max(1, Math.ceil(Math.abs(th) / (Math.PI / 2))) : Math.min(3000 * m.turns, 100000, Math.max(1, Math.ceil(Math.abs(th) / (2 * Math.acos(1 - tol / r)))));
     const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), z0 = m.start[2], z1 = m.end[2];
     const pts = [];
     for (let k = 1; k <= n; k++) {
@@ -232,9 +292,9 @@
     const a = mc.accel, out = { segments: [], time: 0, naive: 0, dwell: 0, extrudeOnly: 0, feedLength: 0, rapidLength: 0 };
     const segs = out.segments;
     prog.moves.forEach((m, idx) => {
-      if (m.kind === "dwell") { out.dwell += m.dwell; out.naive += m.dwell; if (segs.length) segs[segs.length - 1].stopAfter = true; return; }
+      if (m.kind === "dwell" || m.kind === "stop") { out.dwell += m.dwell; out.naive += m.dwell; if (segs.length) segs[segs.length - 1].stopAfter = true; return; }
       let v;
-      if (m.kind === "rapid") { v = Math.min(mc.rapid, mc.maxFeed > 0 ? mc.maxFeed : mc.rapid) / 60; out.rapidLength += m.length; }
+      if (m.kind === "rapid") { v = Math.min(mc.rapid, mc.maxFeed) / 60; out.rapidLength += m.length; }
       else {
         const f = m.feed > 0 ? m.feed : mc.defaultFeed;
         if (f <= 0) return;
@@ -272,8 +332,9 @@
     const [cx, cy] = m.center, r = Math.hypot(m.start[0] - cx, m.start[1] - cy);
     const a0 = Math.atan2(m.start[1] - cy, m.start[0] - cx), th = sweep(m);
     const pts = [m.start, m.end];
-    for (let k = -8; k <= 8; k++) {
-      const an = k * Math.PI / 2, f = (an - a0) / th;
+    const full = Math.sign(th) * Math.min(Math.abs(th), TAU), q = Math.PI / 2;           // later turns only repeat the first
+    for (let k = Math.ceil(Math.min(a0, a0 + full) / q); k <= Math.floor(Math.max(a0, a0 + full) / q); k++) {
+      const an = k * q, f = (an - a0) / th;
       if (f > 0 && f < 1) pts.push([cx + r * Math.cos(an), cy + r * Math.sin(an), m.start[2] + f * (m.end[2] - m.start[2])]);
     }
     return pts;
@@ -286,12 +347,12 @@
   }
 
   function check(text, mc = MACHINE, env = {}, stockTop = 0) {
-    const prog = parse(text), pl = plan(prog, mc), issues = prog.issues.slice();
+    const prog = parse(text, stockTop === null), pl = plan(prog, mc), issues = prog.issues.slice();
     const cut = [], all = [], layerZ = new Set(), counts = {};
     let extrusion = 0, arcs = 0, overFeed = false;
     for (const m of prog.moves) {
       counts[m.kind] = (counts[m.kind] || 0) + 1;
-      if (m.kind === "dwell") continue;
+      if (m.kind === "dwell" || m.kind === "stop") continue;
       const pts = points(m);
       all.push(...pts);
       if (m.kind !== "rapid") cut.push(...pts);
@@ -375,7 +436,7 @@
         ["Length ÷ feed", hms(p.naive), p.naive > 0 ? `(planned is ×${fmt(p.time / p.naive)})` : ""],
         ["Cutting length", fmt(p.feedLength, 4), "mm"],
         ["Rapids", fmt(p.rapidLength, 4), "mm"],
-        ["Moves", String(Object.values(r.counts).reduce((x, y) => x + y, 0)), `(${r.arcs} arcs)`],
+        ["Moves", String(Object.entries(r.counts).reduce((x, [k, n]) => x + (k === "stop" ? 0 : n), 0)), `(${r.arcs} arcs)`],
       ];
       if (r.bboxCut) {
         const bz = r.bboxCut;

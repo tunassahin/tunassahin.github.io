@@ -19,7 +19,7 @@ python tools/check_calculators.py ../column-buckling ../fatigue-life ../airfoil-
 ```
 
 `tools/check_more_calculators.py` does the same for the next three (1,000 random tolerance
-stacks with the same Monte Carlo seed, 600 random G-code programs, 300 random job shops; the
+stacks with the same Monte Carlo seed, 1,500 random G-code programs, 300 random job shops; the
 schedules must match operation for operation). It needs only the three libraries and node:
 
 ```bash

@@ -114,7 +114,13 @@ def gcode_case():
                 "(a; b) G1 X1 F100", "G1 X2 (not closed", "#1=5", "G1 X[#1+2] Y5", "M201 X500 Y500 Z100 E5000", "M205 X8 Y8",
                 "M117 Layer X10 of 20", "$H", "START_PRINT BED_TEMP=60", "EXCLUDE_OBJECT_START NAME=a1", "G4 P0.5", "G4 P1.", "G4 S1.5",
                 "G98 G81 X5 Y5 Z-3 R2 F100\nX10\nY12\nG80", "G99 G83 X5 Y5 Z-3 R1 Q1\nG91\nX3\nG90\nG80\nX4", "G10 L20 P1 X0 Y0 Z0",
-                "G38.2 Z-20 F50\nG92 Z1", "G33 Z-5 K1", "G5 X3 Y4 I1 J1 P0 Q1", "G90.1\nG2 X3 Y4 I1 J1\nG91.1", "M8 X3 Y4", "G43 H1 Z15"]))
+                "G38.2 Z-20 F50\nG92 Z1", "G33 Z-5 K1", "G5 X3 Y4 I1 J1 P0 Q1", "G90.1\nG2 X3 Y4 I1 J1\nG91.1", "M8 X3 Y4", "G43 H1 Z15",
+                "G28 X12 Z4", "G91 G28 Z0\nG90", "G28 X Y", "G1 X9 F600 G4 P0.5", "G4 X2", "G1 X1 5 Y 2 F600", "G2 X3 Y4 I1 J1 P3", "G3 I4 P2 F600",
+                "G2 I3 P1.5", "/G0 X3", "/2 G1 X1 F100", "X-", "G1 X1,50", "G1 X5 X6", "G1 X2..5", "G1 X1e-05", "G1 X5E-2 F600", "G43.1 Z20", "G68 X1 Y1 R30",
+                "G91 G81 X6 R1 Z-2 L3 F100\nG80\nG90", "G0 Z9\nG99 G81 X10 R2 Z-1 F100\nX20\nG98 X22\nG80", "G81 X1 L0.5\nG80", "M0", "T2 M6", "M0 Insert X10",
+                "M98 P\"x10.g\"", "M3 $1 S100", "o100 sub", "G2 X3 R9 I1", "G90.1\nG2 X3 I1\nG91.1", "G1 G28 X3", "%", "M109 S200", "G2 X0.0005 I7", "\u00a0G1 X4"]))
+            if rng.random() < 0.02:
+                L.append(rng.choice(["M30", "M2", "G1 X3 M30"]))
             x = y = 0.0
         elif r < 0.85:
             L.append(f"G1 E{rng.uniform(-1, 1):.3f} F2400")
@@ -132,7 +138,7 @@ def gcode_py(c):
     r = gcodecheck.check(c["text"], mc, gcodecheck.Envelope(x=tuple(c["env"])), c["stock"])
     p = r.plan
     return {"time": p.time, "naive": p.naive, "feed": p.feed_length, "rapid": p.rapid_length, "dwell": p.dwell,
-            "issues": [f"{i.line}:{i.kind}" + (i.message if i.kind == "unsupported" else "") for i in r.issues], "bbox": list(r.bbox_all or [0]),
+            "issues": [f"{i.line}:{i.kind}" + (i.message if i.kind in ("unsupported", "unreadable", "arc-turns") else "") for i in r.issues], "bbox": list(r.bbox_all or [0]),
             "extrusion": r.extrusion, "layers": r.layers, "arcs": r.arcs, "nseg": len(p.segments),
             "v_entry": [s.v_entry for s in p.segments] or [0.0]}
 
@@ -143,11 +149,11 @@ out.gcode = cases.gcode.map((c) => {
   const mc = { ...G.MACHINE, accel: c.mc.accel, junctionDeviation: c.mc.jd, rapid: c.mc.rapid, maxFeed: c.mc.max_feed };
   const r = G.check(c.text, mc, { x: c.env }, c.stock), p = r.plan;
   return { time: p.time, naive: p.naive, feed: p.feedLength, rapid: p.rapidLength, dwell: p.dwell,
-           issues: r.issues.map((i) => `${i.line}:${i.kind}` + (i.kind === "unsupported" ? i.message : "")), bbox: r.bboxAll || [0], extrusion: r.extrusion,
+           issues: r.issues.map((i) => `${i.line}:${i.kind}` + (["unsupported", "unreadable", "arc-turns"].includes(i.kind) ? i.message : "")), bbox: r.bboxAll || [0], extrusion: r.extrusion,
            layers: r.layers, arcs: r.arcs, nseg: p.segments.length, v_entry: p.segments.length ? p.segments.map((s) => s.vEntry) : [0] };
 });
 """
-cases = [gcode_case() for _ in range(600)]
+cases = [gcode_case() for _ in range(1500)]
 CHECKS["gcode"] = (cases, [gcode_py(c) for c in cases])
 
 

@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>gcode-check missed whole moves <time datetime="2026-12-28">28 Dec 2026</time></h2>
+      <p>An arc that ends 0.001 mm from where it starts is a full circle on the machine. My checker took it for no move at all, so 63 mm of cutting was never checked. G28 X150 goes to X150 before it goes home, and the checker only saw the way home. It dropped a move that shared its line with a dwell, and it read X1,50 as 1. All of these came back as "no issues". A second check of the code found them, and they are fixed and tested, in the tool and on this site. Then I ran it on 692 files that come with LinuxCNC, to see that it doesn't complain about good ones. <a href="/projects/gcode-check/">The checker →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>sheet-nest could leave a hole out <time datetime="2026-12-28">28 Dec 2026</time></h2>
       <p>If a drawing had a curve my reader can't follow, or the file stopped halfway, the part was nested and written back without that hole, and nothing said so. Now such a file is refused. The function that checks the finished layout had a mistake too: it took two overlapping squares for touching ones about half of the time. No overlapping layout turned up in 250 test jobs, but the check wouldn't have caught it. And in one job out of ten the search ended with a slightly longer sheet than it started with. All of it is fixed, here and in the Python version. <a href="/projects/sheet-nest/">The nesting tool →</a></p>
       </div>
