@@ -15,7 +15,7 @@ facts:
   - label: Re-centring
     value: "30 ppm → 0 ppm"
   - label: Tests
-    value: "45, in CI"
+    value: "61, in CI"
 ---
 
 ## The problem
@@ -55,17 +55,17 @@ A shaft sits between two bearings. The axial play is the housing bore depth (57.
 | Spacers sorted from a wider batch | 0.200 – 0.700 | 0.315 – 0.585 | 160 ppm (normal model: 412) | 1.11 |
 | Housing depth re-centred to 56.875 | 0.075 – 0.575 | 0.211 – 0.439 | 0 ppm | 2.40 |
 
-The tolerances are not the problem here. The band is off-centre, and moving one nominal by 0.125 mm puts even the worst case inside. With the bearings and ring treated as bought parts, a worst-case design lets the housing and the spacer loosen from ±0.05 to about ±0.06; a statistical one lets them go to about ±0.18, three to four times looser.
+The tolerances are not the problem here. The band is off-centre, and moving one nominal by 0.125 mm puts even the worst case inside. With the bearings and ring treated as bought parts, a worst-case design lets the housing and the spacer loosen from ±0.05 to about ±0.06; a statistical one lets them go to about ±0.18, three to four times looser. The new tolerance goes around the middle of the old band, so the housing becomes 56.925 ±0.06 and not 56.875 ±0.06.
 
 ## Try it
 
-Edit the parts, their deviations and the limits. Everything runs in your browser with a JavaScript port of the library; a script in this site's repository runs 1,000 random stacks through both, with the same Monte Carlo seed, and they agree to 10⁻¹¹.
+Edit the parts, their deviations and the limits. Everything runs in your browser with a JavaScript port of the library; a script in this site's repository runs 1,300 random stacks through both, with the same Monte Carlo seed, and they agree to 10⁻¹¹.
 
 <div class="calc" data-calc="tolerance"><p>The calculator needs JavaScript. <code>python -m tolstack examples/shaft-play.csv --lsl 0.05 --usl 0.60</code> gives the same numbers.</p></div>
 
 ## Verification
 
-The worst case equals the extreme assembly built by hand, and RSS equals ±3σ for C<sub>p</sub> = 1 parts. Normal, uniform and triangular draws have the right mean and σ within 1 %, and the bounded ones never leave their band. The Monte Carlo σ agrees with the analytic one within 1 %, and its yield with the normal yield within four standard errors. Numerical sensitivities match the derivatives of a non-linear stack to 10⁻⁷. The ISO formula reproduces 19 published IT values within the table's rounding, and every allocation hits its target exactly.
+The worst case equals the extreme assembly built by hand, and RSS equals ±3σ for centred normal parts with C<sub>p</sub> = 1. Normal, uniform and triangular draws have the right mean and σ within 1 %, and the bounded ones never leave their band, which moves with the mean shift. The Monte Carlo σ agrees with the analytic one within 1 %, and its yield with the normal yield within four standard errors. Numerical sensitivities match the derivatives of a non-linear stack to 10⁻⁷. The ISO formula reproduces 19 published IT values within 4 % (the table is rounded), and every allocation hits its target exactly.
 
 ## Limits
 

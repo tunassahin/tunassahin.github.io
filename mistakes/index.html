@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>All parts bad, and a perfect Cpk <time datetime="2026-12-28">28 Dec 2026</time></h2>
+      <p>Give my tolerance calculator parts that are all exactly 2 mm, with a limit of 1 mm, and it said Cpk = infinity. With no scatter it never looked at which side of the limit the parts were on. It also threw out every assembly that sat exactly on its limit, because for a computer 10.1 − 10 is a hair less than 0.1. And if two parts had the same name, the Python version gave them the wrong shares of the tolerance. A second check found these. The worked example keeps its numbers, apart from one sentence: the normal model overestimates the rejects 2.3 times, not 2.6. I had taken that from a single simulation with 32 rejects in it. <a href="/projects/tolerance-stack/">The calculator →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>gcode-check missed whole moves <time datetime="2026-12-28">28 Dec 2026</time></h2>
       <p>An arc that ends 0.001 mm from where it starts is a full circle on the machine. My checker took it for no move at all, so 63 mm of cutting was never checked. G28 X150 goes to X150 before it goes home, and the checker only saw the way home. It dropped a move that shared its line with a dwell, and it read X1,50 as 1. All of these came back as "no issues". A second check of the code found them, and they are fixed and tested, in the tool and on this site. Then I ran it on 692 files that come with LinuxCNC, to see that it doesn't complain about good ones. <a href="/projects/gcode-check/">The checker →</a></p>
       </div>

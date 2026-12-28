@@ -27,6 +27,15 @@ JS = {}              # kind -> JavaScript that maps cases to results
 
 # --- tolerance-stack --------------------------------------------------------------
 
+def tolerance_exact_case():
+    """No scatter at all, and a limit exactly on the gap, just inside or just outside."""
+    n = rng.randint(1, 6)
+    dims = [[f"p{i}", rng.randint(1, 9999) / 10, 0, 0, rng.choice([1, -1]), "normal", 1, 0] for i in range(n)]
+    gap = round(sum(d[1] * d[4] for d in dims), 1) + rng.choice([0, 0, 1e-6, -1e-6])
+    lsl, usl = rng.choice([(gap, gap + 1), (gap - 1, gap), (gap, None), (None, gap)])
+    return {"dims": dims, "lsl": lsl, "usl": usl, "seed": 1, "n": 10}
+
+
 def tolerance_case():
     n = rng.randint(1, 9)
     dims = []
@@ -54,7 +63,8 @@ def tolerance_py(c):
            "mc_mean": mc.mean, "mc_sigma": mc.sigma, "mc_lo": mc.lo, "mc_hi": mc.hi, "samples": mc.samples}
     if c["lsl"] is not None or c["usl"] is not None:
         out["yield"] = tolstack.normal_yield(r, c["lsl"], c["usl"])
-        out["cpk"] = tolstack.cpk(r, c["lsl"], c["usl"])
+        k = tolstack.cpk(r, c["lsl"], c["usl"])
+        out["cpk"] = k if math.isfinite(k) else ("Infinity" if k > 0 else "-Infinity")
         out["inside"] = mc.inside
     return out
 
@@ -67,11 +77,11 @@ out.tolerance = cases.tolerance.map((c) => {
   const o = { wc_min: r.wcMin, wc_max: r.wcMax, rss: r.rssHalf, mean: r.mean, sigma: r.sigma,
               var_share: r.contributions.map((x) => x.variance), wc_share: r.contributions.map((x) => x.worstCase),
               mc_mean: mc.mean, mc_sigma: mc.sigma, mc_lo: mc.lo, mc_hi: mc.hi, samples: mc.samples };
-  if (c.lsl !== null || c.usl !== null) { o.yield = T.normalYield(r, c.lsl, c.usl); o.cpk = T.cpk(r, c.lsl, c.usl); o.inside = mc.inside; }
+  if (c.lsl !== null || c.usl !== null) { o.yield = T.normalYield(r, c.lsl, c.usl); const k = T.cpk(r, c.lsl, c.usl); o.cpk = Number.isFinite(k) ? k : String(k); o.inside = mc.inside; }
   return o;
 });
 """
-cases = [tolerance_case() for _ in range(1000)]
+cases = [tolerance_case() for _ in range(1000)] + [tolerance_exact_case() for _ in range(300)]
 CHECKS["tolerance"] = (cases, [tolerance_py(c) for c in cases])
 
 
