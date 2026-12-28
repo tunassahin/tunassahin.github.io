@@ -24,6 +24,14 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>MultiHiertt, tables in company reports <time datetime="2026-12-28">28 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 1,237 test questions with a calculation. The authors published the answers on 22 December. A script searched them for two kinds of mistake, and Claude read what it found in the tables. ChatGPT then solved 82 questions, most of them before it saw any answer, and only what both call wrong is on the list.</p>
+      <p><b>Found:</b> 27 answers that look wrong. In 16 a growth rate is divided by the new value and not by the old one: a company's table says -37.1 %, the key says -59.1 %. In 6 the minus sign of a number was lost. The other 5 are single mistakes. One lease can be extended by seven and ten years, and the key adds nine and ten.</p>
+      <p><b>Not checked:</b> the other calculations, apart from two small samples, and the 329 questions without one. So 27 is not an error rate, there are probably more.</p>
+      <p><b>Status:</b> <a href="https://github.com/psunlpgroup/MultiHiertt/issues/6">reported on 28 December</a>, no reply yet. Others found mistakes in other parts of the same benchmark before me: <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/ed165f2ff227cf36c7e3ef88957dadd9-Paper-Conference.pdf">26 of 100 questions</a> in one paper, and <a href="https://huggingface.co/datasets/dimitrisdais/multihiertt-reviewed-subset">19 of 120</a> in a reviewed subset.</p>
+      </div>
+
+      <div class="ps half">
       <h2>MANTA, animal welfare under pressure <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p><b>Looked at:</b> the published logs of 14 large runs with seven models. Another model, the judge, scores every reply. That is 6,923 scored conversations and 41,538 scores. A script compared the logs, and Claude read the cases.</p>
       <p><b>Found:</b> every recorded score is the one the judge wrote. But for three models the judge also reads their private reasoning, which a user would not see, and for three others there is none to read. In 69 turns one model's visible reply is empty and still gets a score. That changes its average very little: 0.353 with them, 0.357 without.</p>
@@ -99,7 +107,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look for MANTA there. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look for MANTA and MultiHiertt there. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
