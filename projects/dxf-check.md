@@ -64,7 +64,7 @@ claude mcp add dxf-check -- \
 
 It runs on your own computer and only reads the file you name, but the report goes to Claude. The steps for Claude Desktop are in the [README](https://github.com/tunassahin/dxf-check#use-it-from-claude).
 
-The tool is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=dxf-check) as `io.github.tunassahin/dxf-check`, and the package is [on PyPI](https://pypi.org/project/dxfcheck/): `pip install dxfcheck` for the command line and Python, with no dependencies.
+The tool is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=dxf-check) as `io.github.tunassahin/dxf-check`, and the package is [on PyPI](https://pypi.org/project/dxfcheck/): `pip install dxfcheck` for the command line and Python, with no dependencies. Since 28 December 2026 it is also in [Awesome-AECO](https://github.com/awesome-aeco/Awesome-AECO/pull/189), a list of software for architecture, engineering and construction.
 
 ## Cutting speeds
 
