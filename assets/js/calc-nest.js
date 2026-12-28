@@ -115,9 +115,26 @@
   function place(mask, sheet, x, y) { const s = BigInt(x); for (let r = 0; r < mask.h; r++) sheet[y + r] |= mask.rows[r] << s; }
 
   /* ---- search.py ---- */
-  const shoelace = (p) => { let s = 0; for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; s += p[k][0] * q[1] - q[0] * p[k][1]; } return 0.5 * s; };
-  const area = (p) => Math.abs(shoelace(p.outline)) - p.holes.reduce((s, h) => s + Math.abs(shoelace(h)), 0);
+  const shoelace = (p) => {                                       // from the first point: far from the origin the digits would run out
+    const [ox, oy] = p[0];
+    let s = 0;
+    for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; s += (p[k][0] - ox) * (q[1] - oy) - (q[0] - ox) * (p[k][1] - oy); }
+    return 0.5 * s;
+  };
+  const area = (p) => p.contours ? Math.abs(p.contours[0].area) - p.contours.slice(1).reduce((s, c) => s + Math.abs(c.area), 0) : Math.abs(shoelace(p.outline)) - p.holes.reduce((s, h) => s + Math.abs(shoelace(h)), 0);
   function part(name, outline, holes = [], quantity = 1, angles = [0, 90, 180, 270], curved = false) { return { name, outline, holes, quantity, angles, curved }; }
+  /* The highest point of the part turned by this angle, with true arcs if there are any. */
+  function highest(p, angle) {
+    let top = rotate(p.outline, angle).reduce((t, q) => Math.max(t, q[1]), -Infinity);
+    for (const [e] of p.contours ? p.contours[0].edges : []) {
+      const [a, b] = rotate([[e.x0, e.y0], [e.x1, e.y1]], angle);
+      top = Math.max(top, a[1], b[1]);
+      if (e.kind !== "arc") continue;
+      const turn = Math.PI / 2 - angle * Math.PI / 180 - e.a0, t = e.sweep > 0 ? turn : -turn, full = 2 * Math.PI;
+      if (((t % full) + full) % full <= Math.abs(e.sweep)) top = Math.max(top, rotate([[e.cx, e.cy]], angle)[0][1] + e.r);
+    }
+    return top;
+  }
   function mulberry32(a) {
     return () => {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -137,12 +154,13 @@
     constructor(parts, { width, length = null, gap = 2, margin = 5, cell = null, seed = 1, boxes = false }) {
       if (!parts.length || parts.some((p) => !(p.quantity >= 1))) throw new Error("Give at least one part, and a positive quantity for each.");
       if (!(width > 2 * margin) || (length !== null && !(length > 2 * margin)) || !(gap >= 0) || !(margin >= 0)) throw new Error("The sheet must be larger than its margins, and gap and margin not negative.");
+      for (const v of [width, length, gap, margin, cell]) if (v !== null && !Number.isFinite(v)) throw new Error("The sheet, the gap and the margin must be numbers.");
       if (cell === null) cell = (length === null ? width : Math.min(width, length)) / 400;
       if (!(cell > 0)) throw new Error("The grid cell must be positive.");
       Object.assign(this, { parts, width, length, gap, margin, cell });
       this.columns = Math.floor((width - 2 * margin + gap) / cell + 1e-7);
       this.masks = parts.map((p) => {
-        const q = boxes ? box(p) : p, clear = gap / 2 + (p.curved ? CHORD_TOL : 0), seen = new Set(), masks = [];
+        const q = boxes ? box(p) : p, clear = gap / 2 + (p.curved ? CHORD_TOL : 0) + (p.slack || 0), seen = new Set(), masks = [];
         for (const a of p.angles) { const m = rasterise([q.outline, ...q.holes], a, clear, cell); if (!seen.has(m.key)) { seen.add(m.key); masks.push(m); } }
         return masks;
       });
@@ -150,15 +168,19 @@
       this.rows = length === null ? tallest : Math.floor((length - 2 * margin + gap) / cell + 1e-7);
       parts.forEach((p, i) => { if (!this.masks[i].some((m) => m.w <= this.columns && m.h <= this.rows)) throw new Error(`${p.name} does not fit on the sheet.`); });
 
+      this.shift = margin - gap / 2;
+      this.top = parts.map((p, i) => this.masks[i].map((m) => this.shift - m.oy + highest(p, m.angle) + margin));
+
       const items = parts.flatMap((p, i) => Array(p.quantity).fill(i));
       const size = this.masks.map((ms) => [Math.max(...ms.map((m) => m.h)), Math.max(...ms.map((m) => m.w)), ms[0].cells]);
       const keys = [(i) => -size[i][2], (i) => -Math.max(size[i][0], size[i][1]), (i) => -size[i][0] * size[i][1], (i) => -Math.min(size[i][0], size[i][1])];
-      this.order = null; this.best = null;
+      this.order = null; this.best = null; this.kept = null;             // kept: the shortest nest in mm
       for (const key of keys) {
         const trial = items.slice().sort((a, b) => key(a) - key(b) || a - b).map((i) => [i, -1]), r = this.run(trial);
         if (this.best === null || r.score < this.best.score) { this.order = trial; this.best = r; }
+        this.keep(r);
       }
-      this.history = [this.best.score];
+      this.history = [this.kept.total];
       this.rng = mulberry32(seed);
       this.n = items.length;
     }
@@ -188,6 +210,15 @@
       }
       return { score: (sheets.length - 1) * this.rows + tops[tops.length - 1], placed, tops };
     }
+    used(placed) {                                                // sheet used in mm, from the parts themselves and not from the cells
+      const out = [];
+      for (const [p, s, k, , y] of placed) out[s] = Math.max(out[s] || 0, y * this.cell + this.top[p][k]);
+      return out;
+    }
+    keep(r) {                                                     // equal in cells can still be longer in mm
+      const used = this.used(r.placed), total = (used.length - 1) * (this.length || 0) + used[used.length - 1];
+      if (this.kept === null || total < this.kept.total - 1e-9) this.kept = { total, placed: r.placed };
+    }
     step(iterations = 1) {
       const rng = this.rng, n = this.n;
       for (let it = 0; it < iterations; it++) {
@@ -202,24 +233,23 @@
           else trial.splice(j, 0, trial.splice(i, 1)[0]);
           changed = trial.some((t, k) => t[0] !== this.order[k][0] || t[1] !== this.order[k][1]);
         }
-        if (changed) { const r = this.run(trial); if (r !== null && r.score <= this.best.score) { this.order = trial; this.best = r; } }
-        this.history.push(this.best.score);
+        if (changed) { const r = this.run(trial); if (r !== null && r.score <= this.best.score) { this.order = trial; this.best = r; this.keep(r); } }
+        this.history.push(this.kept.total);
       }
       return this;
     }
     result() {
-      const { cell, margin, gap } = this, shift = margin - gap / 2;
-      const placements = this.best.placed.map(([p, s, k, x, y]) => {
+      const { cell, shift } = this, used = this.used(this.kept.placed);
+      const placements = this.kept.placed.map(([p, s, k, x, y]) => {
         const m = this.masks[p][k];
         return { part: p, sheet: s, angle: m.angle, x: shift + x * cell - m.ox, y: shift + y * cell - m.oy };
       });
-      const r = { parts: this.parts, placements, width: this.width, length: this.length, sheets: this.best.tops.length };
+      const r = { parts: this.parts, placements, width: this.width, length: this.length, sheets: used.length, used };
       r.polygons = (pl) => { const p = this.parts[pl.part]; return [p.outline, ...p.holes].map((q) => rotate(q, pl.angle).map(([x, y]) => [x + pl.x, y + pl.y])); };
-      r.used = this.best.tops.map((_, s) => margin + placements.filter((pl) => pl.sheet === s).reduce((top, pl) => r.polygons(pl)[0].reduce((t, q) => Math.max(t, q[1]), top), -Infinity));
       r.totalLength = (r.sheets - 1) * (this.length || 0) + r.used[r.sheets - 1];
       r.partArea = this.parts.reduce((s, p) => s + area(p) * p.quantity, 0);
       r.utilisation = r.partArea / (this.width * r.totalLength);
-      r.history = this.history.map((v) => 2 * margin - gap + v * cell);
+      r.history = this.history;
       return r;
     }
   }
@@ -250,6 +280,27 @@
     return out.join("\r\n");
   }
   api.toDxf = toDxf;
+
+  // Left out without a word, as in sheetnest/dxf.py: text and help lines are never cut.
+  const NOT_CUT = new Set(["TEXT", "MTEXT", "ATTRIB", "ATTDEF", "LEADER", "MULTILEADER", "TOLERANCE", "ACAD_TABLE", "DIMENSION", "ARC_DIMENSION",
+    "angular or ordinate DIMENSION", "DIMENSION without its points", "HATCH", "POINT", "VIEWPORT", "IMAGE", "WIPEOUT", "XLINE", "RAY", "paper space", "invisible"]);
+  /* The parts in a checked drawing, or an error if something in it would be left out or doesn't close. */
+  function partsOf(rep, name, quantity = 1, angles = null) {
+    const bad = rep.issues.find((i) => ["incomplete", "open", "crossing", "junction"].includes(i.kind));
+    if (bad) throw new Error(`${name}: ${bad.message}`);
+    const lost = Object.entries(rep.skipped).find(([what]) => !NOT_CUT.has(what));
+    if (lost) throw new Error(`${name}: ${lost[1]} ${lost[0]} can't be read, and the part would be cut without it.`);
+    if (!rep.parts.length) throw new Error(`${name}: no closed outline found.`);
+    const from = ([e, rev]) => (rev ? [e.x1, e.y1] : [e.x0, e.y0]), to = ([e, rev]) => (rev ? [e.x0, e.y0] : [e.x1, e.y1]);
+    return rep.parts.map((q, n) => {
+      const cs = [q.outline, ...q.holes].map((k) => rep.contours[k]);
+      const p = part(rep.parts.length === 1 ? name : `${name}-${n + 1}`, cs[0].poly, cs.slice(1).map((c) => c.poly), quantity, angles, cs.some((c) => c.edges.some(([e]) => e.kind === "arc")));
+      p.contours = cs;
+      p.slack = Math.max(...cs.flatMap((c) => c.edges.map((e, k) => { const a = to(c.edges[(k || c.edges.length) - 1]), b = from(e); return Math.hypot(a[0] - b[0], a[1] - b[1]); })));
+      return p;
+    });
+  }
+  api.partsOf = partsOf;
 
   /* ---------------- page ---------------- */
   if (typeof document === "undefined" || !root.Calc) return;
@@ -288,15 +339,11 @@
     }
     function add(name, buffer, quantity) {
       const rep = root.DxfCheck.check(root.DxfCheck.readDxf(buffer), { thickness: 1, material: "mild-steel", feed: 1000 });
-      const bad = rep.issues.find((i) => i.kind === "open" || i.kind === "incomplete" || i.kind === "crossing" || i.kind === "junction");
-      if (bad) throw new Error(`${name}: ${bad.message}`);
-      if (!rep.parts.length) throw new Error(`${name}: no closed outline found.`);
-      rep.parts.forEach((q, n) => {
-        const cs = [q.outline, ...q.holes].map((k) => rep.contours[k]);
-        const p = part(rep.parts.length === 1 ? name : `${name}-${n + 1}`, cs[0].poly, cs.slice(1).map((c) => c.poly), quantity, null, cs.some((c) => c.edges.some(([e]) => e.kind === "arc")));
-        p.contours = cs; p.size = [cs[0].bbox[2] - cs[0].bbox[0], cs[0].bbox[3] - cs[0].bbox[1]];
+      for (const p of partsOf(rep, name, quantity)) {
+        const b = p.contours[0].bbox;
+        p.size = [b[2] - b[0], b[3] - b[1]];
         list.push(p);
-      });
+      }
     }
     async function files(fs) {
       const errors = [];
@@ -326,14 +373,14 @@
         try { search = new Nesting(parts, opts); boxes = new Nesting(parts, { ...opts, boxes: true }).result(); }
         catch (e) { status.textContent = ""; out.append(el("p", { class: "calc-error", text: e.message })); return; }
         run = search.result(); draw(run, boxes);
-        let done = 0, shown = search.best.score;
+        let done = 0, shown = search.kept.total;
         go.textContent = "Stop";
         const slice = () => {
           if (mine !== job) return;
           const t0 = performance.now();
           while (done < total && performance.now() - t0 < 40) { search.step(1); done++; }
           status.textContent = `${done} of ${total} search steps`;
-          if (search.best.score < shown) { shown = search.best.score; run = search.result(); draw(run, boxes); }
+          if (search.kept.total < shown) { shown = search.kept.total; run = search.result(); draw(run, boxes); }
           if (done < total) setTimeout(slice, 0); else finish();
         };
         slice();
@@ -347,6 +394,7 @@
       out.append(results([[r.length === null ? "Length used" : "Sheets", r.length === null ? r.totalLength.toFixed(0) : String(r.sheets), r.length === null ? "mm" : `(${r.used[r.sheets - 1].toFixed(0)} mm of the last)`, true],
         ["Utilisation", fmt(100 * r.utilisation, 3), "%", true], ["Compared with bounding boxes", `${less >= 0 ? "−" : "+"}${fmt(100 * Math.abs(less), 2)}`, "% sheet"],
         ["Steel used", fmt(kg, 3), "kg"], ["In the parts", fmt(kg * r.utilisation, 3), "kg"]]));
+      if (!(gap.get() > 0)) out.append(el("p", { class: "calc-note", text: "Without a gap, parts can share an edge. It is then in the drawing twice and would be cut twice." }));
       view.textContent = "";
       const wide = box.clientWidth > 560;
       for (let s = 0; s < Math.min(r.sheets, 12); s++) {

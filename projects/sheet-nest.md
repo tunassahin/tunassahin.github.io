@@ -17,7 +17,7 @@ facts:
   - label: Best known results
     value: "7–13 % longer on most"
   - label: Tests
-    value: "20, in CI"
+    value: "33, in CI"
 ---
 
 ## The problem
@@ -26,7 +26,7 @@ Sheet metal is paid for by the kilogram, and everything between the parts goes t
 
 ## Try it
 
-The example is a batch of 103 parts for a 3 mm steel sheet. Change the quantities, or add your own DXF files and download the result. The search runs in your browser and keeps improving the layout while you watch. The JavaScript is a port of the Python library; a script in this site's repository runs 300 random jobs through both, and every part lands in exactly the same place.
+The example is a batch of 103 parts for a 3 mm steel sheet. Change the quantities, or add your own DXF files and download the result. The search runs in your browser and keeps improving the layout while you watch. The JavaScript is a port of the Python library; a script in this site's repository runs 400 random jobs through both, 100 of them from DXF files, and every part lands in exactly the same place.
 
 <div class="calc" data-calc="nest"><p>The page needs JavaScript. <code>python -m sheetnest frame.dxf:5 washer.dxf:30 --width 1000 --out nested</code> does the same.</p></div>
 
@@ -64,10 +64,10 @@ On ten sets from the ESICUP collection used in research on this problem, the res
 
 ## Verification
 
-The finished nest is checked by a separate function that knows nothing about the grid and measures the exact distances between the polygons. On random jobs it never finds a gap or a margin below what was asked. Every cell of 25 random parts is compared with its exact distance to the polygon, and the shifted-integer search gives the same place as trying every position. A nested DXF, read back by [dxf-check](/projects/dxf-check/), has the right number of parts, no issues and the same total cut length.
+The finished nest is checked by a separate function that knows nothing about the grid and measures the exact distances between the polygons. On random jobs it never finds a gap or a margin below what was asked. The function itself is compared with [Shapely](https://shapely.readthedocs.io), an independent geometry library, on 300 random pairs of parts. Until 28 December 2026 it missed about half of the overlaps; [what was wrong](/mistakes/). Every cell of 25 random parts is compared with its exact distance to the polygon, and the shifted-integer search gives the same place as trying every position. A nested DXF, read back by [dxf-check](/projects/dxf-check/), has the right number of parts, no issues and the same total cut length.
 
 ## Limits
 
-The grid is 1/400 of the sheet, 2.5 mm on a 1000 mm sheet, and rotations come in steps. It minimises sheet and nothing else: no common-line cutting, no lead-ins, no rules against heat or tipping parts. A part nested in an opening has to be cut before the part around it. For production volumes, use a dedicated nesting program.
+A drawing with a curve that can't be read is refused, because the part would be cut without it. Without a gap, parts can share an edge, and that edge is then in the drawing twice. The grid is 1/400 of the sheet, 2.5 mm on a 1000 mm sheet, and rotations come in steps. It minimises sheet and nothing else: no common-line cutting, no lead-ins, no rules against heat or tipping parts. A part nested in an opening has to be cut before the part around it. For production volumes, use a dedicated nesting program.
 
 Two things would help most: pushing the parts together at the end, to win back what the grid wastes, and starting from a sheet that has already been cut into.

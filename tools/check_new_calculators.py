@@ -126,6 +126,46 @@ cases = [nest_case() for _ in range(300)]
 CHECKS["nest"] = (cases, [nest_py(c) for c in cases])
 
 
+def nest_file_case():
+    """Parts from DXF files: true arcs, ends that don't quite meet, holes, far from the origin."""
+    files = []
+    for _ in range(rng.randint(1, 3)):
+        w, h, r = rng.uniform(20, 70), rng.uniform(20, 50), rng.uniform(2, 8)
+        x, y, d = rng.choice([0, 0, rng.uniform(-1e6, 1e6)]), rng.uniform(-50, 50), rng.choice([0, rng.uniform(0, 0.009)])
+        line = lambda *q: "0\nLINE\n8\n0\n10\n{!r}\n20\n{!r}\n11\n{!r}\n21\n{!r}\n".format(*q)
+        text = line(x + r, y, x + w + d, y) + line(x + w, y, x + w, y + h) + line(x + w, y + h, x, y + h) + line(x, y + h, x, y + r)
+        text += f"0\nARC\n8\n0\n10\n{x + r!r}\n20\n{y + r!r}\n40\n{r!r}\n50\n180\n51\n270\n"
+        text += f"0\nCIRCLE\n8\n0\n10\n{x + w / 2!r}\n20\n{y + h / 2!r}\n40\n{r!r}\n"
+        files.append(["0\nSECTION\n2\nENTITIES\n" + text + "0\nENDSEC\n0\nEOF\n", rng.randint(1, 4)])
+    return {"files": files, "angles": rng.choice([[0], [0, 90, 180, 270], [0, 30, 200]]), "width": rng.uniform(100, 200), "gap": rng.choice([0, 2]),
+            "seed": rng.randint(0, 2**32 - 1)}
+
+
+def nest_file_py(c):
+    import tempfile
+    parts = []
+    for text, n in c["files"]:
+        with tempfile.NamedTemporaryFile("w", suffix=".dxf", delete=False) as f:
+            f.write(text)
+        parts += sheetnest.parts_from_dxf(f.name, n, tuple(c["angles"]), "p")
+        pathlib.Path(f.name).unlink()
+    r = sheetnest.nest(parts, c["width"], None, c["gap"], 5, 1.0, 10, c["seed"])
+    return {"places": [v for p in r.placements for v in (p.x, p.y)], "used": r.used, "utilisation": r.utilisation, "history": r.history,
+            "slack": [p.slack for p in parts], "area": [p.area for p in parts]}
+
+
+JS["nestfile"] = r"""
+const D = require(ROOT + "/assets/js/calc-dxf.js"), NF = require(ROOT + "/assets/js/calc-nest.js");
+out.nestfile = cases.nestfile.map((c) => {
+  const parts = c.files.flatMap(([text, n]) => NF.partsOf(D.check(D.readDxf(text)), "p", n, c.angles));
+  const r = NF.nest(parts, { width: c.width, gap: c.gap, margin: 5, cell: 1, seed: c.seed }, 10);
+  return { places: r.placements.flatMap((p) => [p.x, p.y]), used: r.used, utilisation: r.utilisation, history: r.history, slack: parts.map((p) => p.slack), area: parts.map(NF.area) };
+});
+"""
+cases = [nest_file_case() for _ in range(100)]
+CHECKS["nestfile"] = (cases, [nest_file_py(c) for c in cases])
+
+
 # --- stock-policy -----------------------------------------------------------------
 
 def stock_case():

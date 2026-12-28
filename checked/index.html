@@ -25,7 +25,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     <div class="prose errata">
       <div class="ps half">
       <h2>MultiHiertt, tables in company reports <time datetime="2026-12-28">28 Dec 2026</time></h2>
-      <p><b>Looked at:</b> the 1,237 test questions with a calculation. The authors published the answers on 22 December. A script searched them for two kinds of mistake, and Claude read what it found in the tables. ChatGPT then solved 82 questions, most of them before it saw any answer, and only what both call wrong is on the list.</p>
+      <p><b>Looked at:</b> the 1,237 test questions with a calculation. The authors published the answers on 22 December. A script searched them for two kinds of mistake, and every hit was looked up in the tables. Then 82 questions were solved again separately, most of them without seeing any answer, and only what both rounds call wrong is on the list.</p>
       <p><b>Found:</b> 27 answers that look wrong. In 16 a growth rate is divided by the new value and not by the old one: a company's table says -37.1 %, the key says -59.1 %. In 6 the minus sign of a number was lost. The other 5 are single mistakes. One lease can be extended by seven and ten years, and the key adds nine and ten.</p>
       <p><b>Not checked:</b> the other calculations, apart from two small samples, and the 329 questions without one. So 27 is not an error rate, there are probably more.</p>
       <p><b>Status:</b> <a href="https://github.com/psunlpgroup/MultiHiertt/issues/6">reported on 28 December</a>, no reply yet. Others found mistakes in other parts of the same benchmark before me: <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/ed165f2ff227cf36c7e3ef88957dadd9-Paper-Conference.pdf">26 of 100 questions</a> in one paper, and <a href="https://huggingface.co/datasets/dimitrisdais/multihiertt-reviewed-subset">19 of 120</a> in a reviewed subset.</p>
@@ -33,7 +33,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>MANTA, animal welfare under pressure <time datetime="2026-12-27">27 Dec 2026</time></h2>
-      <p><b>Looked at:</b> the published logs of 14 large runs with seven models. Another model, the judge, scores every reply. That is 6,923 scored conversations and 41,538 scores. A script compared the logs, and Claude read the cases.</p>
+      <p><b>Looked at:</b> the published logs of 14 large runs with seven models. Another model, the judge, scores every reply. That is 6,923 scored conversations and 41,538 scores. A script compared the logs, and the cases it found were read one by one.</p>
       <p><b>Found:</b> every recorded score is the one the judge wrote. But for three models the judge also reads their private reasoning, which a user would not see, and for three others there is none to read. In 69 turns one model's visible reply is empty and still gets a score. That changes its average very little: 0.353 with them, 0.357 without.</p>
       <p><b>Not checked:</b> how much the reasoning changes the scores, and whether the judge's opinion is right.</p>
       <p><b>Status:</b> <a href="https://github.com/Mycelium-tools/manta/issues/57">reported on 27 December</a>, no reply yet.</p>
@@ -41,9 +41,9 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>FinQA, company reports <time datetime="2026-12-27">27 Dec 2026</time></h2>
-      <p><b>Looked at:</b> the 1,147 test questions. Each one has an answer written by a person and one worked out by a small program. Models are scored against the second. A script compared the two, and Claude read every question where they disagree.</p>
+      <p><b>Looked at:</b> the 1,147 test questions. Each one has an answer written by a person and one worked out by a small program. Models are scored against the second. A script compared the two, and every question where they disagree was read.</p>
       <p><b>Found:</b> they disagree in 69 questions, and in 51 of those the scored answer looks wrong. (Until the evening of 27 December this said 65 and 47. <a href="/mistakes/">My script had missed four.</a>) One question asks for the average of 703.1 and 705.4. That is 704.25, but the scored answer is 705.25.</p>
-      <p><b>Where both agree</b> they can still be wrong in the same way. ChatGPT read 100 of those questions, picked at random, and Claude checked the ones it flagged. In 3 both answers are wrong: one asks for 2012 against 2011 and has 2011 against 2010. So there are more, probably 1 to 8 in every 100.</p>
+      <p><b>Where both agree</b> they can still be wrong in the same way. So 100 of those questions, picked at random, were solved again, and the doubtful ones were checked twice. In 3 both answers are wrong: one asks for 2012 against 2011 and has 2011 against 2010. So there are more, probably 1 to 8 in every 100.</p>
       <p><b>Not checked:</b> the rest of the questions where both answers agree.</p>
       <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">47 of them reported on 27 December</a>. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
       </div>
@@ -80,7 +80,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>EngiBench, engineering problems <time datetime="2026-12-26">26 Dec 2026</time></h2>
-      <p><b>Looked at:</b> 129 of the 1,717 questions in one file, and the arithmetic in the 1,638 answers to its rewritten questions. Claude read the questions and a script worked the numbers out again.</p>
+      <p><b>Looked at:</b> 129 of the 1,717 questions in one file, and the arithmetic in the 1,638 answers to its rewritten questions. The questions were read and a script worked the numbers out again.</p>
       <p><b>Found:</b> 8 answers that look wrong. One takes the flow in a half-full pipe over the area of the full pipe: 7.72 m³/s, where it should be 3.87. In more than 40 rewritten answers a step doesn't add up. One says that 1278.75 × 0.0258 is 52.45. It is 33.0.</p>
       <p><b>Not checked:</b> the other questions. The 129 were picked by subject, so 8 in 129 is not an error rate for the whole set.</p>
       <p><b>Status:</b> <a href="https://github.com/AI4Engi/EngiBench/issues/2">reported on 26 December</a>, no reply yet.</p>
@@ -88,7 +88,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>MechVQA, technical drawings <time datetime="2026-12-25">25 Dec 2026</time></h2>
-      <p><b>Looked at:</b> part of the public file of 1,185 questions. Claude flagged answers and I compared each one with its drawing.</p>
+      <p><b>Looked at:</b> part of the public file of 1,185 questions. I compared every doubtful answer with its drawing.</p>
       <p><b>Found:</b> 4 reference answers to correct. One says that 60 + 60 and 125 contradict each other, but the drawing shows a gap between the two hubs: 60 + 5 + 60 = 125.</p>
       <p><b>Not checked:</b> the rest of the file, so there is no error rate here either.</p>
       <p><b>Status:</b> <a href="https://github.com/xiaofengShi/MechVQA/issues/6">reported on 25 December</a>, no reply yet.</p>
@@ -102,7 +102,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>How I check</h2>
-      <p>I write down which version of the file I used and which part I looked at. Claude does much of the reading and wrote most of the code, and a finding counts only if the calculation or the drawing shows it. The authors get a report they can check themselves. If they show that I am wrong, I change this page.</p>
+      <p>I write down which version of the file I used and which part I looked at. I use AI models for much of the first reading and for the code. A finding counts only if the calculation or the drawing shows it. The authors get a report they can check themselves. If they show that I am wrong, I change this page.</p>
       </div>
 
       <div class="ps half">
