@@ -256,7 +256,7 @@
     const field = (label, value) => { const id = "g" + label.replace(/\W/g, ""), input = el("input", { id, type: "text", value, autocomplete: "off", spellcheck: "false" }); return { input, wrap: el("label", { class: "calc-field", for: id }, el("span", { class: "calc-label", text: label }), el("span", { class: "calc-input" }, input)), get: () => input.value.trim() }; };
     const num = field("Right answer", "87.97"), unit = field("Unit", "N·m"), tol = numberField("Tolerance", 2, "%", { min: 0 });
     const reply = el("textarea", { class: "calc-text g-reply", rows: 3, spellcheck: "false", "aria-label": "The reply to grade" });
-    const comma = el("input", { type: "checkbox", id: "gComma" }), commaBox = el("label", { class: "g-label", for: "gComma" }, comma, " The reply is in a language that writes 1.250,5 for 1250.5, such as Turkish or Italian");
+    const comma = el("input", { type: "checkbox", id: "gComma", style: "width:auto;margin:3px 0 0;flex:none" }), commaBox = el("label", { class: "calc-label", for: "gComma", style: "display:flex;gap:8px;align-items:flex-start;margin:10px 0" }, comma, " The reply is in a language that writes 1.250,5 for 1250.5, such as Turkish or Italian");
     const chips = el("div", { class: "g-fix" }), out = el("div", { class: "calc-out", "aria-live": "polite" });
     reply.value = SAMPLES[3];
     for (const s of SAMPLES) { const b = el("button", { type: "button", class: "calc-btn ghost", text: s }); b.addEventListener("click", () => { num.input.value = "87.97"; unit.input.value = "N·m"; tol.input.value = "2"; reply.value = s; update(); }); chips.append(b); }

@@ -16,7 +16,7 @@ facts:
   - label: Wrong unit accepted
     value: "by all 7"
   - label: Tests
-    value: "215, in CI"
+    value: "300, in CI"
 ---
 
 ## The problem
