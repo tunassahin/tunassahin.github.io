@@ -286,6 +286,9 @@ def dxf_case():
     if rng.random() < 0.2:
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 3)
         m.add_circle((w * s / 2, h * s / 2), min(w, h) * s / 6)
+    if rng.random() < 0.4:                           # a hole that touches the right edge, or runs over it by a hair
+        rr = rng.uniform(1, h / 5)
+        m.add_circle(((w - rr + rng.choice([0, 0.005, 0.02, 0.05])) * s, rng.uniform(2 * rr, h - 2 * rr) * s), rr * s)
     dxf_blocks(doc, m, w, h, s)
     if doc.dxfversion != "AC1009":
         dxf_curves(m, w, h, s)

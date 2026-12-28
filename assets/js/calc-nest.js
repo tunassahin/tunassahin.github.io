@@ -288,7 +288,7 @@
     }
     function add(name, buffer, quantity) {
       const rep = root.DxfCheck.check(root.DxfCheck.readDxf(buffer), { thickness: 1, material: "mild-steel", feed: 1000 });
-      const bad = rep.issues.find((i) => i.kind === "open" || i.kind === "crossing" || i.kind === "junction");
+      const bad = rep.issues.find((i) => i.kind === "open" || i.kind === "incomplete" || i.kind === "crossing" || i.kind === "junction");
       if (bad) throw new Error(`${name}: ${bad.message}`);
       if (!rep.parts.length) throw new Error(`${name}: no closed outline found.`);
       rep.parts.forEach((q, n) => {

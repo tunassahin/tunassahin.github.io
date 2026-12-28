@@ -13,16 +13,16 @@ facts:
   - label: Reads
     value: "lines, arcs, polylines, splines, ellipses, blocks"
   - label: Finds
-    value: "12 kinds of issue"
+    value: "14 kinds of issue"
   - label: Geometry
     value: "arcs exact, curves to 0.001 mm"
   - label: Tests
-    value: "148, in CI"
+    value: "167, in CI"
 ---
 
 ## The problem
 
-A DXF that opens fine in a viewer can still be wrong for the machine. A slot with a 0.2 mm gap cuts, but the slug never drops out. A line exported twice is cut twice and burns the edge. A 2.5 mm hole in 3 mm steel is unlikely to come out clean, and a 2 mm web next to it can warp. You see none of this until the sheet is on the bed.
+A DXF that opens fine in a viewer can still be wrong for the machine. A slot with a 0.2 mm gap cuts, but the slug may never drop out. A line exported twice is often cut twice, which burns the edge. A 2.5 mm hole in 3 mm steel is unlikely to come out clean, and a 2 mm web next to it can warp. You see none of this until the sheet is on the bed.
 
 ## Method
 
@@ -30,7 +30,7 @@ The reader is written from the DXF reference and has no dependencies. It takes L
 
 A cutting head follows lines and arcs, so splines and ellipses have to become arcs. They are cut into Bézier pieces, and each piece is replaced by two arcs that share a tangent. Pieces are halved until the arcs are within 0.001 mm of the curve. The outline has no kinks, and a circle that was exported as a spline becomes one circle again.
 
-Edge ends within 0.01 mm become one node, and contours are traced through nodes where exactly two edges meet. Zero-length edges and exact duplicates are set aside and reported, and partial overlaps are measured. Closed contours are then sorted into parts and holes by how deep they are nested, so a disc left inside a ring counts as a part of its own. Two outlines that cross, such as a hole that runs over an edge, are reported; ones that only touch are not.
+Edge ends within 0.01 mm become one node, and contours are traced through nodes where exactly two edges meet. Zero-length edges and exact duplicates are set aside and reported, and partial overlaps are measured. Closed contours are then sorted into parts and holes by how deep they are nested, so a disc left inside a ring counts as a part of its own. Two outlines that cross by more than 0.01 mm, such as a hole that runs over an edge, are reported; ones that only touch are not. A file with nothing to cut, or one that stops before its end mark, is reported as well.
 
 A hole should be at least about the sheet thickness, and so should the web between two cuts. Circles are measured by diameter, other holes by 4A/P, webs as the smallest distance between two contours. Both limits are rules of thumb and you can change them.
 
@@ -38,7 +38,7 @@ The machine follows the lines, and people read the numbers. In a DXF the two can
 
 Holes are cut before the outline around them, then the head moves to the nearest pierce point. The time is cut length ÷ speed + pierces × pierce time + travel ÷ rapid speed.
 
-Lengths, areas and bounding boxes are exact for lines and arcs, and within that 0.001 mm for curves. Arcs become polygons, within 0.01 mm, only for the nesting and the web widths.
+Lengths, areas, bounding boxes and crossings are calculated from the lines and arcs themselves, and those are within 0.001 mm of a spline or an ellipse. Arcs become polygons, within 0.01 mm, only for the nesting and the web widths.
 
 <div class="eqs">
 <div class="eq" data-tex="A = \frac{1}{2}\sum_{\text{lines}} \left(x_0 y_1 - x_1 y_0\right) + \frac{1}{2}\sum_{\text{arcs}} \left[c_x (y_1 - y_0) - c_y (x_1 - x_0) + r^2 \theta\right]"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mtext>lines</mtext></munder><mrow><mo fence="true">(</mo><msub><mi>x</mi><mn>0</mn></msub><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>y</mi><mn>0</mn></msub><mo fence="true">)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mtext>arcs</mtext></munder><mrow><mo fence="true">[</mo><msub><mi>c</mi><mi>x</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>c</mi><mi>y</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>θ</mi><mo fence="true">]</mo></mrow></mrow></semantics></math></div><!--/eq-->
@@ -72,7 +72,7 @@ The material presets are example speeds for a 1.5 kW fibre laser, from the low e
 
 ## Verification
 
-The test drawings are written with ezdxf, an independent DXF library, so the reader is checked on files it didn't write. A plate with holes, a rounded rectangle, a clockwise slot with negative bulges and the same slot drawn as lines and arcs all give their exact area, perimeter and bounding box. On 20 random polylines, the area agrees with arcs built by ezdxf's own bulge conversion to 1e-7. 60 random splines stay within 0.001 mm of ezdxf's own evaluation of the same curve, ellipses match their known area and perimeter, and 40 blocks with random turns, mirrors and scales give the same contours as ezdxf's own explode. Each issue is triggered just above and just below its limit, and moving or rotating a part changes nothing.
+The test drawings are written with ezdxf, an independent DXF library, so the reader is checked on files it didn't write. A plate with holes, a rounded rectangle, a clockwise slot with negative bulges and the same slot drawn as lines and arcs all give their exact area, perimeter and bounding box. On 20 random polylines, the area agrees with arcs built by ezdxf's own bulge conversion to 1e-7. 60 random splines stay within 0.001 mm of ezdxf's own evaluation of the same curve, ellipses match their known area and perimeter, and 40 blocks with random turns, mirrors and scales give the same contours as ezdxf's own explode. Each issue is triggered just above and just below its limit, and moving or rotating a part changes nothing. 600 pairs of circles cross exactly when they overlap by more than 0.01 mm, half of them within 0.05 mm of touching. On 28 December 2026 ChatGPT went through the tool for me and found seven mistakes that these tests had missed. They are fixed, and each has a test now. [What was wrong](/mistakes/).
 
 ## Limits
 
