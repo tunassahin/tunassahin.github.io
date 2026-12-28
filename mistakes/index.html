@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>My grader read 1.250 the English way <time datetime="2026-12-28">28 Dec 2026</time></h2>
+      <p>In Turkish 1.250 is one thousand two hundred and fifty. That is my own language, and still my answer grader took it for one and a quarter and marked it wrong for 1250. I noticed it when I wrote about tests in Turkish. In LaTeX it also read 87{,}97 as two numbers, 87 and 97. Now a number like that goes to a person, or you tell the grader that the reply is in a language with a decimal comma. The table with the eight graders doesn't change. <a href="/projects/grader-check/#decimal-comma">The grader →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>All parts bad, and a perfect Cpk <time datetime="2026-12-28">28 Dec 2026</time></h2>
       <p>Give my tolerance calculator parts that are all exactly 2 mm, with a limit of 1 mm, and it said Cpk = infinity. With no scatter it never looked at which side of the limit the parts were on. It also threw out every assembly that sat exactly on its limit, because for a computer 10.1 − 10 is a hair less than 0.1. And if two parts had the same name, the Python version gave them the wrong shares of the tolerance. A second check found these. The worked example keeps its numbers, apart from one sentence: the normal model overestimates the rejects 2.3 times, not 2.6. I had taken that from a single simulation with 32 rejects in it. <a href="/projects/tolerance-stack/">The calculator →</a></p>
       </div>

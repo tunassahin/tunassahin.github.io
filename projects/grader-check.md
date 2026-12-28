@@ -92,7 +92,13 @@ grader-check choices test.csv --question question --options a,b,c,d --key answer
 
 In the 4,183 validation questions of a medical exam set it finds 21 with an option twice. In 4 of those the right one is there twice, so a model can pick the right words and lose the point. One question is there twice with two different answers. More is on the page of [benchmarks I checked](/checked/). A test that passes can still have a wrong key: it sees contradictions, nothing else.
 
-This command isn't on PyPI yet. The [README](https://github.com/tunassahin/grader-check#does-a-multiple-choice-test-contradict-itself) says how to install it.
+This command came with version 0.3.0. The [README](https://github.com/tunassahin/grader-check#does-a-multiple-choice-test-contradict-itself) has the details.
+
+## 1.250 is not always one and a quarter {#decimal-comma}
+
+In Turkish, Italian and German 1.250 is one thousand two hundred and fifty, and 87.97 is written 87,97. Most graders don't expect that. Of 21 right answers with a decimal comma, the regex for GSM8K in lm-evaluation-harness, the numeric match in Inspect AI and the check in SciBench accept none. They were made for tests in English, so that is no fault of theirs. It becomes one when somebody marks a Turkish test with them.
+
+Mine had the same gap: it called 1.250 wrong for 1250. Now it asks a person, and if you tell it that the replies are in such a language, it reads all 21. There is a box for it in the calculator above. Then 2.976 µm means 2976 µm, so leave it off for English.
 
 ## Limits
 

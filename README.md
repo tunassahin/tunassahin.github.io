@@ -34,7 +34,7 @@ python tools/check_new_calculators.py ../robot-arm-control ../sheet-nest ../stoc
 ```
 
 `tools/check_eval_calculators.py` covers go-no-go (its example questions and 400 with other numbers) and
-grader-check (all 650 replies in three layouts and 3,000 random ones). Labels and verdicts must be identical.
+grader-check (all 650 replies in three layouts and 6,000 random ones, with and without the decimal comma). Labels and verdicts must be identical.
 The example questions on the page come from the library: `python tools/gonogo_questions.py ../go-no-go`.
 
 ```bash

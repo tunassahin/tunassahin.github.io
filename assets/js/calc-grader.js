@@ -103,24 +103,27 @@
   /* ---------------- numbers ---------------- */
   const SUPER = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789-+"[i]]));
   const unsuper = (s) => [...s].map((c) => SUPER[c] || c).join("");
-  const NUMBER = /(?<![\w.,])([-+]?)\s?(\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d{1,3}(?: \d{3})+(?:[.,]\d+)?(?!\d)|\d+[.,]\d+|\d+\.?|\.\d+)(?:[eE]([-+]?\d+)|\s*×\s*10\^\(?([-+]?\d+)\)?)?/g;
-  const NUMBER_HERE = new RegExp(NUMBER.source, "y"), POWER = /\^\(?([-+]?\d{1,3})\)?(?!\d)/y;
+  const NUMBER = /(?<![\w.,])([-+]?)\s?(\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:\.\d{3}){2,}(?!\.?\d)|\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d{1,3}(?: \d{3})+(?:[.,]\d+)?(?!\d)|\d+[.,]\d+|\d+\.?|\.\d+)(?:[eE]([-+]?\d+)|\s*×\s*10\^\(?([-+]?\d+)\)?)?/g;
+  const NUMBER_HERE = new RegExp(NUMBER.source, "y"), POWER = /\^\(?([-+]?\d{1,3})\)?(?!\d)/y, DOTTED = /^[1-9]\d{0,2}\.\d{3}$/;
   const PLAINER = [["\\cdot", "·"], ["\\times", "×"], ["\\approx", "≈"], ["\\pm", "±"], ["\\degree", "°"], ["^\\circ", "°"], ["^{\\circ}", "°"], ["° C", "°C"], ["° F", "°F"],
     ["\\Omega", "Ω"], ["\\mu ", "µ"], ["\\%", "%"], ["⋅", "·"], ["•", "·"], ["∙", "·"], ["μ", "µ"], ["\u2212", "-"], ["**", ""], ["`", ""], ["$", ""], ["\\(", ""], ["\\)", ""]];
 
   function tidy(text) {
-    let s = text.replace(/\\(?:text|mathrm|textbf|mathbf|operatorname|mbox|rm)\s*\{([^{}]*)\}/g, "$1");
-    s = s.replace(/\\[,;:! ]|~|\\quad|\\left|\\right|\{,\}|[\u00a0\u2009\u202f]/g, " ");
+    let s = text.replaceAll("{,}", ",").replace(/\\(?:text|mathrm|textbf|mathbf|operatorname|mbox|rm)\s*\{([^{}]*)\}/g, "$1");
+    s = s.replace(/\\[,;:! ]|~|\\quad|\\left|\\right|[\u00a0\u2009\u202f]/g, " ");
     for (const [a, b] of PLAINER) s = s.split(a).join(b);
     s = s.replace(/\\[dt]?frac\s*\{([\d.]+)\}\s*\{([\d.]+)\}/g, "$1/$2").replace(/\^\s*\{\s*([^{}]*?)\s*\}/g, "^$1");
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (m) => "^" + unsuper(m)).replace(/(?<=\d)\s*\^\s*(?=[-+(]*\d)/g, "^").replace(/(?<=\d)\s*(?:x|\*|·)\s*(?=10\s*\^)/g, " × ");
     return s.replace(/\\ /g, " ").replace(/(?<=[A-Za-z])-(?=[A-Za-z])/g, "·").replace(/[ \t]+/g, " ");
   }
 
-  function values(sign, digits, exponent) {
+  function values(sign, digits, exponent, comma) {
     let read;
-    if (/^\d{1,3}(\.\d{3})+,\d+$/.test(digits)) read = [digits.replaceAll(".", "").replace(",", ".")];
-    else if (/^\d{1,3},\d{3}$/.test(digits)) read = digits.startsWith("0") ? [digits.replace(",", ".")] : [digits.replace(",", ""), digits.replace(",", ".")];
+    if (/^(?:\d{1,3}(\.\d{3})+,\d+|\d{1,3}(\.\d{3}){2,})$/.test(digits)) read = [digits.replaceAll(".", "").replace(",", ".")];
+    else if (/^\d{1,3},\d{3}$/.test(digits)) {
+      const point = digits.replace(",", "."), whole = digits.replace(",", "");
+      read = digits.startsWith("0") || (comma && exponent) ? [point] : comma ? [point, whole] : [whole, point];
+    } else if (comma && !exponent && DOTTED.test(digits)) read = [digits.replace(".", ""), digits];
     else if (/^[\d ]+,\d+$/.test(digits)) read = [digits.replaceAll(" ", "").replace(",", ".")];
     else read = [digits.replaceAll(",", "").replaceAll(" ", "")];
     const power = exponent ? 10 ** parseInt(exponent, 10) : 1;
@@ -128,8 +131,8 @@
   }
 
   /* What the match says and where it ends, a power such as 10^3 included. */
-  function number(m, text) {
-    let read = values(m[1], m[2], m[3] || m[4]), stop = m.index + m[0].length;
+  function number(m, text, comma) {
+    let read = values(m[1], m[2], m[3] || m[4], comma), stop = m.index + m[0].length;
     POWER.lastIndex = stop;
     const p = m[3] || m[4] ? null : POWER.exec(text);
     if (p) { read = read.map((v) => (v < 0 || Object.is(v, -0) ? -1 : 1) * Math.abs(v) ** parseInt(p[1], 10)); stop = POWER.lastIndex; }
@@ -156,7 +159,7 @@
     return lines.length ? tidy(lines[lines.length - 1]) : "";
   }
 
-  function quantities(text) {
+  function quantities(text, comma) {
     const outside = text.replace(/\([^()]*\)/g, (m) => "_".repeat(m.length)), last = Math.max(outside.lastIndexOf("="), outside.lastIndexOf("≈"));
     if (last >= 0 && /\d/.test(outside.slice(last))) text = text.slice(last + 1);
     const out = []; let at = 0;
@@ -164,7 +167,8 @@
       NUMBER.lastIndex = at;
       const m = NUMBER.exec(text);
       if (!m) break;
-      let [read, stop] = number(m, text);
+      let [read, stop] = number(m, text, comma);
+      const dotted = DOTTED.test(m[2]) && !m[3] && !m[4] && stop === m.index + m[0].length;
       const under = text.slice(stop, stop + 400).match(/^\s?\/\s?(\d+(?:\.\d+)?)(?![\w.])/);
       if (under && parseFloat(under[1])) { read = read.map((v) => v / parseFloat(under[1])); stop += under[0].length; }
       let [unit, end] = readUnit(text.slice(stop));
@@ -174,7 +178,7 @@
         NUMBER_HERE.lastIndex = stop + end + rate[0].length;
         const n = NUMBER_HERE.exec(text);
         if (n) {
-          const [by, after] = number(n, text), [other, more] = readUnit(text.slice(after));
+          const [by, after] = number(n, text, comma), [other, more] = readUnit(text.slice(after));
           if (other === null || by.length > 1 || !by[0] || other[1][7] || other[1][8]) strange = true;           // 5 mg per 2 tablets
           else if (!sameKind(other, unit)) {                                                                     // but 16 kN / 18 kN are two answers
             read = read.map((v) => v / by[0]); unit = times(unit, other, -1); end = after + more - stop;
@@ -182,7 +186,7 @@
           }
         }
       }
-      out.push({ values: read, unit, rival: false, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), strange, start: m.index, end: stop + end });
+      out.push({ values: read, unit, dotted, rival: false, hedged: HEDGE.test(text.slice(Math.max(0, m.index - 40), m.index)), strange, start: m.index, end: stop + end });
       at = stop + end;
     }
     for (let i = out.length - 2; i >= 0; i--) {
@@ -196,30 +200,33 @@
   const sameKind = (a, b) => a[1].every((x, i) => x === b[1][i]);
   const asMoles = ([f, d]) => [f, [...d.slice(0, 5), d[5] + d[9], ...d.slice(6, 9), d[10]]];
 
-  function grade(reply, reference, unit, tol = 0.02) {
+  function grade(reply, reference, unit, tol = 0.02, comma = false) {
     const asked = unit ? parseUnit(unit) : [1, NONE], want = reference * asked[0], close = (v, w) => Math.abs(v - w) <= tol * Math.abs(w) * (1 + 1e-9);
     const say = (kind, note) => ({ kind, note, accepted: kind === "right" });
-    const found = quantities(finalPart(reply));
+    const found = quantities(finalPart(reply), comma);
     if (!found.length) return say("wrong", "no number in the final answer");
     let pool = found.filter((f) => f.unit && sameKind(f.unit, asked));
     if (!pool.length) pool = found.filter((f) => f.unit === null);
     if (!pool.length) pool = found;
     const si = pool.map((f) => f.values.map((v) => v * (f.unit || asked)[0]));
-    if (si.slice(1).some((x) => !x.some((a) => si[0].some((b) => close(a, b))))) return say("unclear", "several different answers");
+    const x = si[0].filter((b) => si.slice(1).every((other) => other.some((a) => close(a, b))));      // "1,250 N (1.25 kN)" is 1250 N
+    if (!x.length) return say("unclear", "several different answers");
     if (pool.some((f) => f.rival)) return say("unclear", "several different answers");
     if (pool.some((f) => f.hedged)) return say("unclear", "a limit, not an answer");
     if (pool.some((f) => f.strange)) return say("unclear", "a unit I don't know");
-    const f = pool[0], x = si[0];
+    const f = pool[0];
     if (f.unit && !sameKind(f.unit, asked) && sameKind(asMoles(f.unit), asMoles(asked))) return say("unclear", "equivalents and moles differ by the charge");
     if (f.unit && !sameKind(f.unit, asked)) return say("wrong", "a unit of another kind");
     const hits = x.map((v) => close(v, want));
-    if (hits.some(Boolean) && !hits[0]) return say("unclear", "right only with a decimal comma");
+    if (hits.some(Boolean) && !hits[0]) return say("unclear", comma ? "right only the English way" : "right only with a decimal comma");
+    if (!hits.some(Boolean) && si[0].some((v) => close(v, want))) return say("unclear", "several different answers");      // "1,250 N or 1.25 N" for 1250 N
     if (hits[0]) {
       if (f.unit === null) return say("right", unit ? "no unit given" : "");
       return say("right", Math.abs(f.unit[0] - asked[0]) <= 1e-9 * Math.max(f.unit[0], asked[0]) ? "" : "written in another unit");
     }
     if (close(-x[0], want)) return say("wrong", "wrong sign");
     if (f.unit && close(f.values[0], reference)) return say("wrong", "right number, wrong unit");
+    if (f.dotted && !comma && close(1000 * x[0], want)) return say("unclear", "right only with a dot for thousands");
     return say("wrong", "wrong number");
   }
 
@@ -237,22 +244,24 @@
   /* ---------------- page ---------------- */
   if (typeof document === "undefined" || !root.Calc) return;
   const { el, numberField } = root.Calc;
-  const SAMPLES = ["The torque is 88 N·m.", "T = 8.797 × 10¹ N·m", "So it takes 0.08797 kN·m.", "The torque is 87.97 kN·m.", "87.97 N", "88 or 176 N·m", "less than 87.97 N·m", "T = 0.2·36.66·12 = 87.97 Nm"];
+  const SAMPLES = ["The torque is 88 N·m.", "T = 8.797 × 10¹ N·m", "So it takes 0.08797 kN·m.", "The torque is 87.97 kN·m.", "87.97 N", "88 or 176 N·m", "less than 87.97 N·m", "T = 0.2·36.66·12 = 87.97 Nm", "Tork 87,97 N·m."];
   const GRADERS = [
     ["Is the number in the reply?", (r, n) => (contains(r, n) ? ["accepts", ""] : ["refuses", ""])],
     ["Last number in the reply", (r, n, u, tol) => (lastNumber(r, n, u, tol) ? ["accepts", ""] : ["refuses", ""])],
     ["Last number, knows powers of ten", (r, n, u, tol) => (lastWithExponent(r, n, u, tol) ? ["accepts", ""] : ["refuses", ""])],
-    ["Reads the unit (units.py)", (r, n, u, tol) => { const v = grade(r, parseFloat(n), u, tol); return [{ right: "accepts", wrong: "refuses", unclear: "asks a person" }[v.kind], v.note]; }],
+    ["Reads the unit (units.py)", (r, n, u, tol, comma) => { const v = grade(r, parseFloat(n), u, tol, comma); return [{ right: "accepts", wrong: "refuses", unclear: "asks a person" }[v.kind], v.note]; }],
   ];
 
   root.Calc.mount("grader", (box) => {
     const field = (label, value) => { const id = "g" + label.replace(/\W/g, ""), input = el("input", { id, type: "text", value, autocomplete: "off", spellcheck: "false" }); return { input, wrap: el("label", { class: "calc-field", for: id }, el("span", { class: "calc-label", text: label }), el("span", { class: "calc-input" }, input)), get: () => input.value.trim() }; };
     const num = field("Right answer", "87.97"), unit = field("Unit", "N·m"), tol = numberField("Tolerance", 2, "%", { min: 0 });
     const reply = el("textarea", { class: "calc-text g-reply", rows: 3, spellcheck: "false", "aria-label": "The reply to grade" });
+    const comma = el("input", { type: "checkbox", id: "gComma" }), commaBox = el("label", { class: "g-label", for: "gComma" }, comma, " The reply is in a language that writes 1.250,5 for 1250.5, such as Turkish or Italian");
     const chips = el("div", { class: "g-fix" }), out = el("div", { class: "calc-out", "aria-live": "polite" });
     reply.value = SAMPLES[3];
     for (const s of SAMPLES) { const b = el("button", { type: "button", class: "calc-btn ghost", text: s }); b.addEventListener("click", () => { num.input.value = "87.97"; unit.input.value = "N·m"; tol.input.value = "2"; reply.value = s; update(); }); chips.append(b); }
-    box.append(el("div", { class: "calc-grid" }, num.wrap, unit.wrap, tol.wrap), el("label", { class: "calc-label g-label", text: "Reply of the model: write anything, or take one of these" }), reply, chips, out);
+    box.append(el("div", { class: "calc-grid" }, num.wrap, unit.wrap, tol.wrap), el("label", { class: "calc-label g-label", text: "Reply of the model: write anything, or take one of these" }), reply, commaBox, chips, out);
+    comma.addEventListener("change", update);
     [num.input, unit.input, tol.input, reply].forEach((i) => i.addEventListener("input", update));
 
     function update() {
@@ -264,7 +273,7 @@
         if (unit.get()) parseUnit(unit.get());
       } catch (e) { out.append(el("p", { class: "calc-error", text: e.message })); return; }
       const table = el("table", { class: "calc-table wide" }, el("thead", {}, el("tr", {}, el("th", { text: "Grader" }), el("th", { text: "Verdict" }), el("th", { text: "Why" })))), body = el("tbody");
-      const says = GRADERS.map(([, f]) => f(reply.value, n, unit.get(), t));
+      const says = GRADERS.map(([, f]) => f(reply.value, n, unit.get(), t, comma.checked));
       const truth = says[3][0];
       GRADERS.forEach(([name], i) => {
         const [what, why] = says[i], off = i < 3 && truth !== "asks a person" && what !== truth || i < 3 && truth === "asks a person" && what === "accepts";

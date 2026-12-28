@@ -93,13 +93,19 @@ for _ in range(3000):
                     f"{x:.3g} {rng.choice(symbols)} or {x:.3g}", f"{x:.3g} {rng.choice(symbols)}{rng.choice(['/', ' per ', ' / '])}{rng.randint(1, 9)}"])
     cases.append([f"{rng.choice(['', 'X = ', 'So the final answer is ', '**'])}{s} {u}", f"{x:.4g}", rng.choice([w for w in (u, v) if w not in ("mOsm/kg", "mg/dose")] or ["mg"])])
 
+for _ in range(3000):                                       # dots and commas, one or two of them, English and Turkish way
+    x, u = round(10 ** rng.uniform(0, 7), 3), rng.choice(["N·m", "kN", "mm", "mg"])
+    d = lambda v: (lambda t: rng.choice([t, t.replace(",", "_").replace(".", ",").replace("_", "."), t.replace(",", "{,}"), t.replace(",", "")]))(f"{v:,.{rng.randrange(4)}f}")
+    s = d(x) + rng.choice(["", "", " × 10³", "e2"]) + f" {u}" + rng.choice(["", "", f" or {d(x)} {u}", f" ({d(x / 1000)} {u})", f"/{d(5)} mL"])
+    cases.append([s, repr(rng.choice([x, x, x * 1000, x / 1000])), u])
+
 
 def grades(reply, number, unit):
-    v = units.grade(reply, float(number), unit)
-    return [v.kind, v.note, graders.contains(reply, number, unit), graders.last_number(reply, number, unit), graders.last_number_with_exponent(reply, number, unit)]
+    v, w = units.grade(reply, float(number), unit), units.grade(reply, float(number), unit, decimal_comma=True)
+    return [v.kind, v.note, w.kind, w.note, graders.contains(reply, number, unit), graders.last_number(reply, number, unit), graders.last_number_with_exponent(reply, number, unit)]
 
 
-js = node("([r,n,u])=>{const v=C.grade(r,parseFloat(n),u);return [v.kind,v.note,C.contains(r,n),C.lastNumber(r,n),C.lastWithExponent(r,n)]}", cases)
+js = node("([r,n,u])=>{const v=C.grade(r,parseFloat(n),u),w=C.grade(r,parseFloat(n),u,0.02,true);return [v.kind,v.note,w.kind,w.note,C.contains(r,n),C.lastNumber(r,n),C.lastWithExponent(r,n)]}", cases)
 wrong = 0
 for c, b in zip(cases, js):
     if d := same(grades(*c), b):
