@@ -20,6 +20,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     </div>
     <div>
     <p class="dek">When a model gets 95 % on a test, somebody wrote the answer key. If the key is wrong, a model that solves the question loses the point. So I check keys, in any subject where I can show the mistake.</p>
+    <div class="cta project-links"><a class="btn primary" href="/checked/findings/">All {{ site.data.findings | size }} mistakes on one list</a></div>
     </div>
     </header>
     <div class="prose errata">
@@ -28,7 +29,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <p><b>Looked at:</b> the 1,237 test questions with a calculation. The authors published the answers on 22 December. A script searched them for two kinds of mistake, and every hit was looked up in the tables. Then 82 questions were solved again separately, most of them without seeing any answer, and only what both rounds call wrong is on the list.</p>
       <p><b>Found:</b> 27 answers that look wrong. In 16 a growth rate is divided by the new value and not by the old one: a company's table says -37.1 %, the key says -59.1 %. In 6 the minus sign of a number was lost. The other 5 are single mistakes. One lease can be extended by seven and ten years, and the key adds nine and ten.</p>
       <p><b>Not checked:</b> the other calculations, apart from two small samples, and the 329 questions without one. So 27 is not an error rate, there are probably more.</p>
-      <p><b>Status:</b> <a href="https://github.com/psunlpgroup/MultiHiertt/issues/6">reported on 28 December</a>, no reply yet. Others found mistakes in other parts of the same benchmark before me: <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/ed165f2ff227cf36c7e3ef88957dadd9-Paper-Conference.pdf">26 of 100 questions</a> in one paper, and <a href="https://huggingface.co/datasets/dimitrisdais/multihiertt-reviewed-subset">19 of 120</a> in a reviewed subset.</p>
+      <p><b>Status:</b> <a href="https://github.com/psunlpgroup/MultiHiertt/issues/6">reported on 28 December</a>, no reply yet. <a href="/checked/findings/?benchmark=MultiHiertt">See the rows</a>. Others found mistakes in other parts of the same benchmark before me: <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/ed165f2ff227cf36c7e3ef88957dadd9-Paper-Conference.pdf">26 of 100 questions</a> in one paper, and <a href="https://huggingface.co/datasets/dimitrisdais/multihiertt-reviewed-subset">19 of 120</a> in a reviewed subset.</p>
       </div>
 
       <div class="ps half">
@@ -45,7 +46,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <p><b>Found:</b> they disagree in 69 questions, and in 51 of those the scored answer looks wrong. (Until the evening of 27 December this said 65 and 47. <a href="/mistakes/">My script had missed four.</a>) One question asks for the average of 703.1 and 705.4. That is 704.25, but the scored answer is 705.25.</p>
       <p><b>Where both agree</b> they can still be wrong in the same way. So 100 of those questions, picked at random, were solved again, and the doubtful ones were checked twice. In 3 both answers are wrong: one asks for 2012 against 2011 and has 2011 against 2010. So there are more, probably 1 to 8 in every 100.</p>
       <p><b>Not checked:</b> the rest of the questions where both answers agree.</p>
-      <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">47 of them reported on 27 December</a>. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
+      <p><b>Status:</b> <a href="https://github.com/czyssrs/FinQA/issues/17">47 of them reported on 27 December</a>. <a href="/checked/findings/?benchmark=FinQA">See the rows</a>. Others had corrected wrong answers in a <a href="https://arxiv.org/abs/2506.05828">later version of these questions</a> before me.</p>
       </div>
 
       <div class="ps half">
@@ -53,7 +54,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <p><b>Looked at:</b> the 4,183 validation questions. Many come with an explanation that names the right letter, so a script compared that letter with the key.</p>
       <p><b>Found:</b> the letter could be read in 1,077 questions, and all 1,077 match the key. Other things are wrong. One question is in the file twice with the same four options, and the key says 20 mg in one and 60 mg in the other. Another one is there twice in slightly different words, and the key says 8 weeks in one and 10 weeks in the other. In 4 questions the option marked right is there more than once, and in one of them all four options are the same. A model can pick the right words and lose the point. At least 258 questions have lost the letters "rt": an artery is an "aery".</p>
       <p><b>Not checked:</b> the medicine. I'm not a doctor, so I only say where the file contradicts itself.</p>
-      <p><b>Status:</b> <a href="https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/9">reported on 28 December</a>, no reply yet. Others wrote about the <a href="https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/3">lost letters</a> before me.</p>
+      <p><b>Status:</b> <a href="https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/9">reported on 28 December</a>, no reply yet. <a href="/checked/findings/?benchmark=MedMCQA">See the rows</a>. Others wrote about the <a href="https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/3">lost letters</a> before me.</p>
       </div>
 
       <div class="ps half">
@@ -83,7 +84,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <p><b>Looked at:</b> 129 of the 1,717 questions in one file, and the arithmetic in the 1,638 answers to its rewritten questions. The questions were read and a script worked the numbers out again.</p>
       <p><b>Found:</b> 7 answers that look wrong, and an eighth that depends on how the question is read. One takes the flow in a half-full pipe over the area of the full pipe: 7.72 m³/s, where it should be 3.87. In more than 40 rewritten answers a step doesn't add up. One says that 1278.75 × 0.0258 is 52.45. It is 33.0.</p>
       <p><b>Not checked:</b> the other questions. The 129 were picked by subject, so this is not an error rate for the whole set.</p>
-      <p><b>Status:</b> <a href="https://github.com/AI4Engi/EngiBench/issues/2">reported on 26 December</a>, no reply yet.</p>
+      <p><b>Status:</b> <a href="https://github.com/AI4Engi/EngiBench/issues/2">reported on 26 December</a>, no reply yet. <a href="/checked/findings/?benchmark=EngiBench">See the rows</a>.</p>
       </div>
 
       <div class="ps half">
@@ -91,7 +92,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <p><b>Looked at:</b> part of the public file of 1,185 questions. I compared every doubtful answer with its drawing.</p>
       <p><b>Found:</b> 4 reference answers to correct. One says that 60 + 60 and 125 contradict each other, but the drawing shows a gap between the two hubs: 60 + 5 + 60 = 125.</p>
       <p><b>Not checked:</b> the rest of the file, so there is no error rate here either.</p>
-      <p><b>Status:</b> <a href="https://github.com/xiaofengShi/MechVQA/issues/6">reported on 25 December</a>, no reply yet.</p>
+      <p><b>Status:</b> <a href="https://github.com/xiaofengShi/MechVQA/issues/6">reported on 25 December</a>, no reply yet. <a href="/checked/findings/?benchmark=MechVQA">See the rows</a>.</p>
       </div>
 
       <div class="ps half">
