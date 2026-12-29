@@ -11,6 +11,13 @@ for (const [cda, crr, kmh] of [[0.75, 0.01, 100], [0.6, 0.007, 130], [0.9, 0.014
 }
 // pipe: A4 and a semitone in cents; a pipe closed at one end sounds an octave below an open one
 assert.equal(JSON.stringify(F.note(440)), '{"name":"A4","cents":0}'); assert.equal(F.note(123.47).name, "B2"); close(F.sound(20), 343.2, 1e-3); close(F.pitch(0.5, 20, false) / F.pitch(0.5, 20, true), 2, 1e-12);
+// threads: a 0.1 mm thread by hand, and the sentences on the page hold in both tables
+const [silk] = F.THREADS.orb; close(F.thread(silk, false).N, 14.137, 1e-3); close(F.thread(silk, false).J, 1.0210, 1e-3); close(F.thread(silk, false).kmh, Math.sqrt(2 * 1.0210 / 0.058) * 3.6, 1e-3);
+for (const t of Object.values(F.THREADS)) {
+  const [thick, heavy] = [false, true].map((h) => t.map((x) => F.thread(x, h))), top = (l, k) => l.reduce((a, b) => (b[k] > a[k] ? b : a)).name;
+  heavy.forEach((x, i) => close(x.area * t[i][1], heavy[0].area * 1.3, 1e-12));
+  assert.ok(thick[1].N > thick[0].N && heavy[0].N > 3 * heavy[1].N); for (const l of [thick, heavy]) { assert.equal(top(l, "N"), "Kevlar"); assert.equal(top(l, "J"), "Spider's thread"); }
+}
 // coin: 9 or 10 out of 10 is 11 in 1024
 close(F.luck(9, 10), 11 / 1024, 1e-12); close(F.luck(0, 10), 1, 1e-12);
 // gold: a shuffled window starts and ends where the real one does

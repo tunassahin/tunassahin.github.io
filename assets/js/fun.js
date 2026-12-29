@@ -1,4 +1,4 @@
-/* "Things I measure for fun": gold charts, a coasting car and a clarinet as a pipe. Needs calc-common.js.
+/* "Things I measure for fun": gold charts, a coasting car, a clarinet as a pipe and a spider's thread. Needs calc-common.js.
    The physics is in root.Fun so that tools/check_fun.mjs can test it without a page. */
 (function (root) {
   "use strict";
@@ -42,7 +42,19 @@
   const NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
   function note(f) { const n = 69 + 12 * Math.log2(f / 440), k = Math.round(n); return { name: NAMES[((k % 12) + 12) % 12] + (Math.floor(k / 12) - 1), cents: Math.round((n - k) * 100) }; }
 
-  root.Fun = { moves, build, shuffle, luck, force, coast, timeBetween, identify, sound, pitch, note };
+  /* ---- threads: [name, density g/cm3, strength GPa, strain at break %, energy to break MJ/m3], from two published tables ---- */
+  const THREADS = {
+    orb: [["Spider's thread", 1.3, 1.8, 30, 130], ["Steel", 7.8, 3.0, 2, 6], ["Kevlar", 1.4, 3.6, 3, 50], ["Nylon", 1.1, 0.9, 18, 80]],            // Elices et al., JOM 2005, Table I
+    garden: [["Spider's thread", 1.3, 1.1, 27, 180], ["Steel", 7.8, 1.5, 0.8, 6], ["Kevlar", 1.4, 3.6, 2.7, 50], ["Nylon", 1.1, 0.95, 18, 80]],     // PMC2658765, Table 1
+  };
+  /* One metre of thread. The spider's is 0.1 mm thick; the others are as thick, or as heavy. BALL: a tennis ball, kg. */
+  const BALL = 0.058;
+  function thread([name, rho, strength, strain, energy], heavy, silk = 1.3) {
+    const area = Math.PI / 4 * 1e-4 ** 2 * (heavy ? silk / rho : 1), N = strength * 1e9 * area, J = energy * 1e6 * area;
+    return { name, area, strain, N, kg: N / G, J, kmh: Math.sqrt(2 * J / BALL) * 3.6, mm: Math.sqrt(4 * area / Math.PI) * 1e3 };
+  }
+
+  root.Fun = { THREADS, thread, moves, build, shuffle, luck, force, coast, timeBetween, identify, sound, pitch, note };
   if (typeof document === "undefined") return;
 
   const { el, svg, numberField, results, plot } = root.Calc;
@@ -172,7 +184,66 @@
     paint(); window.addEventListener("resize", paint);
   }
 
-  document.querySelectorAll("[data-fun=car]").forEach(car); document.querySelectorAll("[data-fun=pipe]").forEach(pipe);
+  /* ---- 4. spider's thread ---- */
+  function silk(box) {
+    let heavy = false, energy = false, table = "orb", frame = 0;
+    const view = el("div"), say = el("p", { class: "drag-say", "aria-live": "polite" }), model = el("div", { hidden: true });
+    const choice = (label, options, set) => {
+      const row = el("div", { class: "silk-pick", role: "group", "aria-label": label }, el("span", { text: label }));
+      options.forEach(([text, value], i) => {
+        const b = el("button", { type: "button", class: "calc-btn ghost", text, "aria-pressed": String(i === 0) });
+        b.addEventListener("click", () => { set(value); [...row.querySelectorAll("button")].forEach((o) => o.setAttribute("aria-pressed", String(o === b))); run(); });
+        row.append(b);
+      });
+      return row;
+    };
+    const all = () => THREADS[table].map((t) => thread(t, heavy)), value = (t) => (energy ? t.J : t.kg);
+    const kilos = (x) => (x < 1 ? `${Math.round(x * 100) * 10} g` : `${x.toFixed(1)} kg`);
+    function paint(k) {                                                               // k: 0 nothing hangs, 1 the thread is about to break
+      const W = Math.max(280, Math.min(640, box.clientWidth - 40)), small = W < 460, L = 120, top = 26, ts = all(), most = Math.max(...ts.map(value)), col = W / 4;
+      const s = svg("svg", { viewBox: `0 0 ${W} 300`, class: "beam-view silk-view", role: "img", "aria-label": ts.map((t) => `${t.name}: ${energy ? t.J.toFixed(2) + " joule" : kilos(t.kg)}, ${t.strain} percent longer`).join(". ") });
+      const put = (t, a, x) => { const e = svg(t, a); if (x) e.textContent = x; s.append(e); };
+      put("path", { d: `M4,${top}H${W - 4}`, class: "p-wall" }); put("path", { d: `M4,${top + L}H${W - 4}`, class: "silk-mark" });
+      put("text", { x: col, y: top + L - 5, "text-anchor": "middle", class: "b-unit" }, small ? "" : "length before");
+      ts.forEach((t, i) => {
+        const x = col * (i + 0.5), y = top + L * (1 + t.strain / 100 * k), r = 34 * Math.sqrt(value(t) / most) * Math.sqrt(k);
+        put("text", { x, y: 15, "text-anchor": "middle", class: "b-unit" }, small && i === 0 ? "Spider" : t.name);
+        put("path", { d: `M${x},${top}V${y}`, class: i ? "silk-line" : "silk-line is-silk", "stroke-width": (4.5 * t.mm / 0.11).toFixed(2) });
+        put(energy ? "circle" : "rect", energy ? { cx: x, cy: y + r, r, class: i ? "silk-load" : "silk-load is-silk" } : { x: x - r, y, width: 2 * r, height: 2 * r, rx: 3, class: i ? "silk-load" : "silk-load is-silk" });
+        put("text", { x, y: 268, "text-anchor": "middle", class: "silk-num" }, energy ? `${(t.J * k * (k < 1 ? k : 1)).toFixed(2)} J` : kilos(t.kg * k));
+        put("text", { x, y: 288, "text-anchor": "middle", class: "b-unit" }, small ? `+${t.strain} %` : `${t.strain} % longer`);
+      });
+      view.replaceChildren(s);
+    }
+    function run() {
+      const ts = all(), [a, b] = ts, x = value(a) / value(b), times = (r) => (r >= 10 ? Math.round(r) : r.toFixed(1));
+      const order = ts.slice().sort((p, q) => value(q) - value(p)), best = order[0].name;
+      say.textContent = energy
+        ? `One metre of the spider's thread takes ${a.J.toFixed(1)} J before it breaks. That is a tennis ball at ${Math.round(a.kmh)} km/h. The steel stops one at ${Math.round(b.kmh)} km/h. ${best === a.name ? "Here the spider beats all three" : best + " takes the most"}, because its thread gives way and keeps pulling.`
+        : x < 1 ? `Equally thick, the steel holds ${times(1 / x)} times as much as the spider's thread. ${best} holds the most.`
+        : `Equally heavy, the spider's thread holds ${times(x)} times as much as the steel, because steel is six times as dense and the wire gets thinner. ${best} still holds the most.`;
+      cancelAnimationFrame(frame);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return paint(1);
+      const t0 = performance.now(), step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 1100)); paint(k); if (k < 1) frame = requestAnimationFrame(step); };
+      frame = requestAnimationFrame(step);
+    }
+    const ask = el("p", { class: "play-q", text: "A spider's thread and a steel wire, equally thick. Which one holds more weight?" }), opts = el("div", { class: "play-opts guess-opts" });
+    ["The spider's thread", "The steel wire", "About the same"].forEach((t, i) => {
+      const b = el("button", { type: "button", text: t });
+      b.addEventListener("click", () => {
+        [...opts.children].forEach((o, j) => { o.disabled = true; o.classList.add(j === 1 ? "is-right" : j === i ? "is-wrong" : "is-off"); });
+        ask.textContent = (i === 1 ? "Yes, the steel. " : "No, the steel. ") + "So where does \"stronger than steel\" come from? Make them equally heavy, then throw something at them.";
+        model.hidden = false; run();
+      });
+      opts.append(b);
+    });
+    model.append(choice("The threads are", [["equally thick", false], ["equally heavy", true]], (v) => { heavy = v; }), choice("What counts is", [["the weight it holds", false], ["the energy it takes", true]], (v) => { energy = v; }),
+      choice("Numbers for", [["a golden orb spider", "orb"], ["a garden spider", "garden"]], (v) => { table = v; }), view, say);
+    box.replaceChildren(ask, opts, model);
+    let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (!model.hidden) { cancelAnimationFrame(frame); paint(1); } }, 150); });
+  }
+
+  document.querySelectorAll("[data-fun=silk]").forEach(silk); document.querySelectorAll("[data-fun=car]").forEach(car); document.querySelectorAll("[data-fun=pipe]").forEach(pipe);
   const g = document.querySelector("[data-fun=gold]");
   if (g) fetch("/assets/fun/gold.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => gold(g, d)).catch(() => { g.textContent = "The prices could not be loaded. Please reload the page."; });
 })(typeof window !== "undefined" ? window : globalThis);
