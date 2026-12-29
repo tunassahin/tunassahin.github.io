@@ -16,11 +16,13 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, sys.argv[1])
 from gradercheck.choices import Question, contradictions, read_key  # noqa: E402
+from gradercheck.__main__ import questions_of  # noqa: E402
 from gradercheck.steps import steps  # noqa: E402
 
 rng = random.Random(29)
@@ -94,13 +96,13 @@ def random_text():
 # --- multiple choice ----------------------------------------------------------------------------
 
 def try_choices(name, questions):
-    mine = [[[f.kind, list(f.rows), f.marked, len(f.note) > 0] for f in contradictions([Question(t, tuple(o), k) for t, o, k in qs])] for qs in questions]
-    js = "qs=>T.contradictions(qs.map(([text,options,key])=>({text,options,key}))).map(f=>[f.kind,f.rows,f.marked,f.note.length>0])"
+    mine = [[[f.kind, list(f.rows), f.marked, len(f.note) > 0, list(f.also)] for f in contradictions([Question(t, tuple(o), k) for t, o, k in qs])] for qs in questions]
+    js = "qs=>T.contradictions(qs.map(([text,options,key])=>({text,options,key}))).map(f=>[f.kind,f.rows,f.marked,f.note.length>0,f.also])"
     return compare(name, questions, mine, node(js, questions))
 
 
 OPTIONS = ["5 mV", "5 MV", "5 mv", "Yes", "yes", "yes.", "No", "3-Jan", "5-10", "10-15", "Jan-15", "<5", "20%", "88 N·m", "88 kN·m", " 88  N·m ", "", "None", "STRASSE", "straße", "µ", "μ", "ısı", "İstanbul", "istanbul", "A. 5", "(A) 5", "(B) 6", "C、7", "x²", "½"]
-TEXTS = ["The torque is", "The torque is:", "the  torque IS …", "How many mW?", "How many MW?", "How many mw?", "What is ½?", "", "Straße", "STRASSE", "Σας", "ΣΑΣ", "İZMİR?", "İzmir?", "izmir", "IŞIK", "Işık", "ışık", "IŞIK İ", "Maße", "Masse", "MASSE", "STRAẞE"]
+TEXTS = ["The torque is", "The torque is:", "the  torque IS …", "How many mW?", "How many MW?", "How many mw?", "What is ½?", "", "Straße", "STRASSE", "Σας", "ΣΑΣ", "İZMİR?", "İzmir?", "izmir", "IŞIK", "Işık", "ışık", "IŞIK İ", "Maße", "Masse", "MASSE", "STRAẞE", "SINIR", "sınır", "sinir", "INCH", "inch"]
 
 
 def random_test():
@@ -135,6 +137,21 @@ FILES = [  # name, text, {what guess() says}, the kinds of findings
     ("a.csv", "question,answer\nQ,1 Pa\nQ,1 pA\n", {}, ["conflict"]),
     ("a.csv", "question,answer\nQ,Yes\nQ,yes\nR,5 KG\nR,5 kg\nS,1e3\nS,1000\nT,$10\nT,10\n", {}, []),
     ("a.csv", "question,answer\nQ,10 €\nQ,10 $\n", {}, ["conflict"]),
+    ("a.csv", "question,answer\nQ,10 €\nQ,10 EUR\nR,10 ₺\nR,10 TRY\nS,\"1.000,50 €\"\nS,1000.50 €\nT,1 °C\nT,274.15 K\nT,33.8 °F\n", {}, []),
+    ("a.csv", "question,answer\nQ,10000000001\nQ,10000000002\nR,IĞDIR\nR,ığdır\nS,sınır\nS,sinir\n", {}, ["conflict", "conflict"]),
+    ("a.csv", "question,A,B,answer\nISPARTA,a,b,A\nısparta,a,b,B\nsınır,a,b,A\nsinir,a,b,B\n", {}, ["conflict"]),
+    ("a.json", '[{"question":"Q","choices":{"label":["A","C"],"text":["X","C"]},"answer":"C"},{"question":"Q","choices":{"label":["A","C"],"text":["C","X"]},"answer":"C"}]', {}, ["conflict"]),
+    ("a.json", '{"train":[{"question":"Q","answer":1}],"data":{"test":[{"question":"Q","answer":2}]}}', {}, ["conflict"]),
+    ("a.json", '{"train":[{"question":"Q","answer":1}],"test":[null,{"question":"Q","answer":2}]}', {}, ["conflict"]),
+    ("a.json", '[{"question":"Q","answer":1},null,{"question":"Q","answer":2}]', {}, ["conflict"]),
+    ("a.json", '[{"question":"Q","choices":{"label":["1","3"],"text":["red","blue"]},"answer":"2"}]', {}, ["key"]),
+    ("a.json", '[{"question":"Q","choices":{"label":["A","A"],"text":["red","blue"]},"answer":"A"}]', {}, ["key"]),
+    ("a.csv", "question,opb,opa,opc,answer\nQ,blue,red,red,A\n", {}, ["twice, marked"]),
+    ("a.csv", "question,seçenekB,seçenekA,seçenekC,cevap\nQ,blue,red,red,A\n", {}, ["twice, marked"]),
+    ("a.csv", "question,optionB,optionA,optionC,answer\nQ,blue,red,red,A\n", {}, ["twice, marked"]),
+    ("a.csv", "question,B,A,C,answer\nQ,B. blue,A. red,C. red,A\n", {}, ["twice, marked"]),
+    ("a.csv", "question,answer_id,correct_text\nQ,1,red\nQ,1,blue\n", {"key": "correct_text"}, ["conflict"]),
+    ("a.csv", "question,solution,answer\nQ,2*8=24,24\n" + "R,,1\n" * 400, {"solution": "solution"}, ["off"]),
     ("a.csv", "question,answer\nQ,1 kg\nQ,1000 g\nQ,1001 g\n", {}, ["conflict"]),
     ("a.csv", "question_id,prompt,answer_type,answer\n1,Name?,x,A\n2,Name?,x,B\n", {"question": "prompt", "key": "answer"}, ["conflict"]),
     ("a.csv", "question,A,B,answer_idx\nQ,x,y,1\nR,x,y,0\n", {"key": "answer_idx", "first": 0}, []),
@@ -159,6 +176,29 @@ FILES = [  # name, text, {what guess() says}, the kinds of findings
 ]
 
 
+def try_columns():
+    """The same random files through questions_of() of the command line and through the page: names, labels, keys in any order."""
+    names = [["A", "B", "C"], ["option_b", "option_a", "option_c"], ["opc", "opa", "opb"], ["option_2", "option_1", "option_3"], ["A", "C", "D"], ["x", "why", "z"], ["seçenekB", "seçenekA", "seçenekC"], ["1", "3", "4"]]
+    texts = ["red", "blue", "A", "C", "X", "10", "20", "2", "B. red", "A. red", "C. red", "A. blue", ""]
+    keys = ["A", "b", "(C)", "D", "X", "1", "2", "3", "0", "20", "red", ["B"], ["C"], None, "9" * 310, 2, 1.0]
+    cases, mine = [], []
+    with tempfile.TemporaryDirectory() as folder:
+        path = pathlib.Path(folder) / "t.json"
+        for _ in range(8000):
+            cols, form, first, rows = rng.choice(names), rng.choice(["columns", "labels", "record", "list", "number"]), rng.choice([0, 1]), []
+            for _ in range(rng.randint(1, 4)):
+                o, k = [rng.choice(texts) for _ in cols], rng.choice(keys)
+                row = {"q": rng.choice(["Q", "IŞIK", "ışık"]), "k": k}
+                row.update(dict(zip(cols, o)) if form == "columns" else {"o": {"label": cols if rng.random() < .9 else ["A", "A", "B"], "text": o} if form == "labels" else dict(zip(cols, o)) if form == "record" else o if form == "list" else 4})
+                rows.append(row)
+            options = cols if form == "columns" else ["o"]
+            path.write_text(json.dumps(rows))
+            mine.append([[f.kind, list(f.rows), f.marked, list(f.also)] for f in contradictions(questions_of(str(path), "q", ",".join(options), "k", first))])
+            cases.append([rows, options, first])
+    js = "([rows,options,first])=>T.contradictions(T.questionsOf(T.readFile('a.json',JSON.stringify(rows)),{question:'q',context:'',key:'k',options,first})).map(f=>[f.kind,f.rows,f.marked,f.also])"
+    return compare("options by name", cases, mine, node(js, cases))
+
+
 def try_files():
     js = """([name, t]) => { const rows = T.readFile(name, t), c = T.guess(rows), out = [];
       if (c.question && c.key) for (const f of c.options.length ? T.contradictions(T.questionsOf(rows, c)) : T.repeated(rows.map((r) => T.whole(r, c)), rows.map((r) => T.text(r[c.key])))) out.push(f.kind + (f.marked ? ", marked" : ""));
@@ -173,7 +213,7 @@ def try_files():
     return bad
 
 
-bad = try_files() + try_steps("random texts", [random_text() for _ in range(60000)]) + try_choices("random tests", [random_test() for _ in range(20000)]) + try_keys() + try_csv()
+bad = try_files() + try_columns() + try_steps("random texts", [random_text() for _ in range(60000)]) + try_choices("random tests", [random_test() for _ in range(20000)]) + try_keys() + try_csv()
 for p in rest:
     if (p / "grade_school_math/data").exists():
         rows = [json.loads(x) for n in ("train", "test") for x in (p / f"grade_school_math/data/{n}.jsonl").read_text(encoding="utf-8").splitlines()]

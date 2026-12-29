@@ -307,7 +307,7 @@
   function plainOptions(options) {
     let texts = options.map((o) => String(o).trim());
     const labels = texts.map((t) => t.match(/^\(?([A-Z])\s*[).:、．]/));
-    if (texts.length > 1 && labels.every((m, i) => m && m[1].charCodeAt(0) === 65 + i)) texts = texts.map((t, i) => t.slice(labels[i][0].length));
+    if (texts.length > 1 && labels.every(Boolean) && labels.map((m) => m[1]).sort().every((c, i) => c.charCodeAt(0) === 65 + i)) texts = texts.map((t, i) => t.slice(labels[i][0].length));
     return texts.map(option);
   }
 
@@ -319,8 +319,23 @@
     }
     return word.split(/[ßẞ]/).map(casefold).join("ß");
   }
-  const turkish = (s) => (/[İıĞğŞş]/.test(s) ? s.replaceAll("I", "ı").replaceAll("İ", "i") : s);                  // the capital of ı is I
-  const plainQuestion = (s) => turkish(String(s).replace(/\s+/g, " ").trim().replace(/[ :.?\-–_…]+$/, "")).replace(/[\p{L}\p{Nl}\p{No}]+/gu, (w) => (/^\p{L}/u.test(w) ? fold(w) : w));
+  /* A capital I stays one: it can be the capital of i or, in Turkish, of ı. */
+  const dots = (word, low) => (word.length === low.length ? [...low].map((x, k) => (word[k] === "I" ? "I" : x)).join("") : low);
+  const words = (s) => s.replaceAll("İ", "i").replace(/[\p{L}\p{Nl}\p{No}]+/gu, (w) => (/^\p{L}/u.test(w) ? dots(w, fold(w)) : w));
+  const plainQuestion = (s) => words(String(s).replace(/\s+/g, " ").trim().replace(/[ :.?\-–_…]+$/, ""));
+
+  const alike = (a, b) => a.every((x, n) => x === b[n] || x === "I" || b[n] === "I");
+  /* The positions of texts that say the same. IŞIK is ışık and INCH is inch, but sınır isn't sinir. */
+  function groups(texts) {
+    const found = new Map();                                                         // without the difference between I, ı and i
+    texts.forEach((t, i) => {
+      const k = t.replace(/[Iı]/g, "i"); if (!found.has(k)) found.set(k, []);
+      const g = found.get(k).find(([u]) => u === t || (u.length === t.length && alike([...u], [...t])));
+      if (!g) found.get(k).push([t, [i]]);
+      else { if (g[0].includes("I") && g[0] !== t) { const c = [...t]; g[0] = [...g[0]].map((a, n) => (a === "I" ? c[n] : a)).join(""); } g[1].push(i); }
+    });
+    return [...found.values()].flatMap((l) => l.map(([, rows]) => rows));
+  }
 
   /* Another option is marked, and each question offers what the other one calls right. */
   function differ(aOptions, a, bOptions, b) {
@@ -330,13 +345,13 @@
 
   /* questions: [{text, options: [...], key: position or null}] -> [{kind, rows, note, marked}] */
   function contradictions(questions) {
-    const out = [], same = new Map(), add = (kind, rows, note, marked = false) => out.push({ kind, rows, note, marked });
+    const out = [], usable = [], add = (kind, rows, note, marked = false, also = []) => out.push({ kind, rows, note, marked, also });
     questions.forEach((q, i) => {
       const options = plainOptions(q.options), inside = q.key !== null && q.key >= 0 && q.key < options.length;
       if (q.key === null) add("key", [i], "it can't be read");
       else if (!inside) add("key", [i], "the marked option doesn't exist");
       else if (!options[q.key]) add("key", [i], "the marked option is empty");
-      else { const t = plainQuestion(q.text); if (!same.has(t)) same.set(t, []); same.get(t).push([i, options, options[q.key]]); }
+      else { const t = plainQuestion(q.text); if (t) usable.push([t, [i, options, options[q.key]]]); }
       for (const o of new Set(options)) {
         const n = options.filter((x) => x === o).length;
         if (o && n > 1) { const right = inside && options[q.key] === o; add("twice", [i], `${n} × “${cut(o)}”${right ? ", marked right" : ""}`, right); }
@@ -344,13 +359,12 @@
       const dates = options.filter((o) => DATE.test(o));
       if ((dates.length && options.every((o) => !o || DATE.test(o) || RANGE.test(o))) || dates.length > 1) add("date", [i], dates.join(", "));
     });
-    for (const [text, rows] of same) {
-      if (!text) continue;
-      const first = new Map(), marked = new Map();                                   // rows with the same options and the same key count once
-      for (const row of rows) { const k = JSON.stringify([row[1], row[2]]); if (!first.has(k)) first.set(k, row); }
+    for (const group of groups(usable.map((u) => u[0]))) {
+      const rows = group.map((k) => usable[k][1]), first = new Map(), copies = new Map(), marked = new Map();                                   // rows with the same options and the same key count once
+      for (const row of rows) { const k = JSON.stringify([row[1], row[2]]); if (!first.has(k)) { first.set(k, row); copies.set(row[0], []); } else copies.get(first.get(k)[0]).push(row[0]); }
       for (const row of first.values()) { const k = casefold(row[2]); if (!marked.has(k)) marked.set(k, []); marked.get(k).push(row); }
       for (const [i, ao, a] of first.values()) for (const o of new Set(ao.map(casefold))) for (const [j, bo, b] of marked.get(o) || [])
-        if (j > i && differ(ao, a, bo, b)) add("conflict", [i, j], `“${cut(a)}” or “${cut(b)}”`);
+        if (j > i && differ(ao, a, bo, b)) add("conflict", [i, j], `“${cut(a)}” or “${cut(b)}”`, false, [...copies.get(i), ...copies.get(j)].sort((x, y) => x - y));
     }
     return out.sort((x, y) => x.rows[0] - y.rows[0] || x.rows.length - y.rows.length || (x.rows[1] || 0) - (y.rows[1] || 0) || (x.kind < y.kind ? -1 : x.kind > y.kind ? 1 : 0));
   }
@@ -369,30 +383,30 @@
   }
 
   /* ---------------- only here: repeated questions without options ---------------- */
-  const number = (s) => { if (/^\s*[-+]?\d+,(?:\d{1,2}|\d{4,})\s*$/.test(s)) s = s.replace(",", "."); const t = s.replace(/[$€£]/g, "").replace(/(?<=\d),(?=\d{3}(?!\d))/g, "").trim(); return /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(t) ? parseFloat(t) : null; };
-  const CURRENCY = /[$€£¥₺₹]|\b(?:USD|EUR|GBP|TRY|JPY|CHF|INR)\b/;
+  const number = (s) => { if (/^\s*[-+]?\d{1,3}(?:\.\d{3})+,\d+\s*$/.test(s)) s = s.replaceAll(".", "").replace(",", "."); else if (/^\s*[-+]?\d+,(?:\d{1,2}|\d{4,})\s*$/.test(s)) s = s.replace(",", "."); const t = s.replace(/[$€£]/g, "").replace(/(?<=\d),(?=\d{3}(?!\d))/g, "").trim(); return /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(t) ? parseFloat(t) : null; };
+  const CURRENCY = /[$€£¥₺₹]|\b(?:USD|EUR|GBP|TRY|JPY|CHF|INR)\b/, CODE = { $: "USD", "€": "EUR", "£": "GBP", "¥": "JPY", "₺": "TRY", "₹": "INR" };
 
   /* What an answer says, so that two of them can be compared: 1e3 and 1000, 1 kg and 1000 g are the same. 1 mV and 1 MV aren't. */
   function meaning(s) {
-    const n = number(s.replace(CURRENCY, "")); if (n !== null) return "number " + +n.toPrecision(10);
+    const n = number(s.replace(CURRENCY, "")); if (n !== null) return "number " + n;
     const m = s.trim().replace(/\.$/, "").match(/^([-+]?[\d.,]*\d(?:[eE][-+]?\d+)?)\s*([^\d\s.,].*)$/), v = m ? number(m[1]) : null;
     if (v !== null) for (const name of [m[2], m[2].toLowerCase()]) {
       let unit; try { unit = parseUnit(name); } catch (e) { continue; }
-      if (unit[1].some((x) => x)) return `quantity ${+(v * unit[0]).toPrecision(10)} ${unit[1]}`;
+      const degrees = unit[1].reduce((n, x) => n + Math.abs(x), 0) === 1 && (unit[1][7] || unit[1][8]);                                 // 1 °C is 274.15 K
+      if (degrees) return `quantity ${+((unit[1][7] ? v : (v - 32) / 1.8) + 273.15).toPrecision(12)} ${parseUnit("K")[1]}`;
+      if (unit[1].some((x) => x)) return `quantity ${+(v * unit[0]).toPrecision(12)} ${unit[1]}`;
     }
-    return "text " + option(s).replace(/[\p{L}\p{Nl}\p{No}]+/gu, (w) => (/^\p{L}/u.test(w) ? fold(w) : w));
+    return "text " + words(option(s));
   }
 
   /* One finding for every other answer, against the first one. A thousand copies of a question don't make a million pairs. */
   function repeated(questions, answers) {
-    const out = [], same = new Map();
-    questions.forEach((q, i) => { const t = plainQuestion(q); if (!t || !answers[i].trim()) return; if (!same.has(t)) same.set(t, []); same.get(t).push(i); });
-    for (const rows of same.values()) {
-      if (rows.length < 2) continue;
-      const money = rows.map((i) => (answers[i].match(CURRENCY) || [""])[0]), mixed = new Set(money.filter(Boolean)).size > 1, first = new Map();        // 10 € isn't 10 $, but 10 can be either
-      rows.forEach((i, n) => { const k = meaning(answers[i]) + (mixed ? " " + money[n] : ""); if (!first.has(k)) first.set(k, i); });
-      const [a, ...others] = first.values(), copies = rows.length > first.size ? `. The question is there ${rows.length} times` : "";
-      for (const b of others) out.push({ kind: "conflict", rows: [a, b], note: `“${cut(option(answers[a]))}” or “${cut(option(answers[b]))}”${copies}`, marked: false });
+    const out = [], asked = questions.map((q, i) => [plainQuestion(q), i]).filter(([t, i]) => t && answers[i].trim());
+    for (const group of groups(asked.map(([t]) => t))) {
+      if (group.length < 2) continue;
+      const rows = group.map((k) => asked[k][1]), money = rows.map((i) => (answers[i].match(CURRENCY) || [""])[0]).map((c) => CODE[c] || c), mixed = new Set(money.filter(Boolean)).size > 1;        // 10 € isn't 10 $, but 10 can be either
+      const [a, ...others] = groups(rows.map((i, n) => meaning(answers[i]) + (mixed ? " " + money[n] : ""))).map((g) => g.map((n) => rows[n])).sort((x, y) => x[0] - y[0]);
+      for (const b of others) out.push({ kind: "conflict", rows: [a[0], b[0]], note: `“${cut(option(answers[a[0]]))}” or “${cut(option(answers[b[0]]))}”`, marked: false, also: [...a.slice(1), ...b.slice(1)].sort((x, y) => x - y) });
     }
     return out.sort((x, y) => x.rows[0] - y.rows[0] || x.rows[1] - y.rows[1]);
   }
@@ -428,24 +442,33 @@
   }
 
   const isRecord = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
-  /* The lists of rows in a record, also one level down: {"train": [...], "test": [...]} or {"data": {"train": [...]}}. */
+  /* The lists of rows in a record, also further down: {"train": [...], "data": {"test": [...]}}. */
   function partsOf(x, before = "", deep = 0) {
-    const found = Object.entries(x).filter(([, v]) => Array.isArray(v) && v.length && v.every(isRecord)).map(([k, v]) => [before + k, v]);
-    if (found.length || deep) return found;
-    const inside = Object.entries(x).filter(([, v]) => isRecord(v));
-    if (inside.some(([, v]) => Object.values(v).some((y) => y !== null && typeof y !== "object"))) return [];                    // {"q1": {"question": ...}}: these are the rows
-    return inside.flatMap(([k, v]) => partsOf(v, k + ".", 1));
+    const all = Object.entries(x), lists = all.filter(([, v]) => Array.isArray(v) && v.some(isRecord));
+    const inside = all.filter(([, v]) => isRecord(v)), plain = (v) => Object.values(v).some((y) => y !== null && typeof y !== "object");
+    if (!lists.length && inside.some(([, v]) => plain(v))) return [];                // {"q1": {"question": ...}}: these are the rows
+    return all.flatMap(([k, v]) => (Array.isArray(v) && v.some(isRecord) ? [[before + k, v]] : isRecord(v) && deep < 2 ? partsOf(v, before + k + ".", deep + 1) : []));
+  }
+
+  /* Entries that aren't rows, such as null, are left out, and the page says so. */
+  function onlyRecords(list, name = "") {
+    const at = list.flatMap((r, i) => (isRecord(r) ? [i] : [])), bad = list.length - at.length, out = at.map((i) => list[i]);
+    if (bad) out.warning = `${bad.toLocaleString("en")} ${bad === 1 ? "entry" : "entries"}${name ? ` in ${name}` : ""} can't be read as a question and ${bad === 1 ? "is" : "are"} left out, the first is number ${list.findIndex((r) => !isRecord(r))}.`;
+    if (bad || name) out.places = at.map((i) => (name ? `${name} ${i}` : String(i)));
+    return out;
   }
   function readJSON(text) {
     let x; try { x = JSON.parse(text.replace(/^\ufeff/, "")); } catch (e) { const rows = text.trim().includes("\n") ? (() => { try { return readJSONL(text); } catch (f) { return null; } })() : null; if (!rows) throw new Error("This is not valid JSON."); x = rows; }
+    if (Array.isArray(x)) return x.some(isRecord) ? onlyRecords(x) : x;
     if (!isRecord(x)) return x;
     const parts = partsOf(x);
     if (!parts.length) return Object.values(x).every(isRecord) ? Object.values(x) : x;
     /* Lists with the same columns are parts of one test: train and test. Another list, of subjects or sources, isn't. */
-    const names = (l) => new Set(l.slice(0, 50).flatMap((r) => Object.keys(r))), asks = (l) => !!guess(l.slice(0, 200).map((r) => flat(r))).question;
+    const names = (l) => new Set(l.slice(0, 50).filter(isRecord).flatMap((r) => Object.keys(r))), asks = (l) => !!guess(l.filter(isRecord).slice(0, 200).map((r) => flat(r))).question;
     const main = parts.find(([, l]) => asks(l)) || parts[0], has = names(main[1]), mine = parts.filter(([, l]) => { const n = [...names(l)]; return l === main[1] || n.filter((k) => has.has(k)).length > Math.max(n.length, has.size) / 2; });
-    const out = mine.flatMap(([, l]) => l), others = parts.filter((p) => !mine.includes(p)).map(([n]) => n);
-    if (mine.length > 1) out.places = mine.flatMap(([n, l]) => l.map((_, i) => `${n} ${i}`));
+    const read = mine.map(([n, l]) => onlyRecords(l, mine.length > 1 ? n : "")), out = read.flat(), others = parts.filter((p) => !mine.includes(p)).map(([n]) => n);
+    if (read.some((l) => l.places)) out.places = read.flatMap((l) => l.places);
+    const lost = read.map((l) => l.warning).filter(Boolean).join(" "); if (lost) out.warning = lost;
     const said = [mine.length > 1 ? `The file has ${mine.length} lists of questions, and I read them together: ${mine.map(([n, l]) => `${n} (${l.length.toLocaleString("en")})`).join(", ")}.` : "", others.length ? `I read only ${mine.map(([n]) => n).join(", ")} and left out ${others.join(", ")}.` : ""].filter(Boolean).join(" ");
     if (said) out.note = said;
     return out;
@@ -460,9 +483,10 @@
   function readFile(name, text) {
     const kind = (name.match(/\.([a-z0-9]+)$/i) || ["", ""])[1].toLowerCase();
     if (!["csv", "tsv", "json", "jsonl", "ndjson"].includes(kind)) throw new Error(/^(?:xlsx?|ods|numbers)$/.test(kind) ? "I can't read a spreadsheet file. Save it as CSV first." : "I can read .csv, .tsv, .json and .jsonl. Save the file as one of these first.");
-    const rows = kind === "json" ? readJSON(text) : kind === "jsonl" || kind === "ndjson" ? readJSONL(text) : readCSV(text);
+    let rows = kind === "json" ? readJSON(text) : kind === "jsonl" || kind === "ndjson" ? readJSONL(text) : readCSV(text);
+    if (kind !== "json" && rows.some(isRecord) && !rows.every(isRecord)) rows = onlyRecords(rows);
     if (!Array.isArray(rows) || !rows.length || !rows.every(isRecord)) throw new Error("I can't find a list of questions in this file. Every question should be one row, with named columns.");
-    return kind === "csv" || kind === "tsv" ? rows : Object.assign(rows.map((r) => flat(r)), { places: rows.places, note: rows.note });
+    return kind === "csv" || kind === "tsv" ? rows : Object.assign(rows.map((r) => flat(r)), { places: rows.places, note: rows.note, warning: rows.warning });
   }
 
   /* A list that was written into a cell: ["a", "b"], ['a', 'b'] or {'A': 'a'}. */
@@ -483,7 +507,7 @@
 
   /* What the columns A, B, C or option_1, option_2 are called, if all of them end that way. The key means the name, not the order. */
   function placesOf(names) {
-    for (const t of [/(?:^|[ _.\-]|option|choice|answer|opt|ans)([a-z])$/i, /(\d+)$/]) {
+    for (const t of [/(?:^|[ _.\-]|^option|^choice|^answer|^opt|^ans|^op|^opsiyon|^secenek|^seçenek)([a-z])$/i, /(\d{1,6})$/]) {
       const found = names.map((n) => (n.trim().match(t) || [])[1]);
       if (found.every(Boolean) && new Set(found.map((x) => x.toUpperCase())).size === found.length) return found.map((x) => (/\d/.test(x) ? +x - Math.min(...found) : x.toUpperCase().charCodeAt(0) - 65));
     }
@@ -519,30 +543,37 @@
       const found = names.filter((n) => t.test(base(n)));
       if (found.length > 1) { options = found; break; }
     }
+    const NAMED = /solution|rationale|explanation|working|reasoning|steps|çözüm|cozum|lösung|loesung|soluzione|spiegazione/;
     const question = find(/^question$/, /^(?:problem|soru|domanda|frage)$/, /question|problem|prompt|query|stem|input|soru|domanda|frage/), rest = (n) => !options.includes(n) && !options.some((o) => n.startsWith(o + ".")) && n !== question && !ABOUT_ANSWER.test(base(n));
     const pick = (...tries) => { for (const t of tries) { const n = names.find((x) => rest(x) && t.test(base(x)) && filled(x)); if (n) return n; } return ""; };
-    const key = pick(/^(?:answer_?key|answerkey|correct_?answer|correct_?option|cop|gold)$/, /^(?:answer|label|target|cevap|risposta|antwort|final_?answer)$/, /answer|correct|label|gold|target|cevap|risposta|antwort|lösung|loesung/);
+    const key = pick(/^(?:answer_?key|answerkey|correct_?answer|correct_?option|cop|gold)$/, /^(?:answer|label|target|cevap|risposta|antwort|final_?answer)$/, /^(?!.*[ _.\-]id$)(?:.*(?:answer|correct|label|gold|target|cevap|risposta|antwort|lösung|loesung))/, /answer|correct|label/);
     const context = pick(/^(?:passage|context|article|story|paragraph|metin)$/);
-    let best = "", most = 0;
-    for (const n of names) if (n !== question && n !== context && !options.includes(n) && !/question|problem|prompt/.test(base(n))) { const c = some.filter((r) => typeof r[n] === "string" && (r[n].length > 15 ? /\d\s*(?:=|≈|\\approx)\s*\S/ : /\d\s*[-+*\/×·÷^]\s*\d[^=≈]*[=≈]\s*[-\d]/).test(r[n])).length; if (c > most) { best = n; most = c; } }
+    let best = "", most = 0, sure = false;
+    for (const n of names) if (n !== question && n !== context && !options.includes(n) && !/question|problem|prompt/.test(base(n))) { const named = NAMED.test(base(n)), c = (named ? rows : some).filter((r) => typeof r[n] === "string" && (r[n].length > 15 ? /\d\s*(?:=|≈|\\approx)\s*\S/ : /\d\s*[-+*\/×·÷^]\s*\d[^=≈]*[=≈]\s*[-\d]/).test(r[n])).length; if (c > most) { best = n; most = c; sure = named; } }
     const values = key ? rows.map((r) => text(r[key]).trim()) : [], digits = values.length && values.every((v) => /^\d*$/.test(v)), first = digits && !values.includes("0") ? 1 : 0;
-    return { names, question, context, options, key, solution: most > 1 || (most && some.length < 10) ? best : "", first };
+    return { names, question, context, options, key, solution: most > 1 || (most && (sure || some.length < 10)) ? best : "", first };
   }
 
   /* Two passages can have the same question, so the passage is part of it. */
   const whole = (r, c) => (c.context ? text(r[c.context]) + "\n" : "") + (text(r[c.question]).trim() ? text(r[c.question]) : "");
   function questionsOf(rows, c) {
     const all = rows.map((r) => {
-      const { options, labels, places } = optionsOf(r, c.options); let v = r[c.key];
+      const { options, labels, places: columns } = optionsOf(r, c.options); let v = r[c.key];
       if (Array.isArray(v) && v.length === 1) v = v[0];
-      const s = text(v).trim(), said = options.map((o) => o.trim()).indexOf(s), letter = s.match(LETTER); let key = labels ? labels.findIndex((l) => l.trim() === s) : -1;
-      if (key < 0 && labels && letter && labels.every((l) => LETTER.test(l.trim()))) { key = labels.findIndex((l) => l.trim().match(LETTER)[1].toUpperCase() === letter[1].toUpperCase()); if (key < 0) key = said; }
-      else if (key < 0 && places && (letter || /^\d+(?:\.0)?$/.test(s))) { key = places.indexOf(letter ? letter[1].toUpperCase().charCodeAt(0) - 65 : parseInt(s, 10) - c.first); if (key < 0) key = said; }
-      else if (key < 0) key = readKey(Array.isArray(v) ? text(v) : v, options, c.first);
-      return { text: whole(r, c), options, key, said, short: !!letter || /^\d+$/.test(s), place: letter ? letter[1].toUpperCase().charCodeAt(0) - 65 : parseInt(s, 10) - c.first };
+      const s = text(v).trim(), said = options.map((o) => o.trim()).indexOf(s), letter = s.match(LETTER), digits = /^\d+(?:\.0)?$/.test(s);
+      const names = labels && labels.map((l) => l.trim()), places = names ? placesOf(names) : columns, place = letter ? letter[1].toUpperCase().charCodeAt(0) - 65 : parseInt(s, 10) - c.first;
+      let key;
+      const name = names && digits && !names.includes(s) ? s.replace(/\.0$/, "") : s;                                               // 1.0 is the label 1
+      if (names && names.includes(name)) key = names.indexOf(name) === names.lastIndexOf(name) ? names.indexOf(name) : null;                    // two options called A
+      else if (!places || !(letter || digits)) key = readKey(Array.isArray(v) ? text(v) : v, options, c.first);
+      else if (names && digits && names.every((n) => /^\d+$/.test(n))) key = said;                                                  // 2, and the labels are 1 and 3
+      else key = places.includes(place) ? places.indexOf(place) : said;
+      const heads = places && options.map((o) => o.match(/^\s*\(?([A-Z])\s*[).:、．]/));                                             // the column A holds "A. red"
+      const plain = heads && heads.length && heads.every((m, n) => m && m[1].charCodeAt(0) - 65 === places[n]) ? options.map((o, n) => o.slice(heads[n][0].length)) : options;
+      return { text: whole(r, c), options: plain, key, said, free: digits && !names, out: place < 0 || place >= options.length };
     });
     /* 10 out of 10, 20, 30: if every key is the text of an option and one of them can't be a place, all of them are texts. */
-    if (all.every((q) => q.said >= 0) && all.some((q) => q.short && (q.place < 0 || q.place >= q.options.length))) for (const q of all) q.key = q.said;
+    if (all.every((q) => q.free && q.said >= 0) && all.some((q) => q.out)) for (const q of all) q.key = q.said;
     return all.map(({ text: t, options, key }) => ({ text: t, options, key }));
   }
 

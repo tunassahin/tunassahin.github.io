@@ -62,13 +62,19 @@ W = {17: "(703.1+705.4)/2", 53: "3.0e6/401362", 75: "(11.02-9.52)/9.52", 84: "(1
      967: "(231.1+203.4+221.1)/3", 995: "(1410.5-1229.0)/1229.0", 999: "(558368-506032)/506032", 1007: "(160.62-100)/100", 1016: "48/7000",
      1042: "(326.5+328.4+322.4)/3", 1044: "(9.3-8.4)/8.4", 1047: "(509-707)/707",
      341: "1300/804", 384: "2900/900.1", 328: "400*1000000*(4.50-4.25)/100", 129: "151700/800", 636: "8.0/13.4", 896: "612.5*1000000*4.46/100"}
-NOTE = {713: "The table is in thousands and the question asks for millions. The written answer, 139801, is in thousands too.",
-        528: "The table is in thousands and the question asks for millions. The written answer, 37079.75, is in thousands too.",
+NOTE = {265: "57,800 is in the table. A footnote says about 57,100, which gives 65.0 %.", 384: "The question says 2009, but the 2.9 billion were borrowed in 2008. 2.9 is in billions and 900.1 in millions.",
+        678: "The 259.7 are cash and other assets, which the table calls primarily inventories and receivables. So the share is an estimate.",
+        817: "The question doesn't say what the gain is compared with. This takes the value of the securities, as the written answer does.",
+        897: "How much could also mean the amount, 1,473 in the table. The written answer is a share, 35 %.",
+        713: "The table is in thousands and the question asks for millions. The written answer, 139801, is in thousands too.",
+        528: "The table is in thousands and the question asks for millions. It doesn't say average, but the written answer is one. The written answer, 37079.75, is in thousands too.",
         833: "100,000 dollars become 311,810, so the gain is 211,810.", 803: "This is for 2007. The question names no year, and 2006 gives 58.9 million.",
         348: "Both numbers are rounded in the text, so this is not exact.", 53: "The 3.0 million is rounded.",
-        926: "The program divides 1990 and not 199.", 341: "1.3 is in billions and 804 in millions.", 384: "2.9 is in billions and 900.1 in millions.",
+        926: "The program divides 1990 and not 199.", 341: "1.3 is in billions and 804 in millions.", 
         328: "The program takes 0.25 percent as 0.25.", 129: "The question asks for thousands of dollars.", 636: "The key divides 2011 by 2010.",
         896: "After the hedge these notes cost 4.46 %. The 4.72 % in the key belongs to another loan in the same text."}
+UNIT = {17: "million dollars", 234: "thousand dollars", 298: "million dollars", 328: "dollars", 615: "dollars", 706: "million shares", 713: "million dollars", 528: "million dollars",
+        872: "million dollars", 129: "thousand dollars", 833: "dollars", 896: "dollars", 348: "million dollars", 53: "dollars", 1042: "million shares", 967: "million dollars"}
 ROUGH = {348: "about 275,000", 803: "about 58.4 million", 53: "about 7.47"}
 ABOUT = {713: "Average of three numbers, in millions", 528: "Average of four numbers, in millions", 53: "Cash received for each warrant", 234: "Total value of some shares", 343: "Return per year over five years", 348: "Total assets", 460: "Next year's ratio, with the same improvement",
          615: "Price of one share", 803: "Number of shares, from the dividends paid", 833: "Gain on 100,000 dollars after five years", 129: "Price of each site, in thousands", 328: "Interest saved in a year",
@@ -79,7 +85,7 @@ for i, c in W.items():
     assert abs(v - e) > 1e-3 * abs(v), (i, v, e)
     pct = "%" in str(q["answer"]) or re.search(r"percent|growth rate|rate of return", q["question"])
     kind = "wrong scale" if i in (341, 384, 328, 129) else "wrong calculation"
-    right = ROUGH.get(i) or num(v) + (f" ({v * 100:.3g} %)".replace("-", "−") if pct and abs(v) < 20 else "")
+    right = (ROUGH.get(i) or num(v)) + (" " + UNIT[i] if i in UNIT else "") + (f" ({v * 100:.3g} %)".replace("-", "−") if pct and abs(v) < 20 else "")
     add("FinQA", i, kind, ABOUT.get(i) or asks(c), num(e), right, f"{show(c)}." + (" " + NOTE[i] if i in NOTE else ""), F17 if i not in (341, 384, 328, 129, 636, 896) else "", FV, FQ[i]["id"])
 add("FinQA", 157, "wrong calculation", "Share of a total", "349", FQ[157]["qa"]["answer"].replace("%", " %") + " (the written answer in the same row)",
     "The program adds three years, 126 + 111 + 112, and never divides by the total.", F17, FV, FQ[157]["id"])
@@ -104,7 +110,7 @@ for i, c, kind, why in ([(i, c, "divided by the new value", f"{show(c)}. The key
     q, v = MH[i]["qa"], eval(c)
     assert abs(v - q["answer"]) > min(.1, 1e-3 * abs(q["answer"])), i
     pc = (lambda x: f" ({x * 100:.3g} %)".replace("-", "−")) if kind.startswith("divided") else (lambda x: "")
-    add("MultiHiertt", i, kind, {203: "Next year's ratio, with the same improvement", 970: "Sum over the years above a limit", 1018: "How many numbers are above the average", 1057: "The greatest of three numbers", 1417: "Last year of a lease with two extensions"}.get(i) or asks(c), *(("2041", "2039") if i == 1417 else (num(q["answer"]) + pc(q["answer"]), num(v) + pc(v))), why, M6, MV, MH[i]["uid"])
+    add("MultiHiertt", i, kind, {203: "Next year's ratio, with the same improvement", 970: "Sum over the years above a limit", 1018: "How many numbers are above the average", 1057: "The greatest of three numbers", 1417: "Last year of a lease with two extensions"}.get(i) or asks(c), *(("2041", "2039") if i == 1417 else (num(q["answer"]) + pc(q["answer"]), num(v) + pc(v) + (" thousand" if i == 970 else ""))), why, M6, MV, MH[i]["uid"])
 
 # ---------------------------------------------------------------- EngiBench
 E2, EV = "https://github.com/AI4Engi/EngiBench/issues/2", "Level1&2_dataset.csv at 9f145ed, column answer"
@@ -113,19 +119,19 @@ for r in ((1004, "Flow in a pipe that runs half full", "7.72 m³/s", "3.87 m³/s
           (643, "Bending strength of concrete, loaded at the third points", "6.60 and 7.33 MPa", "4.40 and 4.89 MPa", "PL / bd². The key uses the formula for one load in the middle."),
           (1003, "Rectangular weir, three times the flow", "1.55 times the head", "2.08 times the head", "3^(2/3). The key fits a triangular weir."),
           (1142, "Wave force of 130 N on a model, scale 40", "8320 N", "8320 kN", "130 × 40³ = 8,320,000 N."),
-          (978, "Temperature in a tyre that bursts at 300 K", "240 °C", "240 K (−33 °C)", "The number is right and the unit is wrong."),
-          (1163, "Speed of a two-stage pump, part (d)", "365 rpm", "357 rpm", "Half the head per stage at the same specific speed. The file solves its own rewritten version this way.")):
+          (978, "Temperature in a tyre that bursts at 300 K", "240 °C", "240 K (−33 °C)", "300 / 1.251, the value that the question gives for 2^(1/3), is 240 K and not °C. With the exact root it is 238 K."),
+          (1163, "Speed of a two-stage pump, part (d)", "365 rpm", "357 rpm", "Half the head per stage, if the specific speed stays the same. The question doesn't say so, but the file solves its own rewritten version this way.")):
     add("EngiBench", r[0], "wrong unit" if r[0] in (1142, 978) else "wrong calculation", *r[1:], E2, EV)
-for r in ((955, "1278.75 × 0.0258", "52.45", "33.0"), (957, "0.000142857^0.4", "0.0546", "0.0290"), (997, "1.887^2.857", "5.42", "6.14"), (1016, "(1/8) × 0.050 × 1000 × 3²", "112.5", "56.3"),
+for r in ((955, "1278.75 × 0.0258", "52.45 m³/s", "33.0 m³/s"), (957, "0.000142857^0.4", "0.0546", "0.0290"), (997, "1.887^2.857", "5.42", "6.14"), (1016, "(1/8) × 0.050 × 1000 × 3²", "112.5 N/m²", "56.3 N/m²"),
           (1080, "1250 / (2.2 × 8.4^1.5)", "11.73 m, so 2 bays", "23.3 m, so 4 bays"), (1123, "1.7688^2.515", "7.345, so 881 kPa", "4.20, so 504 kPa"), (1139, "0.5 × 1260 × 0.0004 × 72.97 / 4", "11.00", "4.60"),
           (1174, "0.125^0.4", "0.495", "0.435"), (839, "60 × 3 / (0.04 × 9)", "5000 V/m", "500 V/m"), (761, "4π·10⁻⁷ × 600 × 200 × 5·10⁻⁴ / 0.1", "2.4π·10⁻⁶ H", "2.4π·10⁻⁴ H")):
     add("EngiBench", r[0], "step doesn't add up", r[1], r[2], r[3], "The calculation in the file doesn't give the number written after it.", E2, EV.replace("column answer", "column rewritten_answer"))
 
 # ---------------------------------------------------------------- MechVQA and MedMCQA
 V6, VV = "https://github.com/xiaofengShi/MechVQA/issues/6", "mechvqa_benchmark.jsonl at 2551ad8"
-add("MechVQA", 971, "contradiction that isn't one", "Do 23 and 17 + 17 agree?", "they contradict each other", "they don't", "The 23 starts at the centre of a circle and the 17 + 17 at the tip of the ear.", V6, VV)
-add("MechVQA", 978, "contradiction that isn't one", "Hex head: do e min = 3.38 and s min = 3.02 agree?", "they contradict each other", "they don't", "3.38 is a lower limit. A regular hexagon with s = 3.02 has e = 3.49.", V6, VV)
-add("MechVQA", 979, "contradiction that isn't one", "Do 60 + 60 and 125 agree?", "they contradict each other", "they don't", "The section shows a gap between the two hubs: 60 + 5 + 60 = 125.", V6, VV)
+add("MechVQA", 971, "contradiction that isn't one", "Is 23 next to 17 + 17 a contradiction?", "yes", "no", "The 23 starts at the centre of a circle and the 17 + 17 at the tip of the ear.", V6, VV)
+add("MechVQA", 978, "contradiction that isn't one", "Hex head: is e min = 3.38 with s min = 3.02 a contradiction?", "yes", "no", "3.38 is a lower limit. A regular hexagon with s = 3.02 has e = 3.49.", V6, VV)
+add("MechVQA", 979, "contradiction that isn't one", "Is 125 next to 60 + 60 a contradiction?", "yes", "no", "The section shows a gap between the two hubs: 60 + 5 + 60 = 125.", V6, VV)
 add("MechVQA", 1144, "wrong calculation", "Total height of the part", "115", "can't be read from the drawing", "14 + 34 + 26 + 26 + 15 leaves out one stretch that has no number.", V6, VV)
 D9, DV = "https://huggingface.co/datasets/openlifescienceai/medmcqa/discussions/9", "validation split at 91c6572"
 add("MedMCQA", "455 and 2966", "same question, two answers", "Dose of an antibiotic", "20 mg in one, 60 mg in the other", "one of them is wrong", "The four options are the same in both rows.", D9, DV)

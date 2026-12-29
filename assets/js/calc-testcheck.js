@@ -62,17 +62,17 @@
     }
 
     async function check(name, rows, c) {
-      const mine = ++run, found = [], count = { ok: 0, off: 0, scale: 0 }, did = [], add = (kind, rowsOf, what, detail = "") => found.push({ kind, rows: rowsOf, what, detail });
+      const mine = ++run, found = [], count = { ok: 0, off: 0, scale: 0 }, did = [], add = (kind, rowsOf, what, detail = "", also = []) => found.push({ kind, rows: rowsOf, what, detail, also });
       const wait = el("p", { class: "calc-note", text: "Checking …" }); out.replaceChildren(wait);
       await new Promise((r) => setTimeout(r)); if (mine !== run) return;
       if (c.question && c.key && c.options.length) {
         const qs = T.questionsOf(rows, c), broken = qs.filter((q) => q.key === null || q.key >= q.options.length || q.key < 0).length;
         if (rows.length > 3 && broken > rows.length / 2) { out.replaceChildren(el("p", { class: "calc-warn", text: `In ${many(broken, "row", "rows")} the key doesn't lead to an option. I think that a column is chosen wrongly above, or the first option has another number.` })); return; }
-        for (const f of T.contradictions(qs)) add(f.kind === "twice" && f.marked ? "marked" : f.kind, f.rows, f.note, T.text(rows[f.rows[0]][c.question]));
+        for (const f of T.contradictions(qs)) add(f.kind === "twice" && f.marked ? "marked" : f.kind, f.rows, f.note, T.text(rows[f.rows[0]][c.question]), f.also);
         did.push(many(rows.length, "question with options", "questions with options"));
       } else if (c.question && c.key) {
         const q = rows.map((r) => T.text(r[c.question])), a = rows.map((r) => T.text(r[c.key]));
-        for (const f of T.repeated(rows.map((r) => T.whole(r, c)), a)) add("conflict", f.rows, f.note, q[f.rows[0]]);
+        for (const f of T.repeated(rows.map((r) => T.whole(r, c)), a)) add("conflict", f.rows, f.note, q[f.rows[0]], f.also);
         a.forEach((x, i) => { if (!x.trim()) add("empty", [i], "no answer", q[i]); });
         did.push(many(rows.length, "question with an open answer", "questions with open answers"));
       }
@@ -93,13 +93,14 @@
     }
 
     function report(name, found, did, rows) {
-      const where = (f) => f.rows.map((i) => (rows.places ? rows.places[i] : i)).join(" and ");
+      const place = (i) => (rows.places ? rows.places[i] : i), where = (f) => f.rows.map(place).join(" and ");
+      const more = (f, n) => (f.also.length ? ` Also in ${f.also.length === 1 ? "row" : "rows"} ${f.also.slice(0, n).map(place).join(", ")}${f.also.length > n ? ` and ${(f.also.length - n).toLocaleString("en")} more, all in the report` : ""}.` : "");
       if (!did.length) { out.replaceChildren(el("p", { class: "calc-warn", text: "Choose the question and the right answer, or a column with worked solutions. Without them I can't check anything." })); return; }
       const hard = found.filter((f) => f.kind !== "scale" && f.kind !== "twice"), list = did.length > 1 ? did.slice(0, -1).join(", ") + " and " + did[did.length - 1] : did[0];
-      const parts = [el("p", { class: hard.length || rows.warning ? "calc-warn" : "calc-ok", text: `I read ${list}. ${hard.length ? many(new Set(hard.flatMap((f) => f.rows)).size, "row needs", "rows need") + " a look." : rows.warning ? "I found no contradiction in the part I could read." : "No contradiction found."}` })];
+      const parts = [el("p", { class: hard.length || rows.warning ? "calc-warn" : "calc-ok", text: `I read ${list}. ${hard.length ? many(new Set(hard.flatMap((f) => [...f.rows, ...f.also])).size, "row needs", "rows need") + " a look." : rows.warning ? "I found no contradiction in the part I could read." : "No contradiction found."}` })];
       for (const [kind, [title, why]] of Object.entries(KIND)) {
         const these = found.filter((f) => f.kind === kind); if (!these.length) continue;
-        const body = el("tbody"), line = (f) => body.append(el("tr", {}, el("td", { text: where(f) }), el("td", {}, el("span", { text: f.what }), f.detail ? el("small", { text: short(f.detail) }) : null)));
+        const body = el("tbody"), line = (f) => body.append(el("tr", {}, el("td", { text: where(f) }), el("td", {}, el("span", { text: f.what + (f.also.length ? "." : "") + more(f, 8) }), f.detail ? el("small", { text: short(f.detail) }) : null)));
         these.slice(0, SHOWN).forEach(line);
         parts.push(el("h3", { text: `${title} (${these.length.toLocaleString("en")})` }), el("p", { class: "calc-note", text: why }),
           el("table", { class: "calc-table wide tc-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Row" }), el("th", { text: "What I see" }))), body));
@@ -108,11 +109,11 @@
       if (found.length) {
         const get = el("button", { type: "button", class: "calc-btn", text: "Download the report (CSV)" });
         get.addEventListener("click", () => {
-          const csv = "\ufeff" + [["row", "kind", "what", "question or value"], ...found.map((f) => [where(f), KIND[f.kind][0], f.what, f.detail])].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+          const csv = "\ufeff" + [["row", "kind", "what", "question or value", "also in rows"], ...found.map((f) => [where(f), KIND[f.kind][0], f.what, f.detail, f.also.map(place).join(" ")])].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
           const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: name.replace(/\.[^.]+$/, "") + "-report.csv" });
           a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         });
-        parts.push(el("p", { class: "calc-note", text: "Rows are counted from 0, without the line of column names. In a spreadsheet, add 2." + (rows.places ? " The name in front is the list in the file." : "") }), get);
+        parts.push(el("p", { class: "calc-note", text: "Rows are counted from 0, without the line of column names. In a spreadsheet, add 2." + (rows.places && !/^\d/.test(rows.places[0]) ? " The name in front is the list in the file." : "") }), get);
       }
       out.replaceChildren(...parts);
     }
