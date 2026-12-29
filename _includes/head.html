@@ -33,6 +33,6 @@
 <meta name="twitter:description" content="{{ seo_desc | escape }}">
 <meta name="twitter:image" content="{{ seo_image }}">
 {%- comment -%} Counts visits without cookies; the numbers are private. Not on the app's own pages, nor on the drawing test for people. {%- endcomment -%}
-{%- unless page.url contains "/pratica" or page.url contains "/read-check" %}{% if site.goatcounter and site.goatcounter != "" %}
+{%- unless page.url contains "/pratica" or page.url contains "/read-check" or page.url contains "/question-check" %}{% if site.goatcounter and site.goatcounter != "" %}
 <script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="/assets/js/count.js"></script>
 {%- endif %}{% endunless %}
