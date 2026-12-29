@@ -92,6 +92,8 @@ grader-check choices test.csv --question question --options a,b,c,d --key answer
 
 In the 4,183 validation questions of a medical exam set it finds 21 with an option twice. In 4 of those the right one is there twice, so a model can pick the right words and lose the point. One question is there twice with two different answers. More is on the page of [benchmarks I checked](/checked/). A test that passes can still have a wrong key: it sees contradictions, nothing else.
 
+You can also do this and the check of worked solutions [in your browser](/checked/your-test/), without installing anything.
+
 This command came with version 0.3.0. The [README](https://github.com/tunassahin/grader-check#does-a-multiple-choice-test-contradict-itself) has the details.
 
 ## 1.250 is not always one and a quarter {#decimal-comma}

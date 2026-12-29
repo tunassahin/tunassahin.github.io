@@ -237,7 +237,7 @@
   const lastWithExponent = (reply, number, unit, tol = 0.02) =>
     lastOf(reply.replace(/\s*(?:×|\\times|\*)\s*10\^?\{?([-⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)\}?/g, (m, e) => "e" + unsuper(e)), /-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/g, number, tol);
 
-  const api = { parseUnit, tidy, quantities, finalPart, grade, contains, lastNumber, lastWithExponent };
+  const api = { oneUnit, symbol, parseUnit, tidy, quantities, finalPart, grade, contains, lastNumber, lastWithExponent };
   if (typeof module !== "undefined") module.exports = api;
   root.GraderCheck = api;
 

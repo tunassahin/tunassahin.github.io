@@ -1,0 +1,55 @@
+---
+layout: null
+title: Check your own test
+description: "Drop a file with questions and answers. The page looks for calculations that don't add up, options that are there twice and keys that contradict each other. The file stays in your browser."
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<title>{{ page.title }} · Tuna Şahin</title>
+</head>
+<body>
+{% include nav.html %}
+<main>
+  <article class="article project">
+    <header class="art-head">
+    <div>
+    <a class="back" href="/checked/">← Benchmarks I checked</a>
+    <p class="eyebrow" style="margin:22px 0 10px">Testing the tests</p>
+    <h1>Check your own test</h1>
+    </div>
+    <div>
+    <p class="dek">You have a file with questions and answers, for a model or for a class. Drop it here and see whether it contradicts itself. You don't need to install anything, and the file stays in your browser.</p>
+    </div>
+    </header>
+    <div class="prose">
+      <div class="ps">
+      <div class="calc" data-calc="testcheck"><noscript><p>This needs JavaScript.</p></noscript></div>
+      </div>
+      <div class="ps half">
+      <h2>What it looks for</h2>
+      <p>If there are worked solutions, it reads every calculation that has only numbers in it and works it out again: "2 * 8 = 24 hours" is found. If there are options, it looks for one that is there twice, for a key that points nowhere, and for 5-10 that a spreadsheet turned into 5-Oct. In both cases it looks for a question that is in the file twice with another answer.</p>
+      </div>
+      <div class="ps half">
+      <h2>What it can't see</h2>
+      <p>It doesn't know the subject. A wrong formula worked out correctly passes, and so does a key that is simply wrong. So an empty list doesn't mean that the test is right. A hit isn't always a mistake either, so look at each one. This kind of check found <a href="/checked/findings/">part of the mistakes on my list</a>. The rest took reading.</p>
+      </div>
+      <div class="ps half">
+      <h2>For large files and scripts</h2>
+      <p>The same checks are in <a href="/projects/grader-check/">grader-check</a>, a Python package that runs on the command line. I ran both on 8,792 school maths solutions, the 19 multiple-choice files of AGIEval and 80,000 random cases, and they found the same.</p>
+      </div>
+      <div class="ps half">
+      <h2>If you want more than that</h2>
+      <p>I also go through whole answer keys and list the wrong answers, each one with its calculation. It works for engineering and for other subjects with numbers. <a href="/work-with-me/">How that works</a>.</p>
+      </div>
+    </div>
+  </article>
+</main>
+{% include footer.html %}
+<script src="/assets/js/calc-common.js" defer></script>
+<script src="/assets/js/calc-grader.js" defer></script>
+<script src="/assets/js/testcheck-core.js" defer></script>
+<script src="/assets/js/calc-testcheck.js" defer></script>
+</body>
+</html>

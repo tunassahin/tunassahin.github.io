@@ -65,6 +65,7 @@ The tolerance-stack, gcode-check and shop-scheduler segments come from `tools/re
 - **What I got wrong** (`mistakes/`): add a correction here whenever a published number or tool turns out wrong.
 - **Benchmarks I checked** (`checked/`): for each test, what was looked at, what was found, what was not checked, and the status of the report. Update the status when the authors reply. No error rate unless the questions were drawn at random.
 - **The list of single mistakes** (`checked/findings/`): made by `tools/findings.py`, which works every row out again. Add the new row there and run it; the page, the CSV and the JSON follow.
+- **Check your own test** (`checked/your-test/`): `assets/js/testcheck-core.js` is a port of `choices.py` and `steps.py` from grader-check. After a change in either, run `tools/check_testcheck.py`.
 - The carousel on the home page holds six projects on purpose; all of them are in the grid below it.
 - **Answer map** (`data-map`) and **beam to drag** (`data-drag`) are in `play.js` too.
 - **Phones** (max 640 px): project cards are compact rows and the list starts with six; `assets/js/fold.js` closes the long technical sections of project pages until tapped. Desktop is unchanged.
