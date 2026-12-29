@@ -24,14 +24,15 @@
       }
     }
     const text = new TextDecoder("utf-8").decode(bytes).trim(), verts = [];
-    let ok = text.toLowerCase().startsWith("solid");
+    let ok = text.toLowerCase().startsWith("solid"), facets = 0;
     for (const line of text.split(/\r\n|\r|\n/)) {
       const p = line.trim().split(/\s+/);
+      if (p[0].toLowerCase() === "facet") facets++;
       if (p[0].toLowerCase() !== "vertex") continue;
       if (p.length !== 4 || !p.slice(1).every((v) => NUMBER.test(v))) ok = false;
       verts.push(+p[1], +p[2], +p[3]);
     }
-    if (!ok || !verts.length || verts.length % 9) throw new Error("This doesn't look like an STL file.");
+    if (!ok || !verts.length || verts.length !== 9 * facets) throw new Error("This doesn't look like an STL file.");
     return Float64Array.from(verts);
   }
 
@@ -45,77 +46,103 @@
     }
     return s / 6;
   }
-  /* The shells of the mesh (triangles joined by corners). A shell is closed when every edge is used as often one way as the other. */
+  /* Things that belong together, joined two at a time. */
+  function groups(n) {
+    const root = Uint32Array.from({ length: n }, (_, k) => k);
+    const find = (a) => { while (root[a] !== a) { root[a] = root[root[a]]; a = root[a]; } return a; };
+    return { find, join: (a, b) => { root[find(b)] = find(a); } };
+  }
+  /* The shells of the mesh: triangles that share an edge. Two parts that touch at a corner or along an edge stay two.
+     A shell is closed when every edge is used as often one way as the other. */
   function shells(T) {
-    const ids = new Map(), n = T.length / 3, idx = new Uint32Array(n), root = [], { lo, size } = boundingBox(T);
+    const ids = new Map(), n = T.length / 9, idx = new Uint32Array(3 * n), { lo, size } = boundingBox(T);
     // corners closer than a ten-millionth of the size are one corner: exporters leave round-off
     const big = Math.max(...size) || 1, at = (k, c) => Math.floor((T[3 * k + c] - lo[c]) / big * 1e7 + 0.5);
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < 3 * n; k++) {
       const key = at(k, 0) + " " + at(k, 1) + " " + at(k, 2);
       let id = ids.get(key);
-      if (id === undefined) { id = root.length; ids.set(key, id); root.push(id); }
+      if (id === undefined) ids.set(key, id = ids.size);
       idx[k] = id;
     }
-    const find = (a) => { while (root[a] !== a) { root[a] = root[root[a]]; a = root[a]; } return a; };
-    for (let k = 0; k < n; k += 3) { const a = find(idx[k]); root[find(idx[k + 1])] = a; root[find(idx[k + 2])] = find(a); }
-    const net = new Map(), N = root.length, open = new Set(), groups = new Map();
-    for (let k = 0; k < n; k++) {
-      const u = idx[k], v = idx[k % 3 === 2 ? k - 2 : k + 1];
-      if (u === v) continue;
-      const e = Math.min(u, v) * N + Math.max(u, v), c = (net.get(e) || 0) + (u < v ? 1 : -1);
-      if (c) net.set(e, c); else net.delete(e);
+    const good = [], edges = new Map(), N = ids.size;            // edge -> the triangles on it, +1 or -1 for the direction
+    for (let t = 0; t < n; t++) {
+      const c = [idx[3 * t], idx[3 * t + 1], idx[3 * t + 2]];
+      if (c[0] === c[1] || c[1] === c[2] || c[2] === c[0]) continue;          // too thin to matter
+      good.push(t);
+      for (let k = 0; k < 3; k++) {
+        const u = c[k], v = c[(k + 1) % 3], key = Math.min(u, v) * N + Math.max(u, v), use = u < v ? t + 1 : -t - 1, e = edges.get(key);
+        if (e) e.push(use); else edges.set(key, [use]);
+      }
     }
-    for (const e of net.keys()) open.add(find(e % N));
-    for (let t = 0; t < n / 3; t++) { const g = find(idx[3 * t]); if (groups.has(g)) groups.get(g).push(t); else groups.set(g, [t]); }
+    const G = groups(n), tri = (use) => Math.abs(use) - 1;
+    for (const e of edges.values()) if (e.length === 2) G.join(tri(e[0]), tri(e[1]));
+    const balance = () => {
+      const open = new Set();
+      let crowded = false;
+      for (const e of edges.values()) {
+        if (e.length === 2 && e[0] * e[1] < 0) continue;
+        const net = new Map();
+        for (const use of e) { const g = G.find(tri(use)), m = net.get(g) || [0, 0]; m[0] += Math.sign(use); m[1]++; net.set(g, m); }
+        for (const [g, [sum, count]] of net) { if (sum) open.add(g); if (count > 2) crowded = true; }
+      }
+      return { open, crowded };
+    };
+    let { open, crowded } = balance();
+    // where more than two triangles meet at an edge, pieces that aren't closed alone go together
+    const together = [];
+    for (const e of edges.values()) if (e.length > 2) { const p = e.map(tri).filter((t) => open.has(G.find(t))); for (let k = 1; k < p.length; k++) together.push([p[0], p[k]]); }
+    if (together.length) { for (const [a, b] of together) G.join(a, b); ({ open, crowded } = balance()); }
+    const by = new Map(), closed = [], loose = [];
+    for (const t of good) { const g = G.find(t); if (by.has(g)) by.get(g).push(t); else by.set(g, [t]); }
     const pick = (ts) => { const out = new Float64Array(ts.length * 9); ts.forEach((t, k) => out.set(T.subarray(9 * t, 9 * t + 9), 9 * k)); return out; };
-    const closed = [], loose = [];
-    for (const [g, ts] of groups) if (open.has(g)) for (const t of ts) loose.push(t); else closed.push(pick(ts));
-    return { closed, loose: loose.length ? pick(loose) : null };
+    for (const [g, ts] of by) if (open.has(g)) for (const t of ts) loose.push(t); else closed.push(pick(ts));
+    return { closed, loose: loose.length ? pick(loose) : null, crowded };
   }
-  /* Is the point inside this closed shell? From the solid angle the shell fills around it. */
-  function inside(x, y, z, T) {
-    let s = 0;
+  /* Is the point inside this closed shell? Follow a vertical line up from it and count the faces it goes in and out of. */
+  function holds(T, [px, py, pz]) {
+    let wind = 0;
     for (let i = 0; i < T.length; i += 9) {
-      const ax = T[i] - x, ay = T[i + 1] - y, az = T[i + 2] - z, bx = T[i + 3] - x, by = T[i + 4] - y, bz = T[i + 5] - z;
-      const cx = T[i + 6] - x, cy = T[i + 7] - y, cz = T[i + 8] - z;
-      const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz);
-      s += 2 * Math.atan2(ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx),
-        la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (bx * cx + by * cy + bz * cz) * la + (cx * ax + cy * ay + cz * az) * lb);
+      const x0 = T[i] - px, x1 = T[i + 3] - px, x2 = T[i + 6] - px;
+      if ((x0 < 0 && x1 < 0 && x2 < 0) || (x0 > 0 && x1 > 0 && x2 > 0)) continue;
+      const y0 = T[i + 1] - py, y1 = T[i + 4] - py, y2 = T[i + 7] - py;
+      if ((y0 < 0 && y1 < 0 && y2 < 0) || (y0 > 0 && y1 > 0 && y2 > 0)) continue;
+      const a = x0 * y1 - x1 * y0, b = x1 * y2 - x2 * y1, c = x2 * y0 - x0 * y2;       // areas opposite corners 2, 0, 1
+      if (!((a > 0 && b > 0 && c > 0) || (a < 0 && b < 0 && c < 0))) continue;
+      const area = a + b + c;
+      if ((b * (T[i + 2] - pz) + c * (T[i + 5] - pz) + a * (T[i + 8] - pz)) / area > 0) wind += Math.sign(area);
     }
-    return Math.abs(s) > 2 * Math.PI;
+    return wind !== 0;
   }
-  /* Volume and area of every separate part, and whether the mesh is watertight. A shell that faces the other way and sits
-     inside a part is a hollow in it; one that stands on its own is a part whose triangles were written inside out. */
-  const seen = new WeakMap();
+  /* Volume and area of every separate part, and what is wrong with the mesh, if anything. A shell that faces the other way and
+     sits inside a part is a hollow in it; one that stands on its own is a part whose triangles were written inside out. */
   function parts(T) {
-    if (seen.has(T)) return seen.get(T);
-    const { closed, loose } = shells(T), out = [];
+    if (!T.length) return { parts: [], notes: [] };
+    const { closed, loose, crowded } = shells(T), out = [], notes = [];
     if (loose) {
       const c = boundingBox(loose), mid = c.lo.map((l, k) => (l + c.hi[k]) / 2);
       out.push({ volume: Math.abs(signedVolume(loose, ...mid)), area: surfaceArea(loose) });
+      notes.push("This mesh isn't watertight, or some of its faces point the wrong way. The volume, and everything after it, can be far off.");
     }
+    if (crowded) notes.push("More than two triangles meet at an edge, so some faces may lie on top of each other and count twice.");
     const solid = closed.map((g) => ({ v: signedVolume(g, g[0], g[1], g[2]), g })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
     const mixed = solid.some((s) => s.v < 0) && solid.some((s) => s.v > 0);
     if (mixed) for (const s of solid) Object.assign(s, boundingBox(s.g));
-    let work = 0;
     solid.forEach((s, i) => {
-      let owner = null;
-      for (let j = i - 1; mixed && j >= 0; j--) {
+      const p = [0, 1, 2].map((k) => 0.5127 * s.g[k] + 0.2931 * s.g[3 + k] + 0.1942 * s.g[6 + k]);      // on its surface, off the edges
+      let around = null;                                           // the smallest shell around this one
+      for (let j = i - 1; mixed && !around && j >= 0; j--) {
         const o = solid[j];
-        if (!s.lo.every((l, k) => o.lo[k] <= l && o.hi[k] >= s.hi[k])) continue;
-        work += o.g.length / 9;                      // with thousands of hollows the box has to do
-        if (work > 2e7 || inside(s.g[0], s.g[1], s.g[2], o.g)) { if (o.part && s.v * o.v < 0) owner = o.part; break; }
+        if (o.lo[0] <= s.lo[0] && o.lo[1] <= s.lo[1] && o.lo[2] <= s.lo[2] && o.hi[0] >= s.hi[0] && o.hi[1] >= s.hi[1] && o.hi[2] >= s.hi[2]
+            && holds(o.g, p)) around = o;
       }
       const area = surfaceArea(s.g);
-      if (owner) { owner.volume -= Math.abs(s.v); owner.area += area; }
+      if (around && around.part && s.v * around.v < 0) { around.part.volume -= Math.abs(s.v); around.part.area += area; }
       else { s.part = { volume: Math.abs(s.v), area }; out.push(s.part); }
     });
     for (const p of out) p.volume = Math.max(p.volume, 0);
-    const res = { parts: out, watertight: !loose };
-    seen.set(T, res);
-    return res;
+    return { parts: out, notes };
   }
-  const volume = (T) => parts(T).parts.reduce((s, p) => s + p.volume, 0);
+  const total = (m, k) => m.parts.reduce((s, p) => s + p[k], 0), volume = (T) => total(parts(T), "volume");
   function surfaceArea(T) {
     let s = 0;
     for (let i = 0; i < T.length; i += 9) {
@@ -135,18 +162,20 @@
     const f = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]];
     return Float64Array.from(f.flatMap((t) => t.flatMap((k) => v[k])));
   }
-  function estimate(T, { material = "PLA", infill = 0.2, wall = 1.2, pricePerKg = 20, rate = 3, machinePerHour = 0.5, margin = 0.3, copies = 1 } = {}) {
+  function estimate(T, { material = "PLA", infill = 0.2, wall = 1.2, pricePerKg = 20, rate = 3, machinePerHour = 0.5, margin = 0.3, copies = 1 } = {}, m = parts(T)) {
     if (![infill, wall, pricePerKg, rate, machinePerHour, margin, copies].every(Number.isFinite)) throw new Error("Fill in every print setting with a number.");
     if (infill < 0 || infill > 1) throw new Error("Infill is between 0 and 100 %.");
     if (copies < 1 || copies !== Math.floor(copies)) throw new Error("Copies is a whole number, at least 1.");
     if (wall < 0 || rate <= 0) throw new Error("The wall can't be negative, and the volumetric rate has to be above 0.");
     if (pricePerKg < 0 || machinePerHour < 0 || margin < -1) throw new Error("The price can't be negative.");
-    const density = MATERIALS[material.toUpperCase()], m = parts(T), v = volume(T), a = m.parts.reduce((s, p) => s + p.area, 0);
-    if (!(v > 0)) throw new Error("This mesh has no volume.");
+    const density = MATERIALS[material.toUpperCase()], v = total(m, "volume"), a = total(m, "area");
+    if (!(v > 1e-12 * a ** 1.5)) throw new Error("This mesh has no volume.");
     // the cap is per part: what a thin plate can't take as wall isn't wall in the part next to it
     const shell = m.parts.reduce((s, p) => s + Math.min(p.area * wall, p.volume), 0), fil = (shell + infill * (v - shell)) * copies;
     const mass = fil / 1000 * density, hours = fil / rate / 3600, mat = mass / 1000 * pricePerKg, mach = hours * machinePerHour;
-    return { volume: v, area: a, filamentCm3: fil / 1000, mass, hours, materialCost: mat, machineCost: mach, price: (mat + mach) * (1 + margin), parts: m.parts.length, watertight: m.watertight };
+    const price = (mat + mach) * (1 + margin);
+    if (!Number.isFinite(price)) throw new Error("These settings give a time or a price that is too large to be real.");
+    return { volume: v, area: a, filamentCm3: fil / 1000, mass, hours, materialCost: mat, machineCost: mach, price, parts: m.parts.length, notes: m.notes };
   }
 
   const api = { readStl, parts, volume, surfaceArea, boundingBox, boxMesh, estimate, MATERIALS };
@@ -176,26 +205,26 @@
       el("fieldset", {}, el("legend", { text: "Print settings" }), mat.wrap, infill.wrap, wall.wrap),
       el("fieldset", {}, el("legend", { text: "Estimate" }), rate.wrap, price.wrap, copies.wrap)), out, view);
 
-    let tris = null, name = "";
+    let tris = null, mesh = null, name = "";
     const load = (buf, n) => {
-      try { tris = readStl(buf); name = n; } catch (err) { tris = null; out.textContent = ""; out.append(el("p", { class: "calc-error", text: err.message })); view.hidden = true; return; }
+      try { tris = readStl(buf); mesh = parts(tris); name = n; } catch (err) { tris = null; out.textContent = ""; out.append(el("p", { class: "calc-error", text: err.message })); view.hidden = true; return; }
       update(); draw();
     };
     file.addEventListener("change", () => { const f = file.files[0]; if (f) f.arrayBuffer().then((b) => load(b, f.name)); });
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", () => drop.classList.remove("over"));
     drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) f.arrayBuffer().then((b) => load(b, f.name)); });
-    sample.addEventListener("click", () => { tris = boxMesh(20, 20, 20); name = "20 mm cube"; update(); draw(); });
+    sample.addEventListener("click", () => { tris = boxMesh(20, 20, 20); mesh = parts(tris); name = "20 mm cube"; update(); draw(); });
     box.addEventListener("input", (e) => { if (e.target !== file) update(); });
     box.addEventListener("change", (e) => { if (e.target !== file) update(); });
-    tris = boxMesh(20, 20, 20); name = "20 mm cube"; update(); draw();
+    tris = boxMesh(20, 20, 20); mesh = parts(tris); name = "20 mm cube"; update(); draw();
 
     function update() {
       out.textContent = "";
       if (!tris) return;
       let q;
       try {
-        q = estimate(tris, { material: mat.get(), infill: infill.get() / 100, wall: wall.get(), pricePerKg: price.get(), rate: rate.get(), copies: copies.get() });
+        q = estimate(tris, { material: mat.get(), infill: infill.get() / 100, wall: wall.get(), pricePerKg: price.get(), rate: rate.get(), copies: copies.get() }, mesh);
       } catch (err) { out.append(el("p", { class: "calc-error", text: err.message })); return; }
       const bb = boundingBox(tris).size, n = copies.get();
       out.append(results([
@@ -207,7 +236,7 @@
         ["Print time (rough)", q.hours < 1 ? `${fmt(q.hours * 60, 2)} min` : `${fmt(q.hours, 2)} h`, "", true],
         ["Filament cost", fmt(q.materialCost), "€", false],
       ]));
-      if (!q.watertight) out.append(el("p", { class: "calc-error", text: "This mesh isn't watertight, or some of its faces point the wrong way. The volume, and everything after it, can be far off." }));
+      for (const text of q.notes) out.append(el("p", { class: "calc-error", text }));
       if (q.parts > 1) out.append(el("p", { class: "calc-note", text: `There are ${q.parts} separate parts in this file. If they overlap, the shared volume counts twice.` }));
       out.append(el("p", { class: "calc-note", text: "Shell = surface area × wall, capped at the volume of each part; filament = shell + infill × the rest. The time comes from one volumetric rate: slice a typical part once and set the rate to its filament volume divided by its print time." }));
     }

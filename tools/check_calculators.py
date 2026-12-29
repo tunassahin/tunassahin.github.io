@@ -131,7 +131,7 @@ def beam_py(c):
 
 
 def stl_mesh():
-    """One to three random shells: apart, overlapping, inside out or hollow, and sometimes with a triangle missing or turned."""
+    """One to three random shells: apart, overlapping, touching, inside out or hollow, and sometimes with a triangle missing, doubled or turned."""
     out = [stl_shell()]
     for _ in range(rng.choice([0, 0, 1, 2])):
         t = stl_shell()
@@ -141,6 +141,11 @@ def stl_mesh():
         out.append((c + 0.5 * (out[0] - c))[:, ::-1])
         if rng.random() < 0.4:
             out.append(c + 0.2 * (out[0] - c))
+    if rng.random() < 0.3:                           # a copy that touches at a corner, along an edge or with a face
+        size = np.ptp(out[0].reshape(-1, 3), axis=0)
+        way = rng.choice([(1, 1, 1), (1, 1, 0), (1, 0, 0), (0, 0, 0)])
+        t = out[0] + size * way
+        out.append(t[:, ::-1] if way[1] and rng.random() < 0.5 else t)      # face to face and turned would cancel out
     t = np.concatenate(out)
     if rng.random() < 0.15:
         t = np.delete(t, rng.randrange(len(t)), axis=0)

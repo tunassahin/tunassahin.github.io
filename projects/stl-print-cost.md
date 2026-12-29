@@ -15,7 +15,7 @@ facts:
   - label: Speed
     value: "usually under a second"
   - label: Tests
-    value: "58, in CI"
+    value: "69, in CI"
 ---
 
 ## The problem
@@ -49,4 +49,4 @@ The tests check exact volumes and areas of boxes, that moving a part doesn't cha
 
 ## Limits
 
-It doesn't see support material, bridges or travel moves, and one volumetric rate can't capture how a printer slows down on small layers. It doesn't merge parts that overlap, so the volume they share counts twice; it only tells you that there is more than one part. When a mesh isn't watertight it warns you, but it doesn't repair the mesh.
+It doesn't see support material, bridges or travel moves, and one volumetric rate can't capture how a printer slows down on small layers. It doesn't merge parts that overlap, so the volume they share counts twice; it only tells you that there is more than one part. When a mesh isn't watertight, or faces lie on top of each other, it warns you, but it doesn't repair the mesh.
