@@ -271,6 +271,7 @@
     "Testin cevabı doğru da olabilir, yanlış da. İlk bölümdeki cevabını savunman gerekmiyor, fikrin değiştiyse çok normal.",
     "Bu bölümde kitaba, kılavuza ve makalelere bakabilirsin. Yapay zekâya ve soru bankalarına bakma lütfen.",
     "\"Yanlış\" dersen bir kaynak yaz: kitap, kılavuz ya da makale adı, varsa bölüm ya da link. Kaynağın yoksa \"tartışmalı\" seç, o da işe yarar.",
+    "Şıklar testin kendi şıkları, hiç değiştirilmedi. Bazıları soruyla alakasızsa onun için ayrı bir kutu var, kararından bağımsız işaretleyebilirsin.",
     "Ara verebilirsin, aynı telefonda ve aynı tarayıcıda kaldığın yerden devam eder. Gizli sekmede açma. Cevaplar hiçbir yere gönderilmiyor, sonunda yine bir kod çıkıyor. Cevaplar ve notlar isimsiz olarak yayımlanabilir."];
   const NOSAVE = "Bu tarayıcı cevapları saklamıyor. Sayfayı kapatırsan ya da yenilersen baştan başlarsın. Linki normal bir sekmede açman daha iyi.";
   const encode = (o) => "DS1-" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
@@ -310,12 +311,13 @@
     const better = el("fieldset", { className: "small" }, el("legend", { textContent: "Sence doğrusu hangisi?" }), ...options.flatMap((o, n) => (LETTERS[n] === key ? [] : [pick("radio", "b", LETTERS[n], `${LETTERS[n]}. ${o}`, old.b === LETTERS[n])])), pick("radio", "b", "none", "Hiçbiri", old.b === "none"));
     const source = el("textarea", { id: "source", maxLength: LONGEST, value: old.k || "" }), wrong = el("div", {}, better, el("label", { htmlFor: "source", textContent: "Kaynak (kitap, kılavuz ya da makale)" }), source);
     const why = el("fieldset", { className: "small" }, el("legend", { textContent: "Neden? (birden fazla seçebilirsin)" }), ...WHY.map(([v, s]) => pick("checkbox", "w", v, s, (old.w || []).includes(v))));
-    const note = el("textarea", { id: "note", maxLength: LONGEST, value: old.c || "" }), form = el("form", {}, list, decide, wrong, why, el("label", { htmlFor: "note", textContent: "Not (istersen)" }), note, err);
+    const odd = el("fieldset", { className: "small" }, el("legend", { textContent: "Şıklar (istersen)" }), pick("checkbox", "o", "1", "Alakasız şıklar var, kolayca eleniyor", !!old.o));
+    const note = el("textarea", { id: "note", maxLength: LONGEST, value: old.c || "" }), form = el("form", {}, list, decide, wrong, why, odd, el("label", { htmlFor: "note", textContent: "Not (istersen)" }), note, err);
     const value = (n) => (form.querySelector(`input[name=${n}]:checked`) || {}).value || null;
     const look = () => { wrong.hidden = value("d") !== "wrong"; why.style.display = value("d") === "open" ? "" : "none"; }; look();
     form.addEventListener("input", () => {
       err.textContent = ""; const d = value("d");
-      run.rows[i] = { d, b: d === "wrong" ? value("b") : null, k: source.value, w: d === "open" ? [...form.querySelectorAll("input[name=w]:checked")].map((x) => x.value) : [], c: note.value };
+      run.rows[i] = { d, b: d === "wrong" ? value("b") : null, k: source.value, w: d === "open" ? [...form.querySelectorAll("input[name=w]:checked")].map((x) => x.value) : [], o: value("o") ? 1 : 0, c: note.value };
       look(); save();
     });
     form.addEventListener("submit", (e) => { e.preventDefault(); const m = missing(run.rows[i]); if (m) err.textContent = m; else step(i + 1); });
@@ -328,7 +330,7 @@
     show(el("h1", { textContent: "Hepsi tamam" }), el("p", { textContent: "Bitirince cevaplar kilitlenir. Önce geri dönüp bakabilirsin." }), button("Bitir ve kodu al", () => { run.locked = true; if (save()) end(); }), button("Geri", () => step(QUESTIONS.length - 1), true));
   }
   function end() {
-    const code = el("textarea", { id: "code", readOnly: true, value: encode({ v: 1, rows: run.rows.map((r) => [r.d, r.b, r.d === "wrong" ? r.k.trim() : "", r.w, r.c.trim()]) }) }), said = line("status"); code.setAttribute("aria-label", "Kod");
+    const code = el("textarea", { id: "code", readOnly: true, value: encode({ v: 1, rows: run.rows.map((r) => [r.d, r.b, r.d === "wrong" ? r.k.trim() : "", r.w, r.o ? 1 : 0, r.c.trim()]) }) }), said = line("status"); code.setAttribute("aria-label", "Kod");
     const b = button("Kodu kopyala", async () => {
       let ok = false; try { await navigator.clipboard.writeText(code.value); ok = true; } catch (e) { code.focus(); code.select(); try { ok = document.execCommand("copy"); } catch (f) { ok = false; } }
       if (ok) { b.textContent = "Kopyalandı"; said.textContent = ""; } else { said.textContent = "Kopyalanamadı. Kodun üstüne basılı tut, tümünü seç ve kopyala."; code.focus(); code.select(); }
