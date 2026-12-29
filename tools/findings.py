@@ -56,17 +56,22 @@ CALC, DIFF, AVG, SCALE, OTHER = "difference, not percent", "", "average", "wrong
 W = {17: "(703.1+705.4)/2", 53: "3.0e6/401362", 75: "(11.02-9.52)/9.52", 84: "(1.11-1.08)/1.08", 122: "(327-184)/327", 170: "(3.7-3.5)/3.5",
      183: "(128.16-100)/100", 186: "(44.11-39.03)/39.03", 231: "(24-31)/31", 234: "707*48.87", 260: "(1636-5205)/5205", 265: "(163000-57800)/163000",
      298: "(104+61+73)/3", 343: "1.7779**(1/5)-1", 348: "60600/0.22", 360: "(17057.4-16772.9)/16772.9", 381: "(665-2239)/2239", 389: "(8985-11057)/11057",
-     430: "(46.7-38.9)/38.9", 460: "0.706-0.055", 528: "(23596+63003+50131+11589)/4", 578: "(209-191)/191", 615: "109.8e6/2616618", 642: "(177.26-151.16)/151.16",
-     678: "259.7/802.6", 706: "27+37+14", 713: "(56616+217692+145095)/3", 803: "64.8e6/1.11", 817: "7/4700", 833: "100000*2.1181", 872: "10.6+11+11.2",
+     430: "(46.7-38.9)/38.9", 460: "0.706-0.055", 528: "(23596+63003+50131+11589)/4/1000", 578: "(209-191)/191", 615: "109.8e6/2616618", 642: "(177.26-151.16)/151.16",
+     678: "259.7/802.6", 706: "27+37+14", 713: "(56616+217692+145095)/3/1000", 803: "64.8e6/1.11", 817: "7/4700", 833: "100000*2.1181", 872: "10.6+11+11.2",
      878: "(7327-20963)/20963", 882: "121417/93200", 884: "(217692-145095)/145095", 897: "1473/4218", 926: "199/2655", 950: "(721.3-705.4)/705.4",
      967: "(231.1+203.4+221.1)/3", 995: "(1410.5-1229.0)/1229.0", 999: "(558368-506032)/506032", 1007: "(160.62-100)/100", 1016: "48/7000",
      1042: "(326.5+328.4+322.4)/3", 1044: "(9.3-8.4)/8.4", 1047: "(509-707)/707",
      341: "1300/804", 384: "2900/900.1", 328: "400*1000000*(4.50-4.25)/100", 129: "151700/800", 636: "8.0/13.4", 896: "612.5*1000000*4.46/100"}
-NOTE = {926: "The program divides 1990 and not 199.", 341: "1.3 is in billions and 804 in millions.", 384: "2.9 is in billions and 900.1 in millions.",
+NOTE = {713: "The table is in thousands and the question asks for millions. The written answer, 139801, is in thousands too.",
+        528: "The table is in thousands and the question asks for millions. The written answer, 37079.75, is in thousands too.",
+        833: "100,000 dollars become 311,810, so the gain is 211,810.", 803: "This is for 2007. The question names no year, and 2006 gives 58.9 million.",
+        348: "Both numbers are rounded in the text, so this is not exact.", 53: "The 3.0 million is rounded.",
+        926: "The program divides 1990 and not 199.", 341: "1.3 is in billions and 804 in millions.", 384: "2.9 is in billions and 900.1 in millions.",
         328: "The program takes 0.25 percent as 0.25.", 129: "The question asks for thousands of dollars.", 636: "The key divides 2011 by 2010.",
         896: "After the hedge these notes cost 4.46 %. The 4.72 % in the key belongs to another loan in the same text."}
-ABOUT = {53: "Price of one share", 234: "Total value of some shares", 343: "Return per year over five years", 348: "Total assets", 460: "Next year's ratio, with the same improvement",
-         615: "Price of one share", 803: "Number of shares", 833: "Value of 100,000 dollars after some years", 129: "Price of each site, in thousands", 328: "Interest saved in a year",
+ROUGH = {348: "about 275,000", 803: "about 58.4 million", 53: "about 7.47"}
+ABOUT = {713: "Average of three numbers, in millions", 528: "Average of four numbers, in millions", 53: "Cash received for each warrant", 234: "Total value of some shares", 343: "Return per year over five years", 348: "Total assets", 460: "Next year's ratio, with the same improvement",
+         615: "Price of one share", 803: "Number of shares, from the dividends paid", 833: "Gain on 100,000 dollars after five years", 129: "Price of each site, in thousands", 328: "Interest saved in a year",
          896: "Interest in a year, after a hedge", 878: "Change in percent", 678: "Share of a total", 897: "Share of a total", 926: "Share of a total", 1016: "Share of a total"}
 for i, c in W.items():
     q, v = FQ[i]["qa"], eval(c)
@@ -74,7 +79,7 @@ for i, c in W.items():
     assert abs(v - e) > 1e-3 * abs(v), (i, v, e)
     pct = "%" in str(q["answer"]) or re.search(r"percent|growth rate|rate of return", q["question"])
     kind = "wrong scale" if i in (341, 384, 328, 129) else "wrong calculation"
-    right = num(v) + (f" ({v * 100:.3g} %)".replace("-", "−") if pct and abs(v) < 20 else "")
+    right = ROUGH.get(i) or num(v) + (f" ({v * 100:.3g} %)".replace("-", "−") if pct and abs(v) < 20 else "")
     add("FinQA", i, kind, ABOUT.get(i) or asks(c), num(e), right, f"{show(c)}." + (" " + NOTE[i] if i in NOTE else ""), F17 if i not in (341, 384, 328, 129, 636, 896) else "", FV, FQ[i]["id"])
 add("FinQA", 157, "wrong calculation", "Share of a total", "349", FQ[157]["qa"]["answer"].replace("%", " %") + " (the written answer in the same row)",
     "The program adds three years, 126 + 111 + 112, and never divides by the total.", F17, FV, FQ[157]["id"])

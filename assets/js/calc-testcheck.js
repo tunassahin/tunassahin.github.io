@@ -56,7 +56,7 @@
       const options = el("fieldset", { class: "tc-options" }, el("legend", { class: "calc-label", text: "Options (none, if the answer is open)" }), ...picks.map(([, l]) => l));
       const read = () => ({ question: question.get(), context: context.get(), key: key.get(), solution: solution.get(), first: +first.get(), options: picks.filter(([c]) => c.checked).map(([c]) => c.value) });
       const again = () => { first.wrap.hidden = !read().options.length; check(name, rows, read()); };
-      setup.replaceChildren(el("p", { class: "calc-note", text: `${name}: ${many(rows.length, "row", "rows")}. I guessed the columns. Correct them if I'm wrong.${note ? " " + note : ""}` }),
+      setup.replaceChildren(el("p", { class: "calc-note", text: `${name}: ${many(rows.length, "row", "rows")}. I guessed the columns. Correct them if I'm wrong.${rows.note ? " " + rows.note : ""}${note ? " " + note : ""}` }), ...(rows.warning ? [el("p", { class: "calc-warn", text: rows.warning })] : []),
         el("div", { class: "calc-grid" }, question.wrap, context.wrap, key.wrap, solution.wrap, first.wrap), options);
       setup.onchange = again; again();
     }
@@ -89,16 +89,17 @@
         }
         did.push(many(count.ok + count.off + count.scale, "calculation", "calculations"));
       }
-      report(name, found, did, c);
+      report(name, found, did, rows);
     }
 
-    function report(name, found, did, c) {
+    function report(name, found, did, rows) {
+      const where = (f) => f.rows.map((i) => (rows.places ? rows.places[i] : i)).join(" and ");
       if (!did.length) { out.replaceChildren(el("p", { class: "calc-warn", text: "Choose the question and the right answer, or a column with worked solutions. Without them I can't check anything." })); return; }
       const hard = found.filter((f) => f.kind !== "scale" && f.kind !== "twice"), list = did.length > 1 ? did.slice(0, -1).join(", ") + " and " + did[did.length - 1] : did[0];
-      const parts = [el("p", { class: hard.length ? "calc-warn" : "calc-ok", text: `I read ${list}. ${hard.length ? many(new Set(hard.flatMap((f) => f.rows)).size, "row needs", "rows need") + " a look." : "No contradiction found."}` })];
+      const parts = [el("p", { class: hard.length || rows.warning ? "calc-warn" : "calc-ok", text: `I read ${list}. ${hard.length ? many(new Set(hard.flatMap((f) => f.rows)).size, "row needs", "rows need") + " a look." : rows.warning ? "I found no contradiction in the part I could read." : "No contradiction found."}` })];
       for (const [kind, [title, why]] of Object.entries(KIND)) {
         const these = found.filter((f) => f.kind === kind); if (!these.length) continue;
-        const body = el("tbody"), line = (f) => body.append(el("tr", {}, el("td", { text: f.rows.join(" and ") }), el("td", {}, el("span", { text: f.what }), f.detail ? el("small", { text: short(f.detail) }) : null)));
+        const body = el("tbody"), line = (f) => body.append(el("tr", {}, el("td", { text: where(f) }), el("td", {}, el("span", { text: f.what }), f.detail ? el("small", { text: short(f.detail) }) : null)));
         these.slice(0, SHOWN).forEach(line);
         parts.push(el("h3", { text: `${title} (${these.length.toLocaleString("en")})` }), el("p", { class: "calc-note", text: why }),
           el("table", { class: "calc-table wide tc-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Row" }), el("th", { text: "What I see" }))), body));
@@ -107,11 +108,11 @@
       if (found.length) {
         const get = el("button", { type: "button", class: "calc-btn", text: "Download the report (CSV)" });
         get.addEventListener("click", () => {
-          const csv = "\ufeff" + [["row", "kind", "what", "question or value"], ...found.map((f) => [f.rows.join(" and "), KIND[f.kind][0], f.what, f.detail])].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+          const csv = "\ufeff" + [["row", "kind", "what", "question or value"], ...found.map((f) => [where(f), KIND[f.kind][0], f.what, f.detail])].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
           const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: name.replace(/\.[^.]+$/, "") + "-report.csv" });
           a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         });
-        parts.push(el("p", { class: "calc-note", text: "Rows are counted from 0, without the line of column names. In a spreadsheet, add 2." }), get);
+        parts.push(el("p", { class: "calc-note", text: "Rows are counted from 0, without the line of column names. In a spreadsheet, add 2." + (rows.places ? " The name in front is the list in the file." : "") }), get);
       }
       out.replaceChildren(...parts);
     }

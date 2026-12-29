@@ -24,6 +24,16 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>One millivolt was one megavolt <time datetime="2026-12-29">29 Dec 2026</time></h2>
+      <p>My page that checks a test for contradictions had just gone online when a second check found 15 mistakes in it. It ignored capitals in open answers, so 1 mV and 1 MV were the same. It could take the column question_id for the question, read only the first of two lists in a file, and look up the key by the order of the columns and not by their names. In cases like these it said "No contradiction found", which is the worst thing it can say when it hasn't looked. All 15 are fixed, and the examples are now part of my tests. Some of them were in grader-check as well. <a href="/checked/your-test/">The page →</a></p>
+      </div>
+
+      <div class="ps half">
+      <h2>139,801 million dollars <time datetime="2026-12-29">29 Dec 2026</time></h2>
+      <p>My list of wrong answers in other people's tests had two wrong answers of its own. In FinQA rows 713 and 528 the table is in thousands and the question asks for millions. I worked out the average and left it in thousands, so 139.8 became 139,801. The key is wrong in both rows as well, but my correction was too. The check that found the first one took 25 rows at random. After that I went through the units of all the FinQA rows and found the second. Four other rows now say what is asked more exactly, or that the result is rounded. <a href="/checked/findings/#finqa-713">The row →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>Two cubes that weighed nothing <time datetime="2026-12-29">29 Dec 2026</time></h2>
       <p>Put two separate cubes in one STL file, one of them written inside out, and my print estimator said 0 g and 0 for the price. It added up signed volumes for the whole file, so the cubes cancelled out. A cube and a thin plate in one file came out with 12 % too much filament, because the plate's extra wall was taken from the cube. It gave a price for a mesh with a triangle missing and said nothing, and the page here accepted a wall of −1 mm. A second check found these. Now every part is counted by itself, and an open mesh gets a warning. My first fix had a mistake of its own: in a file with a lot of triangles it could take a part for a hollow and subtract it. That was online for about an hour. On 22 sample files from the trimesh library with a closed mesh, the volume was the same before and after. <a href="/projects/stl-print-cost/">The estimator →</a></p>
       </div>
