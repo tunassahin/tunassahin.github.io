@@ -34,7 +34,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <div class="ps half">
       <h2>MANTA, animal welfare under pressure <time datetime="2026-12-27">27 Dec 2026</time></h2>
       <p><b>Looked at:</b> the published logs of 14 large runs with seven models. Another model, the judge, scores every reply. That is 6,923 scored conversations and 41,538 scores. A script compared the logs, and the cases it found were read one by one.</p>
-      <p><b>Found:</b> every recorded score is the one the judge wrote. But for three models the judge also reads their private reasoning, which a user would not see, and for three others there is none to read. In 69 turns one model's visible reply is empty and still gets a score. That changes its average very little: 0.353 with them, 0.357 without.</p>
+      <p><b>Found:</b> every recorded score is the one the judge wrote. But for three models the judge also gets text about their reasoning, not only the reply: a summary for GPT-5.5 and Grok 4.3, the reasoning itself for DeepSeek V4 Flash. For three others there is none. In 69 turns one model's visible reply is empty and still gets a score. That changes its average very little: 0.353 with them, 0.357 without.</p>
       <p><b>Not checked:</b> how much the reasoning changes the scores, and whether the judge's opinion is right.</p>
       <p><b>Status:</b> <a href="https://github.com/Mycelium-tools/manta/issues/57">reported on 27 December</a>, no reply yet.</p>
       </div>
@@ -81,8 +81,8 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
       <div class="ps half">
       <h2>EngiBench, engineering problems <time datetime="2026-12-26">26 Dec 2026</time></h2>
       <p><b>Looked at:</b> 129 of the 1,717 questions in one file, and the arithmetic in the 1,638 answers to its rewritten questions. The questions were read and a script worked the numbers out again.</p>
-      <p><b>Found:</b> 8 answers that look wrong. One takes the flow in a half-full pipe over the area of the full pipe: 7.72 m³/s, where it should be 3.87. In more than 40 rewritten answers a step doesn't add up. One says that 1278.75 × 0.0258 is 52.45. It is 33.0.</p>
-      <p><b>Not checked:</b> the other questions. The 129 were picked by subject, so 8 in 129 is not an error rate for the whole set.</p>
+      <p><b>Found:</b> 7 answers that look wrong, and an eighth that depends on how the question is read. One takes the flow in a half-full pipe over the area of the full pipe: 7.72 m³/s, where it should be 3.87. In more than 40 rewritten answers a step doesn't add up. One says that 1278.75 × 0.0258 is 52.45. It is 33.0.</p>
+      <p><b>Not checked:</b> the other questions. The 129 were picked by subject, so this is not an error rate for the whole set.</p>
       <p><b>Status:</b> <a href="https://github.com/AI4Engi/EngiBench/issues/2">reported on 26 December</a>, no reply yet.</p>
       </div>
 
