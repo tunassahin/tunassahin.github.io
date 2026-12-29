@@ -131,7 +131,27 @@ def beam_py(c):
 
 
 def stl_mesh():
-    """A random closed mesh: a box, or a UV sphere with random radius and resolution, moved and scaled."""
+    """One to three random shells: apart, overlapping, inside out or hollow, and sometimes with a triangle missing or turned."""
+    out = [stl_shell()]
+    for _ in range(rng.choice([0, 0, 1, 2])):
+        t = stl_shell()
+        out.append(t[:, ::-1] if rng.random() < 0.5 else t)
+    if rng.random() < 0.4:                           # a hollow, and now and then a loose part in it
+        c = out[0].reshape(-1, 3).mean(axis=0)
+        out.append((c + 0.5 * (out[0] - c))[:, ::-1])
+        if rng.random() < 0.4:
+            out.append(c + 0.2 * (out[0] - c))
+    t = np.concatenate(out)
+    if rng.random() < 0.15:
+        t = np.delete(t, rng.randrange(len(t)), axis=0)
+    if rng.random() < 0.1:
+        k = rng.randrange(len(t))
+        t[k] = t[k, ::-1].copy()
+    return t
+
+
+def stl_shell():
+    """A random closed shell: a box, or a UV sphere with random radius and resolution, moved and scaled."""
     if rng.random() < 0.4:
         t = stlcost.box_mesh(rng.uniform(1, 80), rng.uniform(1, 80), rng.uniform(1, 80))
     else:
