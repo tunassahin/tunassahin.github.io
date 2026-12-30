@@ -1,8 +1,8 @@
 """The list at /checked/findings/: _data/findings.json (the page), checked/findings/findings.json and .csv (downloads).
 
-    python tools/findings.py /path/to/FinQA /path/to/MultiHiertt
+    python tools/findings.py /path/to/FinQA /path/to/MultiHiertt /path/to/MathVerse /path/to/TAT-QA
 
-FinQA at 0f16e28 and MultiHiertt at 2d991a1 give the question and the published answer. The calculation of every row is written
+FinQA at 0f16e28, MultiHiertt at 2d991a1, MathVerse at 937b090 and TAT-QA at 870accc give the question and the published answer. The calculation of every row is written
 here, and a row whose result agrees with the published answer stops the script. The questions themselves are not copied: a row
 says in our words what is asked, and names the row and the id in the benchmark's own file.
 """
@@ -16,6 +16,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FQ = json.load(open(pathlib.Path(sys.argv[1]) / "dataset/test.json"))
 MH = json.load(open(pathlib.Path(sys.argv[2]) / "dataset/test_gold.json"))
+MA = json.load(open(pathlib.Path(sys.argv[3]) / "data/testmini.json"))
+TQ = json.load(open(pathlib.Path(sys.argv[4]) / "dataset_raw/tatqa_dataset_test_gold.json"))
 OUT = []
 
 
@@ -43,7 +45,7 @@ def asks(c):
 
 
 def add(bench, row, kind, about, published, correct, why, report, version, uid=""):
-    slug = {"FinQA": "finqa", "MultiHiertt": "multihiertt", "MedMCQA": "medmcqa", "EngiBench": "engibench", "MechVQA": "mechvqa"}[bench]
+    slug = {"FinQA": "finqa", "MultiHiertt": "multihiertt", "MedMCQA": "medmcqa", "EngiBench": "engibench", "MechVQA": "mechvqa", "MathVerse": "mathverse", "TAT-QA": "tatqa"}[bench]
     OUT.append({"id": f"{slug}-{str(row).replace(' and ', '-')}" + ("-rewritten" if "rewritten" in version else ""), "benchmark": bench, "row": str(row), "kind": kind,
                 "about": about, "published": published, "correct": correct, "why": why,
                 "report": report, "version": version, "uid": uid})
@@ -139,7 +141,47 @@ add("MedMCQA", "2069 and 3644", "same question, two answers", "Start of the clos
 for i, w in ((988, "The marked option is there under two letters."), (1406, "The marked option is there under two letters."), (2733, "The marked option is there under two letters."), (1341, "All four options are the same. Arrows seem to have been lost.")):
     add("MedMCQA", i, "right option twice", "Four options to choose from", "one letter", "more than one letter fits", w, D9, DV)
 
-order = ["MultiHiertt", "FinQA", "MedMCQA", "EngiBench", "MechVQA"]
+# ---------------------------------------------------------------- MathVerse: the key is the same in all five versions of a problem
+MVI, MVV = "https://github.com/ZrrSkywalker/MathVerse/issues/12", "data/testmini.json at 937b090"
+CM2 = "The sides are given in cm."
+for i, key, kind, *r in (
+        (90, "C", "wrong option", "Angle on a circle, from an angle of 50° at the centre", "C (100°)", "B (25°)", "The angle on the circle is half of the one at the centre."),
+        (91, "B", "wrong option", "Angle in a half circle, with one angle of 30°", "B (45°)", "C (30°)", "The arc AC is 120°, so CD is 60° and the angle over it is 30°."),
+        (144, "D", "wrong option", "Height of a tennis racket at the hit", "D (8/15 m)", "B (4/3 m)", "0.8 × (6 + 4) / 6. The key is how far the racket is above the net."),
+        (145, "B", "wrong option", "Angle at the centre of a circle", "B (70°)", "D (140°)", "The angle on the circle is 40° + 30° = 70°, and the one at the centre is twice that."),
+        (273, "B", "wrong option", "A side in two similar triangles", "B (3.6)", "3, not among the options", "5 × 3.6 / 6. The key is the length of another side."),
+        (433, "(2,-2)", "wrong calculation", "Middle of a rectangle's diagonals", "(2, −2)", "(2, 2)", "((−6 + 10) / 2, (5 − 1) / 2). The question itself says that they meet at (2, 2)."),
+        (481, "domain: [-4, 0) and range: (-3, 1]", "wrong calculation", "Domain and range of a graph", "domain [−4, 0), range (−3, 1]", "domain (−3, 1], range [−4, 0]", "The two are swapped, and the 0 is left out."),
+        (491, "\\text { Local minimum at }(-2,-2) \\text {, decreasing on }(-3,-2) \\text {, increasing on }(-2, \\infty)", "wrong calculation", "Highest and lowest points of a curve", "minimum at (−2, −2)", "maximum near (−3, 53), minimum near (3, −53)", "Read from the graph. At x = −2 the curve is near 45."),
+        (494, "When x<=-3 $f(x) = -x-5$, when x>3, $f(x)=x+1$", "wrong calculation", "Equation of a graph in two pieces", "x + 1 for x > 3", "x + 1 for x > −3", "The second piece goes through (−1, 0) and (0, 1). The key lost the minus sign of the 3."),
+        (502, "(-1.8,10)", "wrong calculation", "Absolute maximum of a cubic", "(−1.8, 10)", "there is none", "The curve goes up without end on one side. The key is only a local maximum."),
+        (622, "C", "wrong option", "All statements that fit a crossing point", "C", "C and F", "F describes the same point in other words."),
+        (629, "Bugs Bunny", "wrong calculation", "Water in a tub at the start", "Bugs Bunny", "360 litres", "The line starts at (0, 360)."),
+        (703, "338 \\mathrm{cm}^2", "wrong calculation", "Surface of a prism", "338 cm²", "388 cm²", "2 × 42 + 8 × (10 + 18 + 5 + 5)."),
+        (712, "288.6 \\mathrm{m}^2", "wrong calculation", "Surface of a pyramid, to two decimals", "288.6 m²", "288.68 mm²", "100 + 20 × √89. The sides are given in mm."),
+        (720, "100", "wrong calculation", "Ratio of two volumes", "100", "64 : 1", "5760 / 90."),
+        (728, "$144cm^3$", "wrong calculation", "Volume of a cube with a side of 12 cm", "144 cm³", "1728 cm³", "12³. The key is 12²."),
+        (765, "23", "fraction cut off", "Area of a rectangle", "23", "70/3, about 23.33", "7 / (1/2 × 3/5). It was already like this in GeoS, where the problem comes from."),
+        (767, "0", "fraction cut off", "Shaded part of a rectangle", "0", "5/8", "1 − 1/4 − 1/8. It was already like this in GeoS, where the problem comes from."),
+        (770, "1", "fraction cut off", "Shaded area, in small circles", "1", "7/6", "Two half circles and a sixth of a circle. It was already like this in GeoS, where the problem comes from."),
+        (681, "75.15 \\mathrm{m}^2", "wrong unit", "Area of a divider in a box", "75.15 m²", "75.15 cm²", CM2),
+        (684, "94.59 \\mathrm{m}^2", "wrong unit", "Area of a divider in a box", "94.59 m²", "94.59 cm²", CM2),
+        (709, "256.2 \\mathrm{m}^2", "wrong unit", "Surface of a pyramid", "256.2 m²", "256.2 cm²", CM2),
+        (727, "$1690cm^2$", "wrong unit", "Volume of a prism", "1690 cm²", "1690 cm³", "A volume can't be in cm².")):
+    k = [x for x in MA if int(x["problem_index"]) == i]
+    assert len(k) == 5 and {x["answer"] for x in k} == {key}, (i, k[0]["answer"])
+    add("MathVerse", i, kind, *r, MVI, MVV, "samples " + "–".join(str(f(int(x["sample_index"]) for x in k)) for f in (min, max)))
+
+# ---------------------------------------------------------------- TAT-QA: the row is the document's position and the question's order in it
+TV = "dataset_raw/tatqa_dataset_test_gold.json at 870accc"
+for d, o, c, key, kind, why in ((10, 8, "(36836-42432)/42432", 13.19, "lost minus sign", "The balance went down. The key says that it went up."),
+                                (88, 8, "(12455-18418)/18418", 32.38, "lost minus sign", "The costs went down. The key says that they went up."),
+                                (93, 8, "(21193-14135)/14135", .5, "wrong scale", "The key is 0.5 with the unit percent: it wasn't multiplied by 100.")):
+    q, v = next(x for x in TQ[d]["questions"] if x["order"] == o), eval(c) * 100
+    assert q["answer"] == key and q["scale"] == "percent" and abs(v - key) > 1
+    add("TAT-QA", f"{d}-{o}", kind, "Change in percent", f"{key:g} %", f"{v:.2f} %".replace("-", "−"), f"{show(c)}. {why}", "", TV, q["uid"])
+
+order = ["MathVerse", "MultiHiertt", "TAT-QA", "FinQA", "MedMCQA", "EngiBench", "MechVQA"]
 OUT.sort(key=lambda r: (order.index(r["benchmark"]), "rewritten" in r["version"], int(re.match(r"\d+", r["row"])[0])))
 assert len({r["id"] for r in OUT}) == len(OUT)
 (ROOT / "_data").mkdir(exist_ok=True)

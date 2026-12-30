@@ -20,7 +20,7 @@ description: "The single rows behind the page Benchmarks I checked: what the ans
     <h1>Every mistake I found, on one list</h1>
     </div>
     <div>
-    <p class="dek">{{ site.data.findings | size }} rows from five benchmarks. Each one has the published answer, the calculation, and a link of its own. If you find an error in my list, <a href="/#contact">write to me</a> and I'll correct it.</p>
+    <p class="dek">{{ site.data.findings | size }} rows from seven benchmarks. Each one has the published answer, the calculation, and a link of its own. If you find an error in my list, <a href="/#contact">write to me</a> and I'll correct it.</p>
     <div class="cta project-links"><a class="btn primary" href="findings.csv" download>Download as CSV</a><a class="btn" href="findings.json" download>JSON</a></div>
     </div>
     </header>
@@ -36,14 +36,14 @@ description: "The single rows behind the page Benchmarks I checked: what the ans
       <table class="find-table" id="find-table">
         <thead><tr><th>Row</th><th>What is asked</th><th>The key says</th><th>It should be</th><th>Why</th></tr></thead>
         <tbody>
-{% for f in site.data.findings %}<tr id="{{ f.id }}" data-b="{{ f.benchmark }}" data-k="{{ f.kind }}"><td><a href="#{{ f.id }}">{{ f.benchmark }} {{ f.row }}</a></td><td>{{ f.about }}<small>{{ f.kind }}{% if f.version contains "rewritten" %}, in the rewritten version{% endif %}</small></td><td data-label="The key says">{{ f.published | replace: " %", "&nbsp;%" }}</td><td data-label="It should be">{{ f.correct | replace: " %", "&nbsp;%" }}</td><td>{{ f.why }} {% if f.report != "" %}<a href="{{ f.report }}">Report</a>{% else %}<small>Found later, not in my report to the authors.</small>{% endif %}</td></tr>
+{% for f in site.data.findings %}<tr id="{{ f.id }}" data-b="{{ f.benchmark }}" data-k="{{ f.kind }}"><td><a href="#{{ f.id }}">{{ f.benchmark }} {{ f.row }}</a></td><td>{{ f.about }}<small>{{ f.kind }}{% if f.version contains "rewritten" %}, in the rewritten version{% endif %}</small></td><td data-label="The key says">{{ f.published | replace: " %", "&nbsp;%" }}</td><td data-label="It should be">{{ f.correct | replace: " %", "&nbsp;%" }}</td><td>{{ f.why }} {% if f.report != "" %}<a href="{{ f.report }}">Report</a>{% elsif f.benchmark == "TAT-QA" %}<small>Not reported to the authors.</small>{% else %}<small>Found later, not in my report to the authors.</small>{% endif %}</td></tr>
 {% endfor %}        </tbody>
       </table>
       <p class="calc-note" id="find-none" hidden>Nothing on the list fits that.</p>
       </div>
       <div class="ps cols">
       <h2>How to read it</h2>
-      <p>The row number counts from 0 in the benchmark's own file. The version of the file, and the benchmark's own id where it has one, are in the download. The question is only named here in a few words, so open the file to read it in full.</p>
+      <p>The row number counts from 0 in the benchmark's own file. For MathVerse it is the problem's index in the file, and for TAT-QA the position of the document, from 0, and then the question's order in it. The version of the file, and the benchmark's own id where it has one, are in the download. The question is only named here in a few words, so open the file to read it in full.</p>
       <p>The list is not complete, and it says nothing about how often a benchmark is wrong. What I looked at, and what I left out, is on <a href="/checked/">the page about each benchmark</a>. Not here: AGIEval, because somebody else had reported those before me, and GSM8K, where <a href="https://github.com/tunassahin/grader-check/blob/main/studies/steps.json">the slips are in the solutions</a> and not in the key. MANTA has no answer key.</p>
       <p>You may reuse the list for anything. A link back is nice.</p>
       </div>

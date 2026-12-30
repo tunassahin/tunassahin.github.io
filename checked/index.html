@@ -25,6 +25,22 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>MathVerse, maths with figures <time datetime="2026-12-30">30 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 788 problems of the public part, testmini. 681 were tried before looking at the key, and 642 of them could be settled. The other 107 were read with the key open, some only with automatic checks.</p>
+      <p><b>Found:</b> 23 keys that look wrong. In 16 the value or the option is wrong: a cube with a side of 12 cm has a volume of 144 cm³ in the key, and the water in a tub is "Bugs Bunny". In 3 the answer is a fraction and the key has only the whole number. In 4 the number is right and the unit is wrong. Each problem is there in five versions with the same key, so this touches 115 of the 3,940 samples.</p>
+      <p><b>Not checked:</b> every version separately. Around 40 other problems are unclear, for example because the text and the figure disagree. They are not in the 23.</p>
+      <p><b>Status:</b> <a href="https://github.com/ZrrSkywalker/MathVerse/issues/12">reported on 30 December</a>. <a href="/checked/findings/?benchmark=MathVerse">See the rows</a>.</p>
+      </div>
+
+      <div class="ps half">
+      <h2>TAT-QA, tables and text in company reports <time datetime="2026-12-30">30 Dec 2026</time></h2>
+      <p><b>Looked at:</b> the 699 test questions with a calculation. A script compared each answer with its own calculation, unit and direction. 100 of them, picked at random, were also solved again.</p>
+      <p><b>Found:</b> 3 wrong answers, which is very little. A balance falls from 42,432 to 36,836, and the key says +13.19 % where it should be −13.19 %. In another one the minus sign is lost in the same way, and one says 0.5 % for 49.93 %. A few more depend on how the question is read, so I don't count them.</p>
+      <p><b>Not checked:</b> the other 964 questions, and, outside the 100, whether the calculation takes the right row of the table.</p>
+      <p><b>Status:</b> not reported. <a href="/checked/findings/?benchmark=TAT-QA">See the rows</a>.</p>
+      </div>
+
+      <div class="ps half">
       <h2>MultiHiertt, tables in company reports <time datetime="2026-12-28">28 Dec 2026</time></h2>
       <p><b>Looked at:</b> the 1,237 test questions with a calculation. The authors published the answers on 22 December. A script searched them for two kinds of mistake, and every hit was looked up in the tables. Then 82 questions were solved again separately, most of them without seeing any answer, and only what both rounds call wrong is on the list.</p>
       <p><b>Found:</b> 27 answers that look wrong. In 16 a growth rate is divided by the new value and not by the old one: a company's table says -37.1 %, the key says -59.1 %. In 6 the minus sign of a number was lost. The other 5 are single mistakes. One lease can be extended by seven and ten years, and the key adds nine and ten.</p>
@@ -108,7 +124,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look for MANTA and MultiHiertt there. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look there for MANTA, MultiHiertt, MathVerse and TAT-QA. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
