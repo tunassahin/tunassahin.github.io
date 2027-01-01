@@ -24,6 +24,11 @@ description: "Mistakes I found in my own published work, what they changed and h
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>The key was wrong, and so was I <time datetime="2027-01-01">1 Jan 2027</time></h2>
+      <p>I told the authors of DocMath-Eval about three answers where a fall is given as a rise. In one of them, simpshort-test-448, I turned the calculation around and kept its two numbers, 97.8 and 95.9. I didn't notice that they belong to 2005 and 2006, while the question asks for 2008 and 2009. One of the authors went back to the document and found 90.5 and 88.8. So the change is −1.88 % and not my −1.94 %. The other 47 corrections in that report match their new version. <a href="/checked/">What I checked →</a></p>
+      </div>
+
+      <div class="ps half">
       <h2>One millivolt was one megavolt <time datetime="2026-12-29">29 Dec 2026</time></h2>
       <p>My page that checks a test for contradictions had just gone online when a second check found 15 mistakes in it. It ignored capitals in open answers, so 1 mV and 1 MV were the same. It could take the column question_id for the question, read only the first of two lists in a file, and look up the key by the order of the columns and not by their names. In cases like these it said "No contradiction found", which is the worst thing it can say when it hasn't looked. They are fixed, and the examples are now part of my tests. Some of them were in grader-check as well. A check of the fixes found 15 more, and one of those came from a fix: the page took the letter C for the text of an option and ignored the label C in the file. The page and grader-check now have to agree on 8,000 random files with options in any order. <a href="/checked/your-test/">The page →</a></p>
       </div>

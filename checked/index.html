@@ -25,6 +25,14 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
     </header>
     <div class="prose errata">
       <div class="ps half">
+      <h2>DocMath-Eval, maths in financial documents <time datetime="2026-12-30">30 Dec 2026</time></h2>
+      <p><b>Looked at:</b> simplong, one of its four parts. Its 500 questions come from MultiHiertt, which had just been corrected by its authors, so a script compared the two. 377 questions are in both. The other three parts were only searched for a few kinds of mistake.</p>
+      <p><b>Found:</b> 45 answers that still had the value from before the correction. Those corrections are the authors' work, I only saw that they were missing here. The scoring script marks the corrected answer wrong in 43 of the 45. In three short questions a fall is also given as a rise.</p>
+      <p><b>Not checked:</b> the 123 questions of simplong that had no match, and whether the answers in the other parts fit their documents.</p>
+      <p><b>Status:</b> <a href="https://github.com/yale-nlp/DocMath-Eval/issues/7">reported on 30 December</a>. A day later the authors released <a href="https://github.com/yale-nlp/DocMath-Eval/tree/main/DocMath-Eval-Verified">DocMath-Eval-Verified</a>, a reviewed version of all four parts with a new scorer. All 48 answers are corrected there, and their README thanks me for the report. In 47 the new answer is the one I gave. In the other one the key was wrong, but <a href="/mistakes/">so was my correction</a>: it is −1.88 % and not −1.94 %.</p>
+      </div>
+
+      <div class="ps half">
       <h2>MathVerse, maths with figures <time datetime="2026-12-30">30 Dec 2026</time></h2>
       <p><b>Looked at:</b> the 788 problems of the public part, testmini. 681 were tried before looking at the key, and 642 of them could be settled. The other 107 were read with the key open, some only with automatic checks.</p>
       <p><b>Found:</b> 23 keys that look wrong. In 16 the value or the option is wrong: a cube with a side of 12 cm has a volume of 144 cm³ in the key, and the water in a tub is "Bugs Bunny". In 3 the answer is a fraction and the key has only the whole number. In 4 the number is right and the unit is wrong. Each problem is there in five versions with the same key, so this touches 115 of the 3,940 samples.</p>
@@ -124,7 +132,7 @@ description: "AI models are ranked by tests. These are tests whose answer keys I
 
       <div class="ps half">
       <h2>The famous tests</h2>
-      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look there for MANTA, MultiHiertt, MathVerse and TAT-QA. I give no verdicts, only what I found.</p>
+      <p>For those, look at <a href="https://epoch.ai/benchmarks/reviews">Epoch AI's reviews</a>. They take a sample, follow a published rubric and give a verdict. On 27 December seven of the public sets above were not on their list. I didn't look there for MANTA, MultiHiertt, MathVerse, TAT-QA and DocMath-Eval. I give no verdicts, only what I found.</p>
       </div>
       <p class="errata-end">Is there a benchmark you don't trust? <a href="/#contact">Tell me which one</a>, and why.</p>
     </div>
